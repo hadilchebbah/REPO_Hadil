@@ -1,4 +1,4 @@
-const pool = require('./db')
+const { pool } = require('./db')
 
 const createTables = async () => {
 
@@ -35,13 +35,11 @@ const createTables = async () => {
     CREATE TABLE IF NOT EXISTS Eleve (
       id_eleve INT PRIMARY KEY AUTO_INCREMENT,
       utilisateur_id INT,
-      id_etab INT,
       nom VARCHAR(100),
       prenom VARCHAR(100),
       date_naissance DATE,
       classe ENUM('M','F'),
-      FOREIGN KEY (utilisateur_id) REFERENCES Utilisateur(utilisateur_id),
-      FOREIGN KEY (id_etab) REFERENCES Etablissement(id_etab)
+      FOREIGN KEY (utilisateur_id) REFERENCES Utilisateur(utilisateur_id)
     )`)
 
   await pool.query(`

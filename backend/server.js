@@ -1,13 +1,17 @@
 const express = require('express')
-const createTables = require('./config')  // ✅ Fixed: was '.\config'
+const createTables = require('./config')
+const { initDB } = require('./db')
+const userRoutes = require('./routes/user.routes')
 
 const app = express()
 app.use(express.json())
+app.use('/api/user', userRoutes)
 
 const PORT = process.env.PORT || 3000
 
 const start = async () => {
   try {
+    await initDB()
     await createTables()
     app.listen(PORT, () => {
       console.log(`🚀 Server running on port ${PORT}`)
