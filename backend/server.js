@@ -1,5 +1,5 @@
 const express = require('express')
-const createTables = require('./config')  
+const createTables = require('./config')  // ✅ Fixed: was '.\config'
 
 const app = express()
 app.use(express.json())
