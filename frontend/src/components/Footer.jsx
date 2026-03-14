@@ -22,7 +22,8 @@ function Footer() {
           <ul>
             <li><a href="#accueil">.Accueil</a></li>
             <li><a href="#apropos">.A propos</a></li>
-            <li><a href="#predire">.Predir</a></li>
+            <li><a href="#predire">.Predire</a></li>
+            <li><a href="#contact">.Contact</a></li>
           </ul>
         </div>
 
@@ -32,7 +33,9 @@ function Footer() {
           <p>
             Application de <a href="#">Assirem</a><br />
             Realisé à{' '}
-            <a href="#">Ecole National Superieur d'informatique, Algiers</a>
+            <a href="https://www.esi.dz/" target="_blank" rel="noreferrer">
+              Ecole National Superieur d'informatique, Algiers
+            </a>
           </p>
         </div>
 
