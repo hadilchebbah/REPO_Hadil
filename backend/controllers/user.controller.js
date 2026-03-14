@@ -1,14 +1,14 @@
 const { creerCompteEleve } = require('../services/user.service')
 
 const creerCompteEleveHandler = async (req, res) => {
-  const { nom, prenom, email, mot_de_passe, date_naissance, classe } = req.body
+  const { full_name, email, mot_de_passe, date_naissance, sexe, classe } = req.body
 
-  if (!nom || !prenom || !email || !mot_de_passe || !date_naissance || !classe) {
+  if (!full_name || !email || !mot_de_passe || !date_naissance || !sexe || !classe) {
     return res.status(400).json({ message: '❌ Tous les champs sont obligatoires.' })
   }
 
   try {
-    const result = await creerCompteEleve({ nom, prenom, email, mot_de_passe, date_naissance, classe })
+    const result = await creerCompteEleve({ full_name, email, mot_de_passe, date_naissance, sexe, classe })
     return res.status(201).json({
       message: '✅ Compte élève créé avec succès !',
       data: result

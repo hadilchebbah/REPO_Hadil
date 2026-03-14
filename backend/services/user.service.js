@@ -3,7 +3,7 @@ const { createEleve } = require('../models/eleve.model')
 const { hashPassword } = require('../utils/password.utils')
 const { pool } = require('../db')
 
-const creerCompteEleve = async ({ nom, prenom, email, mot_de_passe, date_naissance, classe }) => {
+const creerCompteEleve = async ({ full_name, email, mot_de_passe, date_naissance, sexe, classe }) => {
 
   const existing = await findByEmail(email)
   if (existing) {
@@ -15,13 +15,10 @@ const creerCompteEleve = async ({ nom, prenom, email, mot_de_passe, date_naissan
   const conn = await pool.getConnection()
   try {
     await conn.beginTransaction()
-
-    const utilisateur_id = await createUtilisateur(nom, prenom, email, hashedPassword, 'Eleve')
-    const id_eleve = await createEleve(utilisateur_id, nom, prenom, date_naissance, classe)
-
+    const utilisateur_id = await createUtilisateur(full_name, email, hashedPassword)
+    const id_eleve = await createEleve(utilisateur_id, full_name, date_naissance, sexe, classe)
     await conn.commit()
     return { utilisateur_id, id_eleve }
-
   } catch (err) {
     await conn.rollback()
     throw err

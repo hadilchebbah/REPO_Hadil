@@ -5,11 +5,9 @@ const createTables = async () => {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS Utilisateur (
       utilisateur_id INT PRIMARY KEY AUTO_INCREMENT,
-      nom VARCHAR(100),
-      prenom VARCHAR(100),
+      full_name VARCHAR(200),
       email VARCHAR(100) UNIQUE,
       mot_de_passe VARCHAR(255),
-      role ENUM('Administrateur','Etablissement','Eleve'),
       date_creation DATETIME DEFAULT NOW()
     )`)
 
@@ -35,10 +33,10 @@ const createTables = async () => {
     CREATE TABLE IF NOT EXISTS Eleve (
       id_eleve INT PRIMARY KEY AUTO_INCREMENT,
       utilisateur_id INT,
-      nom VARCHAR(100),
-      prenom VARCHAR(100),
+      full_name VARCHAR(200),
       date_naissance DATE,
-      classe ENUM('M','F'),
+      sexe ENUM('M','F'),
+      classe VARCHAR(50),
       FOREIGN KEY (utilisateur_id) REFERENCES Utilisateur(utilisateur_id)
     )`)
 
