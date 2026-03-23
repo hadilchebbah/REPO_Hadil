@@ -4,12 +4,14 @@ const { initDB } = require('./db')
 const userRoutes = require('./routes/user.routes')
 const authRoutes = require('./routes/auth.routes')
 const etablissementRoutes = require('./routes/etablissement.routes')
+const eleveRoutes = require('./routes/eleve.routes')
 
 const app = express()
 app.use(express.json())
 app.use('/api/user', userRoutes)
 app.use('/api/auth', authRoutes)
 app.use('/api/etablissements', etablissementRoutes)
+app.use('/api/eleves', eleveRoutes)
 
 const PORT = process.env.PORT || 3000
 

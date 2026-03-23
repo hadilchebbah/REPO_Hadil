@@ -10,8 +10,31 @@ const creerEtablissement = async (utilisateur_id, nom, adresse, wilaya, telephon
 }
 
 
-const listerEtablissements = async () => {
-  const [rows] = await pool.query('SELECT * FROM Etablissement')
+const listerEtablissements = async (wilaya = null, nom = null, adresse = null, telephone = null) => {
+  let query = 'SELECT * FROM Etablissement WHERE 1=1'
+  const params = []
+
+  if (wilaya) {
+    query += ' AND wilaya = ?'
+    params.push(wilaya)
+  }
+
+  if (nom) {
+    query += ' AND nom LIKE ?'
+    params.push(`%${nom}%`)
+  }
+
+  if (adresse) {
+    query += ' AND adresse LIKE ?'
+    params.push(`%${adresse}%`)
+  }
+
+  if (telephone) {
+    query += ' AND telephone = ?'
+    params.push(telephone)
+  }
+
+  const [rows] = await pool.query(query, params)
   return rows
 }
 

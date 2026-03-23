@@ -12,13 +12,13 @@ const creerEtablissement = async (req, res) => {
 
 const listerEtablissements = async (req, res) => {
   try {
-    const etablissements = await listerEtablissementsService()
+    const { wilaya, nom, adresse, telephone } = req.query
+    const etablissements = await listerEtablissementsService(wilaya, nom, adresse, telephone)
     res.status(200).json(etablissements)
   } catch (err) {
-    res.status(500).json({ message: 'Erreur lors de la récupération', erreur: err.message })
+    res.status(500).json({ message: ' Erreur lors de la récupération', erreur: err.message })
   }
 }
-
 const modifierEtablissement = async (req, res) => {
   try {
     const { id_etab } = req.params

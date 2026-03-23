@@ -4,8 +4,8 @@ const creerEtablissementService = async (utilisateur_id, nom, adresse, wilaya, t
   return await creerEtablissement(utilisateur_id, nom, adresse, wilaya, telephone)
 }
 
-const listerEtablissementsService = async () => {
-  return await listerEtablissements()
+const listerEtablissementsService = async (wilaya = null, nom = null, adresse = null, telephone = null) => {
+  return await listerEtablissements(wilaya, nom, adresse, telephone)
 }
 
 const modifierEtablissementService = async (id_etab, nom, adresse, wilaya, telephone) => {
