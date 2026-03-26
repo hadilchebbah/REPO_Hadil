@@ -125,6 +125,16 @@ const createTables = async () => {
       FOREIGN KEY (stats_id) REFERENCES Statistique(stat_id)
     )`)
 
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS ReinitialisationMDP (
+      id INT PRIMARY KEY AUTO_INCREMENT,
+      utilisateur_id INT,
+      code VARCHAR(6),
+      expire_at DATETIME,
+      utilise BOOLEAN DEFAULT FALSE,
+      FOREIGN KEY (utilisateur_id) REFERENCES Utilisateur(utilisateur_id)
+    )`)
+
   console.log('✅ Toutes les tables sont créées !')
 }
 

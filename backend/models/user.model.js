@@ -29,4 +29,17 @@ const updateMotDePasse = async (utilisateur_id, nouveau_mot_de_passe) => {
   )
 }
 
-module.exports = { createUtilisateur, findByEmail, findById, updateMotDePasse }
+const updateProfil = async (utilisateur_id, full_name, email) => {
+  await pool.query(
+    `UPDATE Utilisateur SET full_name=?, email=? WHERE utilisateur_id=?`,
+    [full_name, email, utilisateur_id]
+  )
+}
+
+const deleteUtilisateur = async (utilisateur_id) => {
+  await pool.query(
+    `DELETE FROM Utilisateur WHERE utilisateur_id = ?`, [utilisateur_id]
+  )
+}
+
+module.exports = { createUtilisateur, findByEmail, findById, updateMotDePasse, updateProfil, deleteUtilisateur }
