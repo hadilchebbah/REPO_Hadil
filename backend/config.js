@@ -18,6 +18,7 @@ const createTables = async () => {
       FOREIGN KEY (utilisateur_id) REFERENCES Utilisateur(utilisateur_id)
     )`)
 
+  // ✅ MODIFIÉ — ajout de type ENUM('CEM', 'LYCEE')
   await pool.query(`
     CREATE TABLE IF NOT EXISTS Etablissement (
       id_etab INT PRIMARY KEY AUTO_INCREMENT UNIQUE,
@@ -26,9 +27,11 @@ const createTables = async () => {
       adresse VARCHAR(255),
       wilaya VARCHAR(100),
       telephone VARCHAR(20),
+      type ENUM('CEM', 'LYCEE'),
       FOREIGN KEY (utilisateur_id) REFERENCES Utilisateur(utilisateur_id)
     )`)
 
+  // ✅ MODIFIÉ — classe devient ENUM('BEM','BAC') + pas de id_etab
   await pool.query(`
     CREATE TABLE IF NOT EXISTS Eleve (
       id_eleve INT PRIMARY KEY AUTO_INCREMENT,
@@ -36,7 +39,7 @@ const createTables = async () => {
       full_name VARCHAR(200),
       date_naissance DATE,
       sexe ENUM('M','F'),
-      classe VARCHAR(50),
+      classe ENUM('BEM', 'BAC'),
       FOREIGN KEY (utilisateur_id) REFERENCES Utilisateur(utilisateur_id)
     )`)
 
@@ -87,6 +90,28 @@ const createTables = async () => {
       est_sauvegardee BOOLEAN,
       FOREIGN KEY (id_eleve) REFERENCES Eleve(id_eleve),
       FOREIGN KEY (modele_id) REFERENCES ModeleML(modele_id)
+    )`)
+
+ // ✅ MODIFIÉ — ajout de id_dataset
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS PredictionEtablissement (
+      prediction_etab_id INT PRIMARY KEY AUTO_INCREMENT,
+      id_etab INT,
+      modele_id INT,
+      id_dataset INT,
+      full_name VARCHAR(200),
+      type_examen ENUM('BEM','BAC'),
+      moyenne_t1 FLOAT,
+      moyenne_t2 FLOAT,
+      moyenne_t3 FLOAT,
+      moyenne_finale_predite FLOAT,
+      mention ENUM('Passable','Assez Bien','Bien','Très Bien','Excellent'),
+      statut ENUM('Admis','Ajourné'),
+      message_motivant TEXT,
+      date_prediction DATETIME DEFAULT NOW(),
+      FOREIGN KEY (id_etab) REFERENCES Etablissement(id_etab),
+      FOREIGN KEY (modele_id) REFERENCES ModeleML(modele_id),
+      FOREIGN KEY (id_dataset) REFERENCES Dataset(dataset_id)
     )`)
 
   await pool.query(`
