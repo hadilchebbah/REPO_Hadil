@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   LayoutDashboard, Users, GraduationCap, Building2,
   BarChart2, Brain, TrendingUp, LogOut, ChevronDown,
@@ -99,35 +100,98 @@ function MenuItem({ item, activeKey, setActiveKey, depth = 0 }) {
 }
 
 export default function Sidebar({ activeKey, setActiveKey, onLogout }) {
+  const [showModal, setShowModal] = useState(false)
+  const navigate = useNavigate()
+
+  const handleConfirmLogout = () => {
+    setShowModal(false)
+    if (onLogout) onLogout()
+    navigate('/')
+  }
+
   return (
-    <div style={{ width: 260, minHeight: "100vh", background: "#1E40AF", display: "flex", flexDirection: "column", flexShrink: 0 }}>
-
-      {/* Nav */}
-      <div style={{ flex: 1, overflowY: "auto", padding: "12px 0" }}>
-        {menuConfig.map(section => (
-          <div key={section.section} style={{ marginBottom: 8 }}>
-            <div style={{ fontSize: 11, color: "rgba(255,255,255,0.5)", padding: "8px 24px 4px", letterSpacing: "0.08em", fontWeight: 600 }}>
-              {section.section}
+    <>
+      {/* ===== MODAL DECONNEXION ===== */}
+      {showModal && (
+        <div style={{
+          position: 'fixed', inset: 0,
+          background: 'rgba(0,0,0,0.45)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          zIndex: 9999,
+        }}>
+          <div style={{
+            background: '#fff', borderRadius: 16,
+            padding: '36px 40px', maxWidth: 400, width: '90%',
+            textAlign: 'center',
+            boxShadow: '0 8px 32px rgba(0,0,0,0.15)',
+            fontFamily: 'Poppins, sans-serif',
+          }}>
+            <div style={{ fontSize: '2.5rem', marginBottom: 14 }}>🚪</div>
+            <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#1a1a2e', marginBottom: 8 }}>
+              Déconnexion
+            </h3>
+            <p style={{ fontSize: '0.85rem', color: '#6b7280', marginBottom: 26 }}>
+              Êtes-vous sûr(e) de vouloir vous déconnecter ?
+            </p>
+            <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
+              <button
+                onClick={() => setShowModal(false)}
+                style={{
+                  padding: '10px 26px', borderRadius: 8,
+                  border: '1.5px solid #e5e9f5', background: '#fff',
+                  cursor: 'pointer', fontFamily: 'Poppins, sans-serif',
+                  fontSize: '0.85rem', fontWeight: 600, color: '#1a1a2e',
+                }}
+              >
+                Annuler
+              </button>
+              <button
+                onClick={handleConfirmLogout}
+                style={{
+                  padding: '10px 26px', borderRadius: 8,
+                  border: 'none', background: '#f97316',
+                  color: '#fff', cursor: 'pointer',
+                  fontFamily: 'Poppins, sans-serif',
+                  fontSize: '0.85rem', fontWeight: 600,
+                }}
+              >
+                Se déconnecter
+              </button>
             </div>
-            {section.items.map(item => (
-              <MenuItem key={item.key} item={item} activeKey={activeKey} setActiveKey={setActiveKey} depth={0} />
-            ))}
           </div>
-        ))}
-      </div>
+        </div>
+      )}
 
-      {/* Déconnexion */}
-      <div style={{ padding: "12px 8px", borderTop: "1px solid rgba(255,255,255,0.15)" }}>
-        <button
-          onClick={onLogout}
-          style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "10px 16px", background: "transparent", border: "none", color: "#f97316", fontSize: 14, cursor: "pointer", borderRadius: 8, textAlign: "left" }}
-          onMouseEnter={e => e.currentTarget.style.background = "rgba(249,115,22,0.1)"}
-          onMouseLeave={e => e.currentTarget.style.background = "transparent"}
-        >
-          <LogOut size={16} color="#f97316" />
-          Déconnexion
-        </button>
+      {/* ===== SIDEBAR ===== */}
+      <div style={{ width: 260, minHeight: "100vh", background: "#1E40AF", display: "flex", flexDirection: "column", flexShrink: 0 }}>
+
+        {/* Nav */}
+        <div style={{ flex: 1, overflowY: "auto", padding: "12px 0" }}>
+          {menuConfig.map(section => (
+            <div key={section.section} style={{ marginBottom: 8 }}>
+              <div style={{ fontSize: 11, color: "rgba(255,255,255,0.5)", padding: "8px 24px 4px", letterSpacing: "0.08em", fontWeight: 600 }}>
+                {section.section}
+              </div>
+              {section.items.map(item => (
+                <MenuItem key={item.key} item={item} activeKey={activeKey} setActiveKey={setActiveKey} depth={0} />
+              ))}
+            </div>
+          ))}
+        </div>
+
+        {/* Déconnexion */}
+        <div style={{ padding: "12px 8px", borderTop: "1px solid rgba(255,255,255,0.15)" }}>
+          <button
+            onClick={() => setShowModal(true)}
+            style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "10px 16px", background: "transparent", border: "none", color: "#f97316", fontSize: 14, cursor: "pointer", borderRadius: 8, textAlign: "left" }}
+            onMouseEnter={e => e.currentTarget.style.background = "rgba(249,115,22,0.1)"}
+            onMouseLeave={e => e.currentTarget.style.background = "transparent"}
+          >
+            <LogOut size={16} color="#f97316" />
+            Déconnexion
+          </button>
+        </div>
       </div>
-    </div>
-  );
+    </>
+  )
 }

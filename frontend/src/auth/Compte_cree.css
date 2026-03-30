@@ -1,0 +1,105 @@
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+}
+
+.page {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100vw;
+  min-height: 100vh;
+  padding: 88px 14px 14px;
+  overflow: hidden;
+}
+
+.background {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  position: relative;
+  z-index: 1;
+  width: min(90vw, 550px);
+  height: min(90vw, 380px);
+  padding: 18px 40px 30px;
+
+  border-radius: 20px;
+  background: rgba(238, 244, 252, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 14px 36px rgba(20, 38, 76, 0.24);
+}
+
+.card h1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2rem;
+  text-align: center;
+  font-family: "Inter", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 50px;
+  line-height: 42px;
+  letter-spacing: 0;
+  color: #2F4D96;
+}
+
+.beinvenue {
+  display: inline-block;
+  margin-bottom: 0.1rem;
+  font-size: 2rem;
+  font-weight: 500;
+  color: #37474F;
+  line-height: 1.2;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 0; 
+  margin-bottom: 1.8rem;
+  line-height: 1.1;
+}
+
+.predi {
+  font-size: 2.6rem;
+  color: #47C5C8;
+  font-weight: 600;
+  letter-spacing: 0.12em; /*  replaces "17%" */
+}
+
+.najah {
+  font-size: 2.6rem;
+  color: #1E48AF;
+  font-weight: 600;
+  letter-spacing: 0.12em; /* valid CSS — replaces "17%" */
+}
+
+.cont_btn {
+  display: block;
+  width: 100%;
+  padding: 14px 20px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(90deg, #1E48AF 0%, #2356D4 100%);
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: opacity 0.3s ease;
+}
+.cont_btn:hover {
+  opacity: 0.88;
+}

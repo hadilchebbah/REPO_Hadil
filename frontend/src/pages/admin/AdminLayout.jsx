@@ -20,16 +20,28 @@ export default function AdminLayout() {
   };
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh" }}>
-      {/* Sidebar */}
-      <Sidebar activeKey={activeKey} setActiveKey={setActiveKey} onLogout={() => alert("Déconnexion...")} />
+    <div style={{ display: "flex", flexDirection: "column", height: "100vh", overflow: "hidden" }}>
 
-      {/* Contenu principal avec sa propre navbar */}
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
-        <TopBar adminName="Admin" adminEmail="Administrateur@gmail.com" />
-        <main style={{ flex: 1, overflowY: "auto" }}>
+      {/* Navbar full width en haut */}
+      <TopBar adminName="Admin" adminEmail="Administrateur@gmail.com" />
+
+      {/* Sidebar + Contenu en dessous */}
+      <div style={{ display: "flex", flex: 1, overflow: "hidden" }}>
+
+        {/* Sidebar scroll indépendant */}
+        <div style={{ width: 260, overflowY: "auto", flexShrink: 0 }}>
+          <Sidebar
+            activeKey={activeKey}
+            setActiveKey={setActiveKey}
+            onLogout={() => alert("Déconnexion...")}
+          />
+        </div>
+
+        {/* Contenu scroll indépendant */}
+        <main style={{ flex: 1, overflowY: "auto", background: "#E0ECFD" }}>
           {renderContent()}
         </main>
+
       </div>
     </div>
   );
