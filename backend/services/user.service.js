@@ -1,17 +1,16 @@
-const { createUtilisateur, findByEmail } = require('../models/user.model')
-const { createEleve } = require('../models/eleve.model')
+const { createUtilisateur, findByEmail, findById, updateProfil, deleteUtilisateur } = require('../models/user.model')
+const { createEleve, findEleveById, findEleveByUtilisateurId, deleteEleve, updateEleve } = require('../models/eleve.model')
+const { createEtablissement } = require('../models/etablissement.model')
+const { isAdministrateur } = require('../models/administrateur.model')
 const { hashPassword } = require('../utils/password.utils')
 const { pool } = require('../db')
 
 const creerCompteEleve = async ({ full_name, email, mot_de_passe, date_naissance, sexe, classe }) => {
-
   const existing = await findByEmail(email)
   if (existing) {
     throw { status: 409, message: '❌ Cet email est déjà utilisé.' }
   }
-
   const hashedPassword = await hashPassword(mot_de_passe)
-
   const conn = await pool.getConnection()
   try {
     await conn.beginTransaction()
@@ -27,4 +26,108 @@ const creerCompteEleve = async ({ full_name, email, mot_de_passe, date_naissance
   }
 }
 
-module.exports = { creerCompteEleve }
+const creerCompteEtablissement = async ({ full_name, email, mot_de_passe, nom, adresse, wilaya, telephone }) => {
+  const existing = await findByEmail(email)
+  if (existing) {
+    throw { status: 409, message: '❌ Cet email est déjà utilisé.' }
+  }
+  const hashedPassword = await hashPassword(mot_de_passe)
+  const conn = await pool.getConnection()
+  try {
+    await conn.beginTransaction()
+    const utilisateur_id = await createUtilisateur(full_name, email, hashedPassword)
+    const id_etab = await createEtablissement(utilisateur_id, nom, adresse, wilaya, telephone)
+    await conn.commit()
+    return { utilisateur_id, id_etab }
+  } catch (err) {
+    await conn.rollback()
+    throw err
+  } finally {
+    conn.release()
+  }
+}
+
+const supprimerCompteEleve = async ({ id_eleve, demandeur_id }) => {
+  const eleve = await findEleveById(id_eleve)
+  if (!eleve) {
+    throw { status: 404, message: '❌ Élève introuvable.' }
+  }
+  const estAdmin = await isAdministrateur(parseInt(demandeur_id))
+  const estProprietaire = eleve.utilisateur_id === parseInt(demandeur_id)
+  if (!estAdmin && !estProprietaire) {
+    throw { status: 403, message: '❌ Vous n\'êtes pas autorisé à supprimer ce compte.' }
+  }
+  const utilisateur_id = eleve.utilisateur_id
+  const conn = await pool.getConnection()
+  try {
+    await conn.beginTransaction()
+    await conn.query(`DELETE FROM ReinitialisationMDP WHERE utilisateur_id = ?`, [utilisateur_id])
+    await conn.query(`DELETE FROM Notes WHERE id_eleve = ?`, [id_eleve])
+    await conn.query(`DELETE FROM Prediction WHERE id_eleve = ?`, [id_eleve])
+    await deleteEleve(id_eleve)
+    await deleteUtilisateur(utilisateur_id)
+    await conn.commit()
+  } catch (err) {
+    await conn.rollback()
+    throw err
+  } finally {
+    conn.release()
+  }
+}
+
+const miseAJourProfil = async ({ utilisateur_id, full_name, email, date_naissance, sexe, classe }) => {
+
+  // Vérifier que l'utilisateur existe
+  const user = await findById(utilisateur_id)
+  if (!user) {
+    throw { status: 404, message: '❌ Utilisateur introuvable.' }
+  }
+
+  // Vérifier si le nouvel email est déjà utilisé par quelqu'un d'autre
+  if (email && email !== user.email) {
+    const existing = await findByEmail(email)
+    if (existing) {
+      throw { status: 409, message: '❌ Cet email est déjà utilisé.' }
+    }
+  }
+
+  const conn = await pool.getConnection()
+  try {
+    await conn.beginTransaction()
+
+    // Mettre à jour Utilisateur
+    await updateProfil(
+      utilisateur_id,
+      full_name || user.full_name,
+      email || user.email
+    )
+
+    // Mettre à jour Eleve si les infos existent
+    const eleve = await findEleveByUtilisateurId(utilisateur_id)
+    if (eleve) {
+      await updateEleve(
+        eleve.id_eleve,
+        full_name || eleve.full_name,
+        date_naissance || eleve.date_naissance,
+        sexe || eleve.sexe,
+        classe || eleve.classe
+      )
+    }
+
+    await conn.commit()
+
+    return {
+      utilisateur_id,
+      full_name: full_name || user.full_name,
+      email: email || user.email
+    }
+
+  } catch (err) {
+    await conn.rollback()
+    throw err
+  } finally {
+    conn.release()
+  }
+}
+
+module.exports = { creerCompteEleve, creerCompteEtablissement, supprimerCompteEleve, miseAJourProfil }
