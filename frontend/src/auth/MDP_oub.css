@@ -1,0 +1,179 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+}
+/* ── Page layout ── */
+.page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  overflow: hidden; /* add this */
+}
+
+.background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+/* ── Card ── */
+.inside_page {
+  position: relative;
+  z-index: 1;
+  background: rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  padding: 2.5rem 3rem;
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  text-align: center;
+  width: 90%;
+  max-width: 560px;
+}
+
+
+h1 {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #1e3a8a;
+  margin: 0 0 0.5rem;
+  line-height: 1.2;
+}
+
+.subtitle {
+  font-size: 1rem;
+  color: #4A5568;
+  margin: 0.4rem 0 1.5rem;
+  line-height: 1.5;
+}
+/* ── Email field ── */
+.field {
+  text-align: left;
+  margin-bottom: 1.25rem;
+}
+
+.field label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #2563eb;
+  margin-bottom: 0.4rem;
+}
+
+.input_wrapper {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border: 1.5px solid #d1d5db;
+  border-radius: 10px;
+  padding: 0 1rem;
+  transition: border-color 0.2s;
+}
+
+.input_wrapper:focus-within {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.mail_icon {
+  color: #9ca3af;
+  margin-right: 0.6rem;
+  font-size: 1rem;
+}
+
+.input_wrapper input {
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 0.85rem 0;
+  font-size: 1rem;
+  color: #1f2937;
+  width: 100%;
+}
+
+.input_wrapper input::placeholder {
+  color: #9ca3af;
+}
+
+.send_btn {
+  width: 100%;
+  padding: 0.95rem;
+  background: linear-gradient(to right, #1E48AF, #2356D4); /* your exact colors */
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  margin-top: 0.5rem;
+  transition: filter 0.2s, transform 0.1s;
+}
+
+
+.send_btn:hover {
+  filter: brightness(1.1);
+}
+
+.send_btn:active {
+  transform: scale(0.98);
+}
+
+/* ── Back link ── */
+.retour_vers_cnx {
+  display: inline-block;
+  margin-top: 1.5rem;
+  font-size: 0.95rem;
+  color: #2563eb;
+  text-decoration: underline;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.retour_vers_cnx:hover {
+  color: #1d4ed8;
+}
+
+/* ── Responsive ── */
+@media (max-width: 480px) {
+  .inside_page {
+    width: 92%;
+    padding: 1.5rem 1.25rem;
+    border-radius: 12px;
+  }
+
+  h1 {
+    font-size: 1.6rem;
+  }
+
+  .subtitle {
+    font-size: 0.9rem;
+  }
+
+  .send_btn {
+    font-size: 0.95rem;
+    padding: 0.8rem;
+  }
+}
+
+@media (min-width: 481px) and (max-width: 768px) {
+  .inside_page {
+    max-width: 380px;
+    padding: 1.75rem 2rem;
+  }
+
+  h1 {
+    font-size: 1.8rem;
+  }
+}
