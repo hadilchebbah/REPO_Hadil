@@ -13,8 +13,8 @@ function Hero() {
           de confiance.
         </p>
         <div className="hero-buttons">
-          <a href="#predire" className="btn-primary">Lancer une prédiction</a>
-          <a href="#register" className="btn-secondary">S'inscrire</a>
+          <a href="/predire" className="btn-primary">Lancer une prédiction</a>
+          <a href="/inscription" className="btn-secondary">S'inscrire</a>
         </div>
       </div>
 

@@ -1,0 +1,358 @@
+import { useState } from 'react'
+
+// ===== ICONES =====
+const IconExamen = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="#7DD3FC" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{width:20,height:20}}>
+    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+  </svg>
+)
+const IconChart = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="#7DD3FC" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{width:20,height:20}}>
+    <line x1="18" y1="20" x2="18" y2="10"/>
+    <line x1="12" y1="20" x2="12" y2="4"/>
+    <line x1="6"  y1="20" x2="6"  y2="14"/>
+  </svg>
+)
+const IconInfo = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="#2347c5" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{width:15,height:15,flexShrink:0}}>
+    <circle cx="12" cy="12" r="10"/>
+    <line x1="12" y1="8" x2="12" y2="8" strokeWidth="3" strokeLinecap="round"/>
+    <line x1="12" y1="12" x2="12" y2="16"/>
+  </svg>
+)
+const IconFlash = () => (
+  <svg viewBox="0 0 24 24" fill="white" stroke="white" strokeWidth="1" style={{width:16,height:16}}>
+    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+  </svg>
+)
+const IconTrend = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="#1a1a2e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{width:18,height:18}}>
+    <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
+    <polyline points="16 7 22 7 22 13"/>
+  </svg>
+)
+const IconCheck = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{width:16,height:16,flexShrink:0}}>
+    <polyline points="20 6 9 17 4 12"/>
+  </svg>
+)
+const IconInfoBlue = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="#2347c5" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{width:15,height:15,flexShrink:0}}>
+    <circle cx="12" cy="12" r="10"/>
+    <line x1="12" y1="8" x2="12" y2="8" strokeWidth="3" strokeLinecap="round"/>
+    <line x1="12" y1="12" x2="12" y2="16"/>
+  </svg>
+)
+
+// ===== CALCUL MENTION =====
+function getMention(note) {
+  if (note >= 16) return { label: 'Très Bien', color: '#16a34a' }
+  if (note >= 14) return { label: 'Bien',      color: '#16a34a' }
+  if (note >= 12) return { label: 'Assez Bien',color: '#f97316' }
+  if (note >= 10) return { label: 'Passable',  color: '#f97316' }
+  return           { label: 'Insuffisant',     color: '#ef4444' }
+}
+
+function getConfiance(note) {
+  if (note >= 14) return 82
+  if (note >= 12) return 65
+  if (note >= 10) return 50
+  return 25
+}
+
+// ===== COMPOSANT =====
+function EleveNouvellePrediction() {
+  const [typeExamen, setTypeExamen] = useState('BAC')
+  const [t1, setT1] = useState('')
+  const [t2, setT2] = useState('')
+  const [t3, setT3] = useState('')
+  const [resultat, setResultat] = useState(null)
+
+  const handleSubmit = () => {
+    const n1 = parseFloat(t1)
+    const n2 = parseFloat(t2)
+    const n3 = parseFloat(t3)
+    if (isNaN(n1) || isNaN(n2) || isNaN(n3)) {
+      alert('Veuillez remplir les 3 trimestres !')
+      return
+    }
+    const moy = ((n1 + n2 + n3) / 3).toFixed(1)
+    setResultat(parseFloat(moy))
+  }
+
+  const mention   = resultat !== null ? getMention(resultat)   : null
+  const confiance = resultat !== null ? getConfiance(resultat) : null
+  const admis     = resultat !== null && resultat >= 10
+
+  return (
+    <div className="eleve-content">
+
+      {/* Titre */}
+      <h1 className="epage-title" style={{ fontSize: '2rem', marginBottom: 6 }}>
+        Nouvelle prédiction
+      </h1>
+      <p style={{ fontSize: '0.95rem', color: '#6b7280', marginBottom: 24 }}>
+        Saisissez vos informations scolaires pour obtenir une prédiction de résultat
+      </p>
+
+      {/* ===== GRILLE 2 COLONNES ===== */}
+      <div style={{ display: 'grid', gridTemplateColumns: resultat !== null ? '1fr 1fr' : '1fr', gap: 20 }}>
+
+        {/* ===== CARTE GAUCHE — FORMULAIRE ===== */}
+        <div style={{
+          background: '#fff', borderRadius: 16,
+          border: '1px solid #e5e9f5', padding: '28px 30px',
+          boxShadow: '0 2px 12px rgba(27,42,107,0.07)'
+        }}>
+
+          {/* TYPE D'EXAMEN */}
+          <div style={{ marginBottom: 28 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+              <IconExamen />
+              <span style={{ fontSize: '0.97rem', fontWeight: 700, color: '#1a1a2e' }}>Type d'examen</span>
+            </div>
+            <div style={{ position: 'relative' }}>
+              <select
+                value={typeExamen}
+                onChange={e => setTypeExamen(e.target.value)}
+                style={{
+                  width: '100%', padding: '12px 18px',
+                  fontSize: '0.88rem', color: '#1a1a2e',
+                  background: '#f8faff', border: '1px solid #e5e9f5',
+                  borderRadius: 10, appearance: 'none',
+                  cursor: 'pointer', fontFamily: 'Poppins, sans-serif', outline: 'none',
+                }}
+              >
+                <option value="BAC">Baccalauréat (BAC)</option>
+                <option value="BEM">Brevet (BEM)</option>
+              </select>
+              <span style={{
+                position: 'absolute', right: 14, top: '50%',
+                transform: 'translateY(-50%)',
+                color: '#6b7280', fontSize: '0.72rem', pointerEvents: 'none'
+              }}>▼</span>
+            </div>
+          </div>
+
+          {/* MOYENNES */}
+          <div style={{ marginBottom: 24 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 18 }}>
+              <IconChart />
+              <span style={{ fontSize: '0.97rem', fontWeight: 700, color: '#1a1a2e' }}>Moyennes trimestrielles</span>
+            </div>
+
+            {/* T1 + T2 côte à côte */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 14 }}>
+              <div>
+                <label style={{ fontSize: '0.82rem', color: '#6b7280', marginBottom: 6, display: 'block' }}>Trimestre 1</label>
+                <input
+                  type="number" min="0" max="20" step="0.01"
+                  placeholder="14.00 / 20"
+                  value={t1} onChange={e => setT1(e.target.value)}
+                  style={{
+                    width: '100%', padding: '11px 14px',
+                    fontSize: '0.86rem', color: '#1a1a2e',
+                    background: '#f8faff', border: '1px solid #e5e9f5',
+                    borderRadius: 10, outline: 'none', fontFamily: 'Poppins, sans-serif',
+                  }}
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: '0.82rem', color: '#6b7280', marginBottom: 6, display: 'block' }}>Trimestre 2</label>
+                <input
+                  type="number" min="0" max="20" step="0.01"
+                  placeholder="13.60 / 20"
+                  value={t2} onChange={e => setT2(e.target.value)}
+                  style={{
+                    width: '100%', padding: '11px 14px',
+                    fontSize: '0.86rem', color: '#1a1a2e',
+                    background: '#f8faff', border: '1px solid #e5e9f5',
+                    borderRadius: 10, outline: 'none', fontFamily: 'Poppins, sans-serif',
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* T3 centré */}
+            <div style={{ display: 'flex', justifyContent: 'center' }}>
+              <div style={{ width: '48%' }}>
+                <label style={{ fontSize: '0.82rem', color: '#6b7280', marginBottom: 6, display: 'block' }}>Trimestre 3</label>
+                <input
+                  type="number" min="0" max="20" step="0.01"
+                  placeholder="15.00 / 20"
+                  value={t3} onChange={e => setT3(e.target.value)}
+                  style={{
+                    width: '100%', padding: '11px 14px',
+                    fontSize: '0.86rem', color: '#1a1a2e',
+                    background: '#f8faff', border: '1px solid #e5e9f5',
+                    borderRadius: 10, outline: 'none', fontFamily: 'Poppins, sans-serif',
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* MESSAGE INFO */}
+          <div style={{
+            display: 'flex', alignItems: 'center', gap: 8,
+            background: '#eff6ff', border: '1px solid #bfdbfe',
+            borderRadius: 10, padding: '11px 14px', marginBottom: 20,
+          }}>
+            <IconInfo />
+            <span style={{ fontSize: '0.8rem', color: '#2347c5' }}>
+              Ces moyennes seront utilisées par notre modèle d'IA pour prédire votre résultat final
+            </span>
+          </div>
+
+          {/* BOUTON */}
+          <button
+            onClick={handleSubmit}
+            style={{
+              width: '100%',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
+              background: '#2347c5', color: '#fff',
+              border: 'none', borderRadius: 12, padding: '15px 0',
+              fontSize: '0.95rem', fontWeight: 700, cursor: 'pointer',
+              fontFamily: 'Poppins, sans-serif', transition: 'background 0.2s',
+            }}
+            onMouseEnter={e => e.currentTarget.style.background = '#1a3aaa'}
+            onMouseLeave={e => e.currentTarget.style.background = '#2347c5'}
+          >
+            <IconFlash /> Lancer la prédiction <IconFlash />
+          </button>
+
+        </div>
+
+        {/* ===== CARTE DROITE — RESULTAT ===== */}
+        {resultat !== null && (
+          <div style={{
+            background: '#fff', borderRadius: 16,
+            border: '1px solid #e5e9f5', padding: '28px 30px',
+            boxShadow: '0 2px 12px rgba(27,42,107,0.07)',
+          }}>
+
+            {/* Titre résultat */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 24 }}>
+              <IconTrend />
+              <span style={{ fontSize: '0.97rem', fontWeight: 700, color: '#1a1a2e' }}>Résultat prédit</span>
+            </div>
+
+            {/* Note + Mention */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 28, marginBottom: 24 }}>
+
+              {/* Cercle note */}
+              <div style={{ position: 'relative', flexShrink: 0 }}>
+                <svg width="110" height="110" viewBox="0 0 110 110">
+                  {/* Cercle fond */}
+                  <circle cx="55" cy="55" r="46" fill="none" stroke="#e5e9f5" strokeWidth="8"/>
+                  {/* Cercle vert */}
+                  <circle cx="55" cy="55" r="46" fill="none"
+                    stroke={admis ? '#22c55e' : '#ef4444'}
+                    strokeWidth="8"
+                    strokeDasharray={`${(resultat/20)*289} 289`}
+                    strokeLinecap="round"
+                    transform="rotate(-90 55 55)"
+                    opacity="0.4"
+                  />
+                  {/* Note */}
+                  <text x="55" y="50" textAnchor="middle" fontSize="22" fontWeight="800"
+                    fill={admis ? '#16a34a' : '#ef4444'} fontFamily="Poppins, sans-serif">
+                    {resultat}
+                  </text>
+                  <text x="55" y="66" textAnchor="middle" fontSize="11" fill="#6b7280" fontFamily="Poppins, sans-serif">
+                    /20
+                  </text>
+                </svg>
+                {/* Badge statut */}
+                <div style={{
+                  position: 'absolute', bottom: -8, left: '50%',
+                  transform: 'translateX(-50%)',
+                  background: admis ? '#dcfce7' : '#fee2e2',
+                  color: admis ? '#15803d' : '#b91c1c',
+                  fontSize: '0.68rem', fontWeight: 600,
+                  padding: '3px 10px', borderRadius: 20,
+                  whiteSpace: 'nowrap',
+                  display: 'flex', alignItems: 'center', gap: 4,
+                }}>
+                  {admis ? '✓' : '✕'} {admis ? 'Réussite probable' : 'Risque probable'}
+                </div>
+              </div>
+
+              {/* Mention + Statut */}
+              <div>
+                <div style={{ marginBottom: 12 }}>
+                  <div style={{ fontSize: '0.82rem', color: '#6b7280', marginBottom: 2 }}>Mention:</div>
+                  <div style={{ fontSize: '1.4rem', fontWeight: 800, color: mention.color }}>
+                    {mention.label}
+                  </div>
+                </div>
+                <div>
+                  <span style={{ fontSize: '0.85rem', color: '#1a1a2e', fontWeight: 600 }}>Statut: </span>
+                  <span style={{ fontSize: '0.95rem', fontWeight: 800, color: '#1a1a2e' }}>
+                    {admis ? 'admis(e)' : 'ajourné(e)'}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Niveau de confiance */}
+            <div style={{ marginBottom: 20 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
+                <span style={{ fontSize: '0.82rem', color: '#1a1a2e', fontWeight: 500 }}>Niveau de confiance</span>
+                <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1a1a2e' }}>{confiance}%</span>
+              </div>
+              {/* Barre */}
+              <div style={{ background: '#e5e9f5', borderRadius: 10, height: 8, overflow: 'hidden' }}>
+                <div style={{
+                  width: `${confiance}%`, height: '100%',
+                  background: admis ? '#22c55e' : '#ef4444',
+                  borderRadius: 10, transition: 'width 0.6s ease'
+                }}/>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
+                <span style={{ fontSize: '0.68rem', color: '#6b7280' }}>Faible</span>
+                <span style={{ fontSize: '0.68rem', color: '#6b7280' }}>Élevé</span>
+              </div>
+            </div>
+
+            {/* Message motivation */}
+            <div style={{
+              background: admis ? '#f0fdf4' : '#fff7ed',
+              border: `1px solid ${admis ? '#bbf7d0' : '#fed7aa'}`,
+              borderRadius: 10, padding: '12px 14px', marginBottom: 12,
+              display: 'flex', alignItems: 'flex-start', gap: 8,
+            }}>
+              <IconCheck />
+              <div>
+                <div style={{ fontSize: '0.82rem', fontWeight: 700, color: admis ? '#15803d' : '#c2410c', marginBottom: 3 }}>
+                  {admis ? 'Excellentes chances de réussite !' : 'Des efforts supplémentaires sont nécessaires !'}
+                </div>
+                <div style={{ fontSize: '0.76rem', color: admis ? '#16a34a' : '#ea580c' }}>
+                  {admis
+                    ? 'Continuez sur cette voie pour atteindre votre objectif.'
+                    : 'Travaillez vos points faibles pour améliorer vos chances.'}
+                </div>
+              </div>
+            </div>
+
+            {/* Note de bas */}
+            <div style={{
+              background: '#f8faff', border: '1px solid #e5e9f5',
+              borderRadius: 10, padding: '10px 14px',
+              display: 'flex', alignItems: 'center', gap: 8,
+            }}>
+              <IconInfoBlue />
+              <span style={{ fontSize: '0.76rem', color: '#2347c5' }}>
+                Prédiction basée sur 12400+ élèves ayant eu un profil similaire
+              </span>
+            </div>
+
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export default EleveNouvellePrediction
