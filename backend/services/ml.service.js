@@ -1,7 +1,7 @@
 const axios = require('axios')
 const { pool } = require('../db')
 
-const ML_API_URL = 'http://localhost:5000'
+const ML_API_URL = 'http://127.0.0.1:5000'  // ← change localhost par 127.0.0.1
 
 const getModeleActif = async () => {
   const [rows] = await pool.query(
@@ -20,6 +20,7 @@ const appellerML = async (T1, T2, T3, model_name, type_examen) => {
     })
     return response.data
   } catch (err) {
+    console.error('Flask error:', err.message)  // ← ajoute ce log
     throw { status: 500, message: '❌ Erreur lors de l\'appel au modèle ML. Vérifiez que Flask est lancé.' }
   }
 }
