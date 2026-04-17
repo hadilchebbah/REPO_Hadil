@@ -64,18 +64,7 @@ const createTables = async () => {
       statut ENUM('archivé','actif')
     )`)
 
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS Dataset (
-      dataset_id INT PRIMARY KEY AUTO_INCREMENT,
-      id_etab INT,
-      nom_fichier VARCHAR(300),
-      format_fichier VARCHAR(50),
-      date_importation DATETIME DEFAULT NOW(),
-      statut ENUM('Valide','Invalide'),
-      nombre_eleves INT,
-      FOREIGN KEY (id_etab) REFERENCES Etablissement(id_etab)
-    )`)
-
+  
   await pool.query(`
     CREATE TABLE IF NOT EXISTS Prediction (
       prediction_id INT PRIMARY KEY AUTO_INCREMENT,
@@ -92,15 +81,25 @@ const createTables = async () => {
       FOREIGN KEY (modele_id) REFERENCES ModeleML(modele_id)
     )`)
 
- // ✅ MODIFIÉ — ajout de id_dataset
-  await pool.query(`
+ await pool.query(`
+    CREATE TABLE IF NOT EXISTS Dataset (
+      dataset_id INT PRIMARY KEY AUTO_INCREMENT,
+      id_etab INT,
+      nom_fichier VARCHAR(300),
+      format_fichier VARCHAR(50),
+      date_importation DATETIME DEFAULT NOW(),
+      statut ENUM('Valide','Invalide'),
+      nombre_eleves INT,
+      FOREIGN KEY (id_etab) REFERENCES Etablissement(id_etab)
+    )`)
+
+await pool.query(`
     CREATE TABLE IF NOT EXISTS PredictionEtablissement (
       prediction_etab_id INT PRIMARY KEY AUTO_INCREMENT,
       id_etab INT,
       modele_id INT,
       id_dataset INT,
       full_name VARCHAR(200),
-      type_examen ENUM('BEM','BAC'),
       moyenne_t1 FLOAT,
       moyenne_t2 FLOAT,
       moyenne_t3 FLOAT,

@@ -14,12 +14,15 @@ const creerCompteEleveHandler = async (req, res) => {
 }
 
 const creerCompteEtablissementHandler = async (req, res) => {
-  const { full_name, email, mot_de_passe, nom, adresse, wilaya, telephone } = req.body
-  if (!full_name || !email || !mot_de_passe || !nom || !adresse || !wilaya || !telephone) {
+  const { full_name, email, mot_de_passe, nom, adresse, wilaya, telephone, type } = req.body
+  if (!full_name || !email || !mot_de_passe || !nom || !adresse || !wilaya || !telephone || !type) {
     return res.status(400).json({ message: '❌ Tous les champs sont obligatoires.' })
   }
+  if (!['CEM', 'LYCEE'].includes(type)) {
+    return res.status(400).json({ message: '❌ type doit être CEM ou LYCEE.' })
+  }
   try {
-    const result = await creerCompteEtablissement({ full_name, email, mot_de_passe, nom, adresse, wilaya, telephone })
+    const result = await creerCompteEtablissement({ full_name, email, mot_de_passe, nom, adresse, wilaya, telephone, type })
     return res.status(201).json({ message: '✅ Compte établissement créé avec succès !', data: result })
   } catch (err) {
     return res.status(err.status || 500).json({ message: err.message || '❌ Erreur serveur.' })
