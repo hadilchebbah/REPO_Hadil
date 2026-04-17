@@ -21,7 +21,6 @@ const parseFile = (filePath, originalName) => {
     throw { status: 400, message: '❌ Le fichier est vide.' }
   }
 
-  // Vérifier les colonnes obligatoires — sans type_examen
   const required = ['full_name', 'moyenne_t1', 'moyenne_t2', 'moyenne_t3']
   const firstRow = Object.keys(rows[0]).map(k => k.toLowerCase().trim())
 
@@ -31,7 +30,6 @@ const parseFile = (filePath, originalName) => {
     }
   }
 
-  // Normaliser les données — sans type_examen
   return rows.map(row => ({
     full_name:  String(row.full_name  || row.Full_Name  || '').trim(),
     moyenne_t1: parseFloat(row.moyenne_t1 || row.Moyenne_T1),
