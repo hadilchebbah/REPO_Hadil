@@ -8,13 +8,6 @@ const findEtabByUtilisateurId = async (utilisateur_id) => {
   return rows[0]
 }
 
-const creerEtablissement = async (utilisateur_id, nom, adresse, wilaya, telephone, type) => {
-  const [result] = await pool.query(
-    'INSERT INTO Etablissement (utilisateur_id, nom, adresse, wilaya, telephone, type) VALUES (?, ?, ?, ?, ?, ?)',
-    [utilisateur_id, nom, adresse, wilaya, telephone, type]
-  )
-  return result
-}
 
 const listerEtablissements = async (wilaya, nom, adresse, telephone, type, page, limite) => {
   const offset = (page - 1) * limite
@@ -65,12 +58,11 @@ const supprimerEtablissement = async (id_etab) => {
   return result
 }
 
-module.exports = { findEtabByUtilisateurId, creerEtablissement, listerEtablissements, modifierEtablissement, supprimerEtablissement }
 const createEtablissement = async (utilisateur_id, nom, adresse, wilaya, telephone) => {
   const [result] = await pool.query(
-    `INSERT INTO Etablissement (utilisateur_id, nom, adresse, wilaya, telephone)
-     VALUES (?, ?, ?, ?, ?)`,
-    [utilisateur_id, nom, adresse, wilaya, telephone]
+    `INSERT INTO Etablissement (utilisateur_id, nom, adresse, wilaya, telephone, type)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [utilisateur_id, nom, adresse, wilaya, telephone, type]
   )
   return result.insertId
 }
@@ -80,10 +72,10 @@ const getAllEtablissements = async () => {
   return rows
 }
 
-const updateEtablissement = async (id_etab, nom, adresse, wilaya, telephone) => {
+const updateEtablissement = async (id_etab, nom, adresse, wilaya, telephone, type) => {
   await pool.query(
-    `UPDATE Etablissement SET nom=?, adresse=?, wilaya=?, telephone=? WHERE id_etab=?`,
-    [nom, adresse, wilaya, telephone, id_etab]
+    `UPDATE Etablissement SET nom=?, adresse=?, wilaya=?, telephone=?, type=? WHERE id_etab=?`,
+    [nom, adresse, wilaya, telephone, type, id_etab]
   )
 }
 
@@ -91,4 +83,4 @@ const deleteEtablissement = async (id_etab) => {
   await pool.query(`DELETE FROM Etablissement WHERE id_etab = ?`, [id_etab])
 }
 
-module.exports = { createEtablissement, getAllEtablissements, updateEtablissement, deleteEtablissement }
+module.exports = { createEtablissement, listerEtablissements, findEtabByUtilisateurId,getAllEtablissements, modifierEtablissement, updateEtablissement, deleteEtablissement ,supprimerEtablissement }

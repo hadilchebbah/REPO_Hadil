@@ -1,52 +1,46 @@
-const csvParser = require('csv-parser')
 const xlsx = require('xlsx')
-const fs = require('fs')
+const path = require('path')
 
-const colonnesRequises = ['id_eleve', 'moyenne_t1', 'moyenne_t2', 'moyenne_t3']
+const parseFile = (filePath, originalName) => {
+  const ext = path.extname(originalName).toLowerCase()
 
-const validerColonnes = (colonnes) => {
-  return colonnesRequises.every(col => colonnes.includes(col))
-}
-
-const lireCSV = (cheminFichier) => {
-  return new Promise((resolve, reject) => {
-    const lignes = []
-    fs.createReadStream(cheminFichier)
-      .pipe(csvParser())
-      .on('data', (ligne) => lignes.push(ligne))
-      .on('end', () => resolve(lignes))
-      .on('error', (err) => reject(err))
-  })
-}
-
-const lireExcel = (cheminFichier) => {
-  const classeur = xlsx.readFile(cheminFichier)
-  const premiereFeuille = classeur.SheetNames[0]
-  const lignes = xlsx.utils.sheet_to_json(classeur.Sheets[premiereFeuille])
-  return lignes
-}
-
-const parserFichier = async (cheminFichier, formatFichier) => {
-  let lignes = []
-
-  if (formatFichier === 'csv') {
-    lignes = await lireCSV(cheminFichier)
-  } else if (formatFichier === 'xlsx' || formatFichier === 'xls') {
-    lignes = lireExcel(cheminFichier)
+  let workbook
+  if (ext === '.csv') {
+    workbook = xlsx.readFile(filePath, { type: 'file' })
+  } else if (ext === '.xlsx' || ext === '.xls') {
+    workbook = xlsx.readFile(filePath)
   } else {
-    throw { status: 400, message: 'Format de fichier non supporté.' }
+    throw { status: 400, message: '❌ Format non supporté. Utilisez CSV ou Excel.' }
   }
 
-  if (lignes.length === 0) {
-    throw { status: 400, message: 'Le fichier est vide.' }
+  const sheetName = workbook.SheetNames[0]
+  const sheet     = workbook.Sheets[sheetName]
+  const rows      = xlsx.utils.sheet_to_json(sheet)
+
+  if (rows.length === 0) {
+    throw { status: 400, message: '❌ Le fichier est vide.' }
   }
 
-  const colonnes = Object.keys(lignes[0])
-  if (!validerColonnes(colonnes)) {
-    throw { status: 400, message: `Colonnes manquantes. Colonnes requises : ${colonnesRequises.join(', ')}` }
+  const required = ['full_name', 'moyenne_t1', 'moyenne_t2', 'moyenne_t3']
+  const firstRow = Object.keys(rows[0]).map(k => k.toLowerCase().trim())
+
+  for (const col of required) {
+    if (!firstRow.includes(col)) {
+      throw { status: 400, message: `❌ Colonne manquante: ${col}. Colonnes requises: ${required.join(', ')}` }
+    }
   }
 
-  return lignes
+  return rows.map(row => ({
+    full_name:  String(row.full_name  || row.Full_Name  || '').trim(),
+    moyenne_t1: parseFloat(row.moyenne_t1 || row.Moyenne_T1),
+    moyenne_t2: parseFloat(row.moyenne_t2 || row.Moyenne_T2),
+    moyenne_t3: parseFloat(row.moyenne_t3 || row.Moyenne_T3),
+  })).filter(row =>
+    row.full_name &&
+    !isNaN(row.moyenne_t1) &&
+    !isNaN(row.moyenne_t2) &&
+    !isNaN(row.moyenne_t3)
+  )
 }
 
-module.exports = { parserFichier, validerColonnes }
+module.exports = { parseFile }

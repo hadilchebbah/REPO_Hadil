@@ -26,7 +26,7 @@ const creerCompteEleve = async ({ full_name, email, mot_de_passe, date_naissance
   }
 }
 
-const creerCompteEtablissement = async ({ full_name, email, mot_de_passe, nom, adresse, wilaya, telephone }) => {
+const creerCompteEtablissement = async ({ full_name, email, mot_de_passe, nom, adresse, wilaya, telephone, type }) => {
   const existing = await findByEmail(email)
   if (existing) {
     throw { status: 409, message: '❌ Cet email est déjà utilisé.' }
@@ -36,7 +36,7 @@ const creerCompteEtablissement = async ({ full_name, email, mot_de_passe, nom, a
   try {
     await conn.beginTransaction()
     const utilisateur_id = await createUtilisateur(full_name, email, hashedPassword)
-    const id_etab = await createEtablissement(utilisateur_id, nom, adresse, wilaya, telephone)
+    const id_etab = await createEtablissement(utilisateur_id, nom, adresse, wilaya, telephone, type)
     await conn.commit()
     return { utilisateur_id, id_etab }
   } catch (err) {
