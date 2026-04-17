@@ -135,6 +135,7 @@ const createTables = async () => {
       taux_echec DOUBLE,
       nombre_total_eleves INT,
       moyenne_generale DOUBLE,
+      date_creation DATETIME DEFAULT NOW(),
       FOREIGN KEY (id_etab) REFERENCES Etablissement(id_etab)
     )`)
 
