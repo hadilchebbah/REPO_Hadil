@@ -2,41 +2,51 @@ const { creerEtablissementService, listerEtablissementsService, modifierEtabliss
 
 const creerEtablissement = async (req, res) => {
   try {
-    const { utilisateur_id, nom, adresse, wilaya, telephone } = req.body
-    const result = await creerEtablissementService(utilisateur_id, nom, adresse, wilaya, telephone)
-    res.status(201).json({ message: 'Etablissement créé avec succès', data: result })
+    const { utilisateur_id } = req.user
+    const { nom, adresse, wilaya, telephone, type } = req.body
+    const result = await creerEtablissementService(utilisateur_id, nom, adresse, wilaya, telephone, type)
+    res.status(201).json({ message: '✅ Etablissement créé avec succès', data: result })
   } catch (err) {
-    res.status(500).json({ message: 'Erreur lors de la création', erreur: err.message })
+    res.status(err.status || 500).json({ message: err.message || '❌ Erreur serveur.' })
   }
 }
 
 const listerEtablissements = async (req, res) => {
   try {
-    const { wilaya, nom, adresse, telephone } = req.query
-    const etablissements = await listerEtablissementsService(wilaya, nom, adresse, telephone)
-    res.status(200).json(etablissements)
+    const { utilisateur_id } = req.user
+    const { wilaya, nom, adresse, telephone, type, page, limite } = req.query
+    const etablissements = await listerEtablissementsService(utilisateur_id, wilaya, nom, adresse, telephone, type, page, limite)
+    res.status(200).json({
+      message: '✅ Liste des établissements récupérée avec succès.',
+      page: parseInt(page) || 1,
+      limite: parseInt(limite) || 20,
+      data: etablissements
+    })
   } catch (err) {
-    res.status(500).json({ message: ' Erreur lors de la récupération', erreur: err.message })
+    res.status(err.status || 500).json({ message: err.message || '❌ Erreur serveur.' })
   }
 }
+
 const modifierEtablissement = async (req, res) => {
   try {
+    const { utilisateur_id } = req.user
     const { id_etab } = req.params
-    const { nom, adresse, wilaya, telephone } = req.body
-    const result = await modifierEtablissementService(id_etab, nom, adresse, wilaya, telephone)
-    res.status(200).json({ message: 'Etablissement modifié avec succès', data: result })
+    const { nom, adresse, wilaya, telephone, type } = req.body
+    const result = await modifierEtablissementService(utilisateur_id, id_etab, nom, adresse, wilaya, telephone, type)
+    res.status(200).json({ message: '✅ Etablissement modifié avec succès', data: result })
   } catch (err) {
-    res.status(500).json({ message: ' Erreur lors de la modification', erreur: err.message })
+    res.status(err.status || 500).json({ message: err.message || '❌ Erreur serveur.' })
   }
 }
 
 const supprimerEtablissement = async (req, res) => {
   try {
+    const { utilisateur_id } = req.user
     const { id_etab } = req.params
-    const result = await supprimerEtablissementService(id_etab)
-    res.status(200).json({ message: ' Etablissement supprimé avec succès', data: result })
+    const result = await supprimerEtablissementService(utilisateur_id, id_etab)
+    res.status(200).json({ message: '✅ Etablissement supprimé avec succès', data: result })
   } catch (err) {
-    res.status(500).json({ message: ' Erreur lors de la suppression', erreur: err.message })
+    res.status(err.status || 500).json({ message: err.message || '❌ Erreur serveur.' })
   }
 }
 
