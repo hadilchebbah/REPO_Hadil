@@ -1,4 +1,8 @@
+import { useNavigate } from 'react-router-dom'
+
 function Footer() {
+  const navigate = useNavigate()
+
   return (
     <footer className="footer" id="contact">
       <div className="footer-top">
@@ -22,7 +26,14 @@ function Footer() {
           <ul>
             <li><a href="#accueil">.Accueil</a></li>
             <li><a href="#apropos">.A propos</a></li>
-            <li><a href="#predire">.Predire</a></li>
+            <li>
+              <a
+                href="/predire"
+                onClick={e => { e.preventDefault(); navigate('/predire') }}
+              >
+                .Predire
+              </a>
+            </li>
             <li><a href="#contact">.Contact</a></li>
           </ul>
         </div>
