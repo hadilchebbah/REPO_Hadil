@@ -1,3 +1,4 @@
+import { login } from '../services/auth.service'   // 👈 ajouté
 import background from '../assets/background_img.jpg'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -10,11 +11,17 @@ function Cnx() {
   const [password, setPassword] = useState('')
   const [rememberMe, setRememberMe] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+  const [erreur, setErreur] = useState('')   // 👈 ajouté
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {    // 👈 modifié
     event.preventDefault()
-    console.log('Connexion data:', { email, password, rememberMe })
-    navigate('/eleve')
+    setErreur('')
+    try {
+      await login({ email, mot_de_passe: password })
+      navigate('/eleve')
+    } catch (err) {
+      setErreur(err.message)
+    }
   }
 
   const togglePasswordVisibility = () => setShowPassword(prev => !prev)
@@ -86,6 +93,18 @@ function Cnx() {
             </div>
             <a href="/forgot-password" className="retour_vers_cnx">Mot de passe oublié?</a>
           </div>
+
+          {/* 👈 ajouté — message erreur dans le formulaire */}
+          {erreur && (
+            <p style={{
+              color: '#dc2626',
+              fontSize: '0.85rem',
+              marginBottom: '0.5rem',
+              textAlign: 'center'
+            }}>
+              {erreur}
+            </p>
+          )}
 
           <button className="send_btn" type="submit">Connexion</button>
         </form>
