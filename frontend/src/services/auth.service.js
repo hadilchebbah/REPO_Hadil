@@ -1,0 +1,28 @@
+const API_URL = 'http://localhost:3000/api'
+
+export const login = async ({ email, mot_de_passe }) => {
+  const response = await fetch(`${API_URL}/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, mot_de_passe })
+  })
+  const data = await response.json()
+  if (!response.ok) throw new Error(data.message)
+
+  localStorage.setItem('token', data.data.token)
+  localStorage.setItem('user', JSON.stringify(data.data.user))
+
+  return data.data
+}
+
+export const logout = () => {
+  localStorage.removeItem('token')
+  localStorage.removeItem('user')
+}
+
+export const getToken = () => localStorage.getItem('token')
+
+export const getUser = () => {
+  const user = localStorage.getItem('user')
+  return user ? JSON.parse(user) : null
+}

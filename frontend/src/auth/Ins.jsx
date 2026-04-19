@@ -1,3 +1,4 @@
+import { inscrireEleve } from '../services/user.service';
 import background from '../assets/background_img.jpg'; 
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -25,30 +26,24 @@ function Ins() {
       setShowPassword((prev) => !prev);
     };
 
-    const handleSubmit = (e) => {
-      e.preventDefault();
-
-      const formData = {
-        name,
-        email,
-        password: passw,
-        date,
-        sexe,
-        level,
-      };
-
-      console.log('Inscription data:', formData);
-
-      // Go to verification after submission
-      setName("");
-      setEmail("");
-      setPassw("");
-      setDate("");
-      setSexe("");
-      setLevel("");
-      setShowPassword(false);
-      navigate('/verification');
-    };
+    const handleSubmit = async (e) => {
+  e.preventDefault()
+  try {
+    await inscrireEleve({
+      full_name:      name,
+      email:          email,
+      mot_de_passe:   passw,
+      date_naissance: date,
+      sexe:           sexe === 'Homme' ? 'M' : 'F',
+      classe:         level
+    })
+    setName(""); setEmail(""); setPassw("")
+    setDate(""); setSexe(""); setLevel("")
+    navigate('/verification')
+  } catch (err) {
+    alert(err.message)
+  }
+}
 
     
     return (
