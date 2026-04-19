@@ -1,0 +1,95 @@
+.etab-navbar {
+  height: 74px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px 0 18px;
+  background: #eef3fb;
+  border-bottom: 1px solid #dde6f2;
+}
+
+.etab-brand {
+  display: flex;
+  align-items: center;
+}
+
+.etab-brand-icon {
+  height: 46px;
+  width: auto;
+  display: grid;
+  place-items: center;
+}
+
+.etab-brand-icon img {
+  height: 46px;
+  width: auto;
+  max-width: 260px;
+  object-fit: contain;
+  display: block;
+}
+
+.etab-account {
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #1f2937;
+  cursor: pointer;
+  padding: 6px 2px;
+}
+
+.etab-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+  background: #5b6fd8;
+  flex-shrink: 0;
+}
+
+.etab-account-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+}
+
+.etab-account-meta strong {
+  font-size: 22px;
+  line-height: 1.1;
+  font-weight: 600;
+}
+
+.etab-account-meta small {
+  font-size: 14px;
+  line-height: 1.1;
+  color: #6b7280;
+}
+
+.etab-account svg {
+  width: 18px;
+  height: 18px;
+  color: #9ca3af;
+  flex-shrink: 0;
+}
+
+@media (max-width: 920px) {
+  .etab-navbar {
+    padding: 10px 14px;
+    height: auto;
+  }
+
+  .etab-account-meta strong {
+    font-size: 16px;
+  }
+
+  .etab-account-meta small {
+    font-size: 12px;
+  }
+}

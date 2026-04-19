@@ -4,55 +4,66 @@
   box-sizing: border-box;
 }
 
-html,
-body,
-#root {
-  width: 100%;
-  height: 100%;
+html {
+  height: auto;
+  min-height: 100%;
 }
 
-.page {
+body {
+  height: auto;
+  min-height: 100%;
+  overflow-y: auto !important;
+  overflow-x: hidden;
+}
+
+#root {
+  height: auto;
+  min-height: 100%;
+}
+
+.ins-page {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   width: 100%;
   min-height: 100vh;
   position: relative;
   overflow-x: hidden;
-  overflow-y: visible;
-  padding: 20px 0;
+  overflow-y: auto;
+  padding-top: 130px;
+  padding-bottom: 40px;
 }
 
-.background {
-  position: absolute;
+.ins-background {
+  position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   z-index: 0;
 }
-
-.inside_page {
+.ins-card {
   position: relative;
   z-index: 1;
   width: min(92vw, 500px);
-  margin: 14px auto;
-  padding: 0.45rem 1.2rem 1.15rem;
+  margin: 0 auto 40px;
+  padding: 1.2rem 1.5rem 1.8rem;
   border-radius: 18px;
-  background: rgba(236, 244, 255, 0.5);
+  background: rgba(236, 244, 255, 0.75);
   backdrop-filter: blur(12px);
   box-shadow: 0 14px 40px rgba(30, 58, 138, 0.16);
-  max-height: none;
-  overflow-y: visible;
 }
 
-.inside_page h1 {
+
+
+.ins-card h1 {
   text-align: center;
   font-size: 2rem;
   line-height: 1;
   font-weight: 600;
   color: #284c95;
-  margin: 0.28rem 0 0.9rem;
+  margin: 0.4rem 0 1rem;
 }
 
 .field { margin-bottom: 1rem; }
@@ -112,26 +123,18 @@ body,
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 35px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
     padding: 0;
-    margin-left: 0.7rem;
-    padding-left: 0.7rem;
+    margin-left: 0.55rem;
+    padding-left: 0.55rem;
     border-left: 1px solid #d5dbe8;
-    gap: 0.2rem;
   }
 .toggle_pw svg {
   width: 100%;
   height: 100%;
 }
 .toggle_pw:hover { color: #2563eb; }
-
-.toggle_pw_text {
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.2px;
-  color: #4862A3;
-}
 
    .row-2 {
     display: grid;
@@ -396,10 +399,10 @@ body,
 
 
 @media (max-width: 840px) {
-  .inside_page {
+  .ins-card {
     width: min(96vw, 500px);
-    max-height: calc(100vh - 20px);
-    overflow-y: auto;
+    max-height: none;
+    overflow-y: visible;
     padding: 18px 14px 12px;
   }
 }
@@ -422,7 +425,7 @@ body,
     flex-wrap: wrap;
   }
 
-  .inside_page {
+  .ins-card {
     padding: 18px 14px 12px;
   }
 }
