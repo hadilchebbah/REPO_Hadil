@@ -26,3 +26,13 @@ export const getUser = () => {
   const user = localStorage.getItem('user')
   return user ? JSON.parse(user) : null
 }
+export const modifierMotDePasse = async ({ utilisateur_id, ancien_mot_de_passe, nouveau_mot_de_passe }) => {
+  const response = await fetch(`${API_URL}/auth/modifier-mot-de-passe/${utilisateur_id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ancien_mot_de_passe, nouveau_mot_de_passe })
+  })
+  const data = await response.json()
+  if (!response.ok) throw new Error(data.message)
+  return data
+}
