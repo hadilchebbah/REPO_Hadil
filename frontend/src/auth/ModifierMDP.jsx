@@ -1,3 +1,4 @@
+import { modifierMotDePasse } from '../services/auth.service'   // 👈 ajouté
 import background from '../assets/background_img.jpg'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -20,21 +21,46 @@ function ModifierMDP() {
   const togglePasswordVisibility = (fieldName) =>
     setShowPassword(prev => ({ ...prev, [fieldName]: !prev[fieldName] }))
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {   // 👈 modifié
     event.preventDefault()
     const { oldPassword: old, newPassword: nw, confirmPassword: conf } = formValues
+
+    // Validations frontend
     if (!old.trim() || !nw.trim() || !conf.trim()) {
-      setSubmitMessage('Veuillez remplir tous les champs.'); setSubmitMessageType('error'); return
+      setSubmitMessage('Veuillez remplir tous les champs.')
+      setSubmitMessageType('error')
+      return
     }
-    if (nw.length < 8) {
-      setSubmitMessage('Le nouveau mot de passe doit contenir au moins 8 caracteres.'); setSubmitMessageType('error'); return
+    if (nw.length < 6) {
+      setSubmitMessage('Le nouveau mot de passe doit contenir au moins 6 caractères.')
+      setSubmitMessageType('error')
+      return
     }
     if (nw !== conf) {
-      setSubmitMessage('Le mot de passe confirme ne correspond pas.'); setSubmitMessageType('error'); return
+      setSubmitMessage('Le mot de passe confirmé ne correspond pas.')
+      setSubmitMessageType('error')
+      return
     }
-    setSubmitMessage('Mot de passe modifie avec succes.'); setSubmitMessageType('success')
-    setFormValues({ oldPassword: '', newPassword: '', confirmPassword: '' })
-    setTimeout(() => navigate('/mdp-change'), 1500)
+
+    try {
+      // Récupérer l'utilisateur connecté depuis localStorage
+      const user = JSON.parse(localStorage.getItem('user'))
+
+      await modifierMotDePasse({
+        utilisateur_id:      user.utilisateur_id,
+        ancien_mot_de_passe: old,
+        nouveau_mot_de_passe: nw
+      })
+
+      setSubmitMessage('✅ Mot de passe modifié avec succès !')
+      setSubmitMessageType('success')
+      setFormValues({ oldPassword: '', newPassword: '', confirmPassword: '' })
+      setTimeout(() => navigate('/mdp-change'), 1500)
+
+    } catch (err) {
+      setSubmitMessage(err.message)
+      setSubmitMessageType('error')
+    }
   }
 
   const EyeOpen = () => (
@@ -60,8 +86,8 @@ function ModifierMDP() {
 
   const fields = [
     { id: 'oldPassword',     label: 'Ancien mot de passe',    placeholder: '....................' },
-    { id: 'newPassword',     label: 'Nouveau mot de passe',   placeholder: 'Creer un nouveau mot de passe' },
-    { id: 'confirmPassword', label: 'Confirmer mot de passe', placeholder: 'Entrez a nouveau le mot de passe' },
+    { id: 'newPassword',     label: 'Nouveau mot de passe',   placeholder: 'Créer un nouveau mot de passe' },
+    { id: 'confirmPassword', label: 'Confirmer mot de passe', placeholder: 'Entrez à nouveau le mot de passe' },
   ]
 
   return (
