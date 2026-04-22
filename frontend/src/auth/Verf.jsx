@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { verifierCompte, demanderReinitialisation } from '../services/auth.service'
 import background from '../assets/background_img.jpg'
 import AuthNavbar from './AuthNavbar'
 import './Verf.css'
@@ -7,14 +8,20 @@ import './Verf.css'
 const TIMER_DURATION = 45
 
 function Verf() {
-  const navigate = useNavigate()
-  const [code, setCode] = useState(['', '', '', '', '', ''])
-  const [seconds, setSeconds] = useState(TIMER_DURATION)
+  const navigate  = useNavigate()
+  const [code,      setCode]      = useState(['', '', '', '', '', ''])
+  const [seconds,   setSeconds]   = useState(TIMER_DURATION)
   const [isRunning, setIsRunning] = useState(true)
-  const [toast, setToast] = useState('')
-  const inputRefs = useRef([])
+  const [toast,     setToast]     = useState('')
+  const [erreur,    setErreur]    = useState('')
+  const [loading,   setLoading]   = useState(false)
+  const inputRefs   = useRef([])
   const intervalRef = useRef(null)
-  const toastRef = useRef(null)
+  const toastRef    = useRef(null)
+
+  // Récupérer l'email et le contexte (inscription ou reset)
+  const email   = localStorage.getItem('verify_email') || localStorage.getItem('reset_email') || 'votre email'
+  const context = localStorage.getItem('verify_email') ? 'inscription' : 'reset'
 
   const showToast = useCallback((msg) => {
     setToast(msg)
@@ -28,7 +35,11 @@ function Verf() {
     setIsRunning(true)
     intervalRef.current = setInterval(() => {
       setSeconds(prev => {
-        if (prev <= 1) { clearInterval(intervalRef.current); setIsRunning(false); return 0 }
+        if (prev <= 1) {
+          clearInterval(intervalRef.current)
+          setIsRunning(false)
+          return 0
+        }
         return prev - 1
       })
     }, 1000)
@@ -36,10 +47,14 @@ function Verf() {
 
   useEffect(() => {
     startTimer(TIMER_DURATION)
-    return () => { clearInterval(intervalRef.current); clearTimeout(toastRef.current) }
+    return () => {
+      clearInterval(intervalRef.current)
+      clearTimeout(toastRef.current)
+    }
   }, [startTimer])
 
-  const formatTime = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
+  const formatTime = (s) =>
+    `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
 
   const handleChange = (index, value) => {
     const nextChar = value.replace(/\D/g, '').slice(-1)
@@ -68,17 +83,60 @@ function Verf() {
     inputRefs.current[Math.min(pasted.length, 5)]?.focus()
   }
 
-  const handleContinue = () => {
-    clearInterval(intervalRef.current)
-    setIsRunning(false)
-    navigate('/compte-cree')
+  const handleContinue = async () => {
+    setErreur('')
+    const codeComplet = code.join('')
+
+    if (codeComplet.length < 6) {
+      setErreur('Veuillez entrer le code complet à 6 chiffres.')
+      return
+    }
+
+    setLoading(true)
+    try {
+      if (context === 'inscription') {
+        // ✅ Vérifier le compte après inscription
+        await verifierCompte({ email, code: codeComplet })
+        localStorage.removeItem('verify_email')
+        clearInterval(intervalRef.current)
+        navigate('/compte-cree')
+
+      } else {
+        // ✅ Vérifier le code pour reset mot de passe
+        localStorage.setItem('reset_code', codeComplet)
+        clearInterval(intervalRef.current)
+        navigate('/nouveau-mdp')
+      }
+    } catch (err) {
+      setErreur(err.message)
+    } finally {
+      setLoading(false)
+    }
   }
 
-  const handleResend = () => {
-    setCode(['', '', '', '', '', ''])
-    inputRefs.current[0]?.focus()
-    showToast('✉ Un nouveau code a été envoyé à votre email')
-    startTimer(TIMER_DURATION)
+  const handleResend = async () => {
+    setLoading(true)
+    try {
+      if (context === 'inscription') {
+        // Renvoyer code vérification compte
+        await fetch('http://localhost:3000/api/auth/renvoyer-code', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        })
+      } else {
+        // Renvoyer code reset mot de passe
+        await demanderReinitialisation({ email })
+      }
+      setCode(['', '', '', '', '', ''])
+      inputRefs.current[0]?.focus()
+      showToast('✉ Un nouveau code a été envoyé à votre email')
+      startTimer(TIMER_DURATION)
+    } catch (err) {
+      setErreur(err.message)
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -87,23 +145,58 @@ function Verf() {
       <img src={background} alt="background" className="verf-background" />
       <div className="verf-card">
         <h1 className="verf-title">Verification</h1>
-        <p className="verf-subtitle">le code a ete envoye a<br />example@gmail.com</p>
+        <p className="verf-subtitle">
+          le code a ete envoye a<br />
+          <strong>{email}</strong>
+        </p>
 
         <div className="verf-code-row">
           {code.map((digit, index) => (
-            <input key={index} ref={el => { inputRefs.current[index] = el }}
-              type="text" inputMode="numeric" maxLength="1" placeholder="-"
+            <input
+              key={index}
+              ref={el => { inputRefs.current[index] = el }}
+              type="text"
+              inputMode="numeric"
+              maxLength="1"
+              placeholder="-"
               value={digit}
               onChange={e => handleChange(index, e.target.value)}
               onKeyDown={e => handleKeyDown(index, e)}
-              onPaste={handlePaste} />
+              onPaste={handlePaste}
+            />
           ))}
         </div>
 
-        <p className={`verf-timer${seconds <= 10 ? ' verf-timer--urgent' : ''}`}>{formatTime(seconds)}</p>
-        <button className="verf-resend" type="button" onClick={handleResend} disabled={isRunning}>Renvoyer</button>
+        <p className={`verf-timer${seconds <= 10 ? ' verf-timer--urgent' : ''}`}>
+          {formatTime(seconds)}
+        </p>
+
+        {erreur && (
+          <p style={{ color: '#dc2626', fontSize: '0.85rem',
+            marginBottom: '0.5rem', textAlign: 'center' }}>
+            {erreur}
+          </p>
+        )}
+
+        <button
+          className="verf-resend"
+          type="button"
+          onClick={handleResend}
+          disabled={isRunning || loading}
+        >
+          {loading ? 'Envoi...' : 'Renvoyer'}
+        </button>
+
         {toast && <p className="verf-toast">{toast}</p>}
-        <button className="verf-continue" type="button" onClick={handleContinue}>Continuer</button>
+
+        <button
+          className="verf-continue"
+          type="button"
+          onClick={handleContinue}
+          disabled={loading}
+        >
+          {loading ? 'Vérification...' : 'Continuer'}
+        </button>
       </div>
     </div>
   )

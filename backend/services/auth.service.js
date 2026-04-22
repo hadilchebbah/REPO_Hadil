@@ -84,5 +84,12 @@ const reinitialiserMotDePasse = async ({ email, code, nouveau_mot_de_passe }) =>
   // Marquer le code comme utilisé
   await marquerUtilise(record.id)
 }
+const verifierCompte = async ({ email, code }) => {
+  const record = await findCode(email, code)
+  if (!record) {
+    throw { status: 400, message: '❌ Code invalide ou expiré.' }
+  }
+  await marquerUtilise(record.id)
+}
 
-module.exports = { login, modifierMotDePasse, demanderReinitialisation, reinitialiserMotDePasse }
+module.exports = { login, modifierMotDePasse, demanderReinitialisation, reinitialiserMotDePasse, verifierCompte }

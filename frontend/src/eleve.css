@@ -106,7 +106,7 @@ body { font-family: 'Poppins', sans-serif; }
 .esidebar-item svg { flex-shrink: 0; }
 .esidebar-item:hover { background: rgba(255,255,255,0.1); }
 .esidebar-item.active { background: rgba(255,255,255,0.18); font-weight: 600; }
-.esidebar-item .eico { width: 18px; height: 18px; flex-shrink: 0; }
+.esidebar-item .eico { width: 18px; height: 18px; flex-shrink: 0; stroke: #ffffff !important; }
 
 /* Déconnexion */
 .eleve-sidebar-logout { padding: 10px 0; border-top: 1px solid rgba(255,255,255,0.15); }
@@ -125,8 +125,8 @@ body { font-family: 'Poppins', sans-serif; }
 /* ===== CONTENT ===== */
 .eleve-content { padding: 28px 32px; }
 
-.epage-title { font-size: 1.6rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
-.epage-welcome { font-size: 0.88rem; color: #6A7282; margin-bottom: 20px; }
+.epage-title { font-size: 1.6rem; font-weight: 700; color: var(--text); margin-bottom: 4px; text-align: left; width: 100%; }
+.epage-welcome { font-size: 0.88rem; color: #6A7282; margin-bottom: 20px; text-align: left; width: 100%; }
 
 /* ===== PROFIL HEADER CARD ===== */
 .profil-header-card {
