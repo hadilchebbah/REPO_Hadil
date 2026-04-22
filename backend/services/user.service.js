@@ -3,13 +3,14 @@ const { createEleve, findEleveById, findEleveByUtilisateurId, deleteEleve, updat
 const { createEtablissement } = require('../models/etablissement.model')
 const { isAdministrateur } = require('../models/administrateur.model')
 const { hashPassword } = require('../utils/password.utils')
+const { saveCode } = require('../models/reinitialisation.model')
+const { envoyerCodeReinitialisation } = require('../utils/email.utils')
 const { pool } = require('../db')
 
 const creerCompteEleve = async ({ full_name, email, mot_de_passe, date_naissance, sexe, classe }) => {
   const existing = await findByEmail(email)
-  if (existing) {
-    throw { status: 409, message: '❌ Cet email est déjà utilisé.' }
-  }
+  if (existing) throw { status: 409, message: '❌ Cet email est déjà utilisé.' }
+
   const hashedPassword = await hashPassword(mot_de_passe)
   const conn = await pool.getConnection()
   try {
@@ -17,6 +18,12 @@ const creerCompteEleve = async ({ full_name, email, mot_de_passe, date_naissance
     const utilisateur_id = await createUtilisateur(full_name, email, hashedPassword)
     const id_eleve = await createEleve(utilisateur_id, full_name, date_naissance, sexe, classe)
     await conn.commit()
+
+    // ✅ Envoyer code de vérification par email
+    const code = Math.floor(100000 + Math.random() * 900000).toString()
+    await saveCode(utilisateur_id, code)
+    await envoyerCodeReinitialisation(email, code)
+
     return { utilisateur_id, id_eleve }
   } catch (err) {
     await conn.rollback()
@@ -28,9 +35,8 @@ const creerCompteEleve = async ({ full_name, email, mot_de_passe, date_naissance
 
 const creerCompteEtablissement = async ({ full_name, email, mot_de_passe, nom, adresse, wilaya, telephone, type }) => {
   const existing = await findByEmail(email)
-  if (existing) {
-    throw { status: 409, message: '❌ Cet email est déjà utilisé.' }
-  }
+  if (existing) throw { status: 409, message: '❌ Cet email est déjà utilisé.' }
+
   const hashedPassword = await hashPassword(mot_de_passe)
   const conn = await pool.getConnection()
   try {
@@ -49,14 +55,13 @@ const creerCompteEtablissement = async ({ full_name, email, mot_de_passe, nom, a
 
 const supprimerCompteEleve = async ({ id_eleve, demandeur_id }) => {
   const eleve = await findEleveById(id_eleve)
-  if (!eleve) {
-    throw { status: 404, message: '❌ Élève introuvable.' }
-  }
+  if (!eleve) throw { status: 404, message: '❌ Élève introuvable.' }
+
   const estAdmin = await isAdministrateur(parseInt(demandeur_id))
   const estProprietaire = eleve.utilisateur_id === parseInt(demandeur_id)
-  if (!estAdmin && !estProprietaire) {
+  if (!estAdmin && !estProprietaire)
     throw { status: 403, message: '❌ Vous n\'êtes pas autorisé à supprimer ce compte.' }
-  }
+
   const utilisateur_id = eleve.utilisateur_id
   const conn = await pool.getConnection()
   try {
@@ -76,33 +81,19 @@ const supprimerCompteEleve = async ({ id_eleve, demandeur_id }) => {
 }
 
 const miseAJourProfil = async ({ utilisateur_id, full_name, email, date_naissance, sexe, classe }) => {
-
-  // Vérifier que l'utilisateur existe
   const user = await findById(utilisateur_id)
-  if (!user) {
-    throw { status: 404, message: '❌ Utilisateur introuvable.' }
-  }
+  if (!user) throw { status: 404, message: '❌ Utilisateur introuvable.' }
 
-  // Vérifier si le nouvel email est déjà utilisé par quelqu'un d'autre
   if (email && email !== user.email) {
     const existing = await findByEmail(email)
-    if (existing) {
-      throw { status: 409, message: '❌ Cet email est déjà utilisé.' }
-    }
+    if (existing) throw { status: 409, message: '❌ Cet email est déjà utilisé.' }
   }
 
   const conn = await pool.getConnection()
   try {
     await conn.beginTransaction()
+    await updateProfil(utilisateur_id, full_name || user.full_name, email || user.email)
 
-    // Mettre à jour Utilisateur
-    await updateProfil(
-      utilisateur_id,
-      full_name || user.full_name,
-      email || user.email
-    )
-
-    // Mettre à jour Eleve si les infos existent
     const eleve = await findEleveByUtilisateurId(utilisateur_id)
     if (eleve) {
       await updateEleve(
@@ -115,13 +106,7 @@ const miseAJourProfil = async ({ utilisateur_id, full_name, email, date_naissanc
     }
 
     await conn.commit()
-
-    return {
-      utilisateur_id,
-      full_name: full_name || user.full_name,
-      email: email || user.email
-    }
-
+    return { utilisateur_id, full_name: full_name || user.full_name, email: email || user.email }
   } catch (err) {
     await conn.rollback()
     throw err

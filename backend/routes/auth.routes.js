@@ -1,22 +1,17 @@
 const express = require('express')
-const router = express.Router()
+const router  = express.Router()
 const {
   loginHandler,
   modifierMotDePasseHandler,
   demanderReinitialisationHandler,
-  reinitialiserMotDePasseHandler
+  reinitialiserMotDePasseHandler,
+  verifierCompteHandler           // ✅ doit être ici
 } = require('../controllers/auth.controller')
 
-// POST /api/auth/login
-router.post('/login', loginHandler)
-
-// PUT /api/auth/modifier-mot-de-passe/:id
-router.put('/modifier-mot-de-passe/:id', modifierMotDePasseHandler)
-
-// POST /api/auth/demander-reinitialisation
-router.post('/demander-reinitialisation', demanderReinitialisationHandler)
-
-// POST /api/auth/reinitialiser-mot-de-passe
+router.post('/login',                      loginHandler)
+router.put('/modifier-mot-de-passe/:id',   modifierMotDePasseHandler)
+router.post('/demander-reinitialisation',  demanderReinitialisationHandler)
 router.post('/reinitialiser-mot-de-passe', reinitialiserMotDePasseHandler)
+router.post('/verifier-compte',            verifierCompteHandler)  // ✅
 
 module.exports = router

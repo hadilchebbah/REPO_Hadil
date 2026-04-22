@@ -25,8 +25,7 @@ function Ins() {
     const togglePasswordVisibility = () => {
       setShowPassword((prev) => !prev);
     };
-
-    const handleSubmit = async (e) => {
+const handleSubmit = async (e) => {
   e.preventDefault()
   try {
     await inscrireEleve({
@@ -37,9 +36,16 @@ function Ins() {
       sexe:           sexe === 'Homme' ? 'M' : 'F',
       classe:         level
     })
+
+    // ✅ Sauvegarder AVANT de vider les champs
+    localStorage.setItem('verify_email', email)
+
+    // Vider les champs APRÈS
     setName(""); setEmail(""); setPassw("")
     setDate(""); setSexe(""); setLevel("")
+
     navigate('/verification')
+
   } catch (err) {
     alert(err.message)
   }

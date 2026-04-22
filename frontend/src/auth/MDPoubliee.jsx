@@ -1,3 +1,4 @@
+import { demanderReinitialisation } from '../services/auth.service'  // 👈
 import background from '../assets/background_img.jpg'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -6,13 +7,27 @@ import './MDP_oub.css'
 
 function MDPoubliee() {
   const navigate = useNavigate()
-  const [email, setEmail] = useState('')
+  const [email, setEmail]   = useState('')
+  const [erreur, setErreur] = useState('')
+  const [loading, setLoading] = useState(false)
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
-    console.log('MDP oublié:', { email: email.trim() })
-    navigate('/verification')
-    setEmail('')
+    setErreur('')
+    setLoading(true)
+    try {
+      await demanderReinitialisation({ email: email.trim() })
+
+      // Sauvegarder l'email pour la page suivante
+      localStorage.setItem('reset_email', email.trim())
+
+      setEmail('')
+      navigate('/verification')
+    } catch (err) {
+      setErreur(err.message)
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -32,7 +47,17 @@ function MDPoubliee() {
                 onChange={e => setEmail(e.target.value)} required />
             </div>
           </div>
-          <button className="send_btn" type="submit">Envoyer code</button>
+
+          {erreur && (
+            <p style={{ color: '#dc2626', fontSize: '0.85rem',
+              marginBottom: '0.5rem', textAlign: 'center' }}>
+              {erreur}
+            </p>
+          )}
+
+          <button className="send_btn" type="submit" disabled={loading}>
+            {loading ? 'Envoi...' : 'Envoyer code'}
+          </button>
           <a href="/login" className="retour_vers_cnx">← Retour vers connexion</a>
         </form>
       </div>
