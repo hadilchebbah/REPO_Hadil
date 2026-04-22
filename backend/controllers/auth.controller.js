@@ -1,10 +1,9 @@
-const { login, modifierMotDePasse, demanderReinitialisation, reinitialiserMotDePasse } = require('../services/auth.service')
+const { login, modifierMotDePasse, demanderReinitialisation, reinitialiserMotDePasse, verifierCompte } = require('../services/auth.service')
 
 const loginHandler = async (req, res) => {
   const { email, mot_de_passe } = req.body
-  if (!email || !mot_de_passe) {
+  if (!email || !mot_de_passe)
     return res.status(400).json({ message: '❌ Email et mot de passe sont obligatoires.' })
-  }
   try {
     const result = await login({ email, mot_de_passe })
     return res.status(200).json({ message: '✅ Connexion réussie !', data: result })
@@ -16,12 +15,10 @@ const loginHandler = async (req, res) => {
 const modifierMotDePasseHandler = async (req, res) => {
   const { ancien_mot_de_passe, nouveau_mot_de_passe } = req.body
   const utilisateur_id = req.params.id
-  if (!ancien_mot_de_passe || !nouveau_mot_de_passe) {
+  if (!ancien_mot_de_passe || !nouveau_mot_de_passe)
     return res.status(400).json({ message: '❌ Tous les champs sont obligatoires.' })
-  }
-  if (nouveau_mot_de_passe.length < 6) {
+  if (nouveau_mot_de_passe.length < 6)
     return res.status(400).json({ message: '❌ Le nouveau mot de passe doit contenir au moins 6 caractères.' })
-  }
   try {
     await modifierMotDePasse({ utilisateur_id, ancien_mot_de_passe, nouveau_mot_de_passe })
     return res.status(200).json({ message: '✅ Mot de passe modifié avec succès !' })
@@ -30,12 +27,9 @@ const modifierMotDePasseHandler = async (req, res) => {
   }
 }
 
-// Étape 1 — Demander le code
 const demanderReinitialisationHandler = async (req, res) => {
   const { email } = req.body
-  if (!email) {
-    return res.status(400).json({ message: '❌ Email obligatoire.' })
-  }
+  if (!email) return res.status(400).json({ message: '❌ Email obligatoire.' })
   try {
     await demanderReinitialisation({ email })
     return res.status(200).json({ message: '✅ Code envoyé sur votre email !' })
@@ -44,15 +38,12 @@ const demanderReinitialisationHandler = async (req, res) => {
   }
 }
 
-// Étape 2 — Vérifier le code et nouveau mot de passe
 const reinitialiserMotDePasseHandler = async (req, res) => {
   const { email, code, nouveau_mot_de_passe } = req.body
-  if (!email || !code || !nouveau_mot_de_passe) {
+  if (!email || !code || !nouveau_mot_de_passe)
     return res.status(400).json({ message: '❌ Tous les champs sont obligatoires.' })
-  }
-  if (nouveau_mot_de_passe.length < 6) {
+  if (nouveau_mot_de_passe.length < 6)
     return res.status(400).json({ message: '❌ Le mot de passe doit contenir au moins 6 caractères.' })
-  }
   try {
     await reinitialiserMotDePasse({ email, code, nouveau_mot_de_passe })
     return res.status(200).json({ message: '✅ Mot de passe réinitialisé avec succès !' })
@@ -61,4 +52,22 @@ const reinitialiserMotDePasseHandler = async (req, res) => {
   }
 }
 
-module.exports = { loginHandler, modifierMotDePasseHandler, demanderReinitialisationHandler, reinitialiserMotDePasseHandler }
+const verifierCompteHandler = async (req, res) => {
+  const { email, code } = req.body
+  if (!email || !code)
+    return res.status(400).json({ message: '❌ Email et code obligatoires.' })
+  try {
+    await verifierCompte({ email, code })
+    return res.status(200).json({ message: '✅ Compte vérifié avec succès !' })
+  } catch (err) {
+    return res.status(err.status || 500).json({ message: err.message || '❌ Erreur serveur.' })
+  }
+}
+
+module.exports = {
+  loginHandler,
+  modifierMotDePasseHandler,
+  demanderReinitialisationHandler,
+  reinitialiserMotDePasseHandler,
+  verifierCompteHandler
+}

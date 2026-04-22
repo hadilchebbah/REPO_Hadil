@@ -1,24 +1,9 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { mettreAJourProfil, getProfil } from '../services/user.service'  // 👈 ajout getProfil
+import { getHistorique } from '../services/prediction.service'
 
-// ========== DONNEES DEPUIS LOCALSTORAGE ==========
-function getEleveData() {
-  try {
-    const saved = localStorage.getItem('eleveData')
-    if (saved) return JSON.parse(saved)
-  } catch (e) {}
-  // Valeurs par défaut si pas encore inscrit
-  return {
-    nom:           'YADDADEN Imene',
-    email:         'imene@example.com',
-    sexe:          'feminin',
-    niveau:        'Bac',
-    dateNaissance: '14/03/2007',
-    dateCreation:  '18/03/2026',
-  }
-}
-
-// ========== ICONES ==========
+// ========== ICONES (inchangées) ==========
 const IconUser = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="#7DD3FC" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
@@ -66,7 +51,6 @@ const IconTrend = () => (
   </svg>
 )
 
-// ========== STYLES ==========
 const inputStyle = {
   width:'100%', padding:'9px 12px', fontSize:'0.83rem', color:'#1a1a2e',
   background:'#f8faff', border:'1px solid #c7d8f8', borderRadius:8,
@@ -77,46 +61,96 @@ const labelStyle = {
   marginBottom:4, display:'block',
 }
 
-// ========== RESULTAT ==========
 function Resultat({ note }) {
   const cls = note >= 10 ? 'resultat-haut' : note >= 7 ? 'resultat-moyen' : 'resultat-bas'
   return <span className={cls}>{note} <span style={{fontWeight:400,fontSize:'0.76rem'}}>/20</span></span>
 }
 
 function StatutBadge({ statut }) {
-  if (statut === 'reussite') return <span className="statut-reussite">✓ Admis</span>
+  if (statut === 'Admis') return <span className="statut-reussite">✓ Admis</span>
   return <span className="statut-risque">✕ Ajourné</span>
 }
 
-// ========== ACTIVITE ==========
-const activiteRecente = [
-  { date:'15 avril 2024', examen:'BAC', resultat:15.2, statut:'reussite' },
-  { date:'6 avril 2024',  examen:'BAC', resultat:13.8, statut:'reussite' },
-  { date:'28 mars 2024',  examen:'BAC', resultat:1.8,  statut:'risque'   },
-]
-
-// ========== PAGE PROFIL ==========
 function EleveProfil({ setActivePage }) {
-  const navigate = useNavigate()
-  const [eleve, setEleve] = useState(getEleveData())
-  const [editing, setEditing] = useState(false)
-  const [form, setForm] = useState({ ...getEleveData() })
-  const [success, setSuccess] = useState(false)
+  const navigate   = useNavigate()
+  const userLocal  = JSON.parse(localStorage.getItem('user') || '{}')
+
+  const [eleve,   setEleve]   = useState({
+    nom: userLocal.full_name || '', email: userLocal.email || '',
+    sexe: 'feminin', niveau: 'BAC', dateNaissance: '', dateCreation: ''
+  })
+  const [editing,  setEditing]  = useState(false)
+  const [form,     setForm]     = useState({ ...eleve })
+  const [success,  setSuccess]  = useState(false)
+  const [erreur,   setErreur]   = useState('')
+  const [loading,  setLoading]  = useState(false)
+  const [activite, setActivite] = useState([])
+
+  // 👈 MODIFIÉ — charger profil complet depuis backend
+  useEffect(() => {
+    const chargerProfil = async () => {
+      try {
+        const result = await getProfil()
+        const p = result.data
+        const profilMaj = {
+          nom:           p.full_name,
+          email:         p.email,
+          sexe:          p.sexe === 'F' ? 'feminin' : 'masculin',
+          niveau:        p.classe        || 'BAC',
+          dateNaissance: p.date_naissance ? p.date_naissance.split('T')[0] : '',
+          dateCreation:  p.date_creation  || ''
+        }
+        setEleve(profilMaj)
+        setForm(profilMaj)
+      } catch (err) {
+        console.error('Erreur profil:', err.message)
+      }
+    }
+
+    const chargerHistorique = async () => {
+      try {
+        const result = await getHistorique({ page: 1 })
+        setActivite(result.data.predictions.slice(0, 3))
+      } catch (err) {
+        console.error('Erreur historique:', err.message)
+      }
+    }
+
+    chargerProfil()
+    chargerHistorique()
+  }, [])
 
   const handleChange = (field, value) => setForm(prev => ({ ...prev, [field]: value }))
 
-  const handleSave = () => {
-    const updated = { ...form }
-    localStorage.setItem('eleveData', JSON.stringify(updated))
-    setEleve(updated)
-    setEditing(false)
-    setSuccess(true)
-    setTimeout(() => setSuccess(false), 3000)
+  const handleSave = async () => {
+    setErreur('')
+    setLoading(true)
+    try {
+      await mettreAJourProfil({
+        full_name:      form.nom,
+        email:          form.email,
+        date_naissance: form.dateNaissance,
+        sexe:           form.sexe === 'feminin' ? 'F' : 'M',
+        classe:         form.niveau
+      })
+      const userMaj = { ...userLocal, full_name: form.nom, email: form.email }
+      localStorage.setItem('user', JSON.stringify(userMaj))
+      setEleve({ ...form })
+      setEditing(false)
+      setSuccess(true)
+      setTimeout(() => setSuccess(false), 3000)
+    } catch (err) {
+      setErreur(err.message)
+    } finally {
+      setLoading(false)
+    }
   }
 
-  const handleCancel = () => {
-    setForm({ ...eleve })
-    setEditing(false)
+  const handleCancel = () => { setForm({ ...eleve }); setEditing(false); setErreur('') }
+
+  const formatDate = (dateStr) => {
+    if (!dateStr) return '—'
+    return new Date(dateStr).toLocaleDateString('fr-FR')
   }
 
   return (
@@ -130,7 +164,6 @@ function EleveProfil({ setActivePage }) {
         </div>
       )}
 
-      {/* HEADER CARD */}
       <div className="profil-header-card">
         <img
           src={eleve.sexe === 'feminin' ? '/avatar-fille.png' : '/avatar-garcon.png'}
@@ -149,100 +182,56 @@ function EleveProfil({ setActivePage }) {
         </button>
       </div>
 
-      {/* GRID BAS */}
       <div className="profil-bottom-grid">
-
-        {/* DETAILS */}
         <div className="details-card">
           <h3>Détails personnels</h3>
-
           {!editing ? (
             <>
-              <div className="detail-row">
-                <span className="detail-label"><IconUser /> Full name</span>
-                <span className="detail-value">{eleve.nom}</span>
-              </div>
-              <div className="detail-row">
-                <span className="detail-label"><IconMail /> Adresse E-mail</span>
-                <span className="detail-value">{eleve.email}</span>
-              </div>
-              <div className="detail-row">
-                <span className="detail-label"><IconBook /> Sexe</span>
-                <span className="detail-value">{eleve.sexe === 'feminin' ? 'Féminin' : 'Masculin'}</span>
-              </div>
-              <div className="detail-row">
-                <span className="detail-label"><IconGrad /> Niveau</span>
-                <span className="detail-value">{eleve.niveau}</span>
-              </div>
-              <div className="detail-row">
-                <span className="detail-label"><IconCal /> Date de naissance</span>
-                <span className="detail-value">{eleve.dateNaissance}</span>
-              </div>
-              <div className="detail-row">
-                <span className="detail-label"><IconCal /> Date de création de compte</span>
-                <span className="detail-value">{eleve.dateCreation}</span>
-              </div>
-
+              <div className="detail-row"><span className="detail-label"><IconUser /> Full name</span><span className="detail-value">{eleve.nom}</span></div>
+              <div className="detail-row"><span className="detail-label"><IconMail /> Adresse E-mail</span><span className="detail-value">{eleve.email}</span></div>
+              <div className="detail-row"><span className="detail-label"><IconBook /> Sexe</span><span className="detail-value">{eleve.sexe === 'feminin' ? 'Féminin' : 'Masculin'}</span></div>
+              <div className="detail-row"><span className="detail-label"><IconGrad /> Niveau</span><span className="detail-value">{eleve.niveau}</span></div>
+              <div className="detail-row"><span className="detail-label"><IconCal /> Date de naissance</span><span className="detail-value">{formatDate(eleve.dateNaissance)}</span></div>
+              <div className="detail-row"><span className="detail-label"><IconCal /> Date de création de compte</span><span className="detail-value">{formatDate(eleve.dateCreation)}</span></div>
               <div className="details-actions" style={{ justifyContent:'space-between' }}>
-                {/* Modifier → ouvre le formulaire */}
-                <button className="btn-modifier" onClick={() => { setForm({...eleve}); setEditing(true) }}>
-                  <IconEdit /> Modifier
-                </button>
-                {/* Changer mot de passe → page ModifierMDP */}
-                <button className="btn-mdp" onClick={() => navigate('/modifier-mdp')}>
-                  <IconLock /> Changer mot de passe
-                </button>
+                <button className="btn-modifier" onClick={() => { setForm({...eleve}); setEditing(true) }}><IconEdit /> Modifier</button>
+                <button className="btn-mdp" onClick={() => navigate('/modifier-mdp')}><IconLock /> Changer mot de passe</button>
               </div>
             </>
           ) : (
             <div style={{ display:'flex', flexDirection:'column', gap:12 }}>
-
               <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10 }}>
                 <div>
                   <label style={labelStyle}>Nom complet</label>
-                  <input style={inputStyle} value={form.nom}
-                    onChange={e => handleChange('nom', e.target.value)} />
+                  <input style={inputStyle} value={form.nom} onChange={e => handleChange('nom', e.target.value)} />
                 </div>
                 <div>
                   <label style={labelStyle}>E-mail</label>
-                  <input style={inputStyle} type="email" value={form.email}
-                    onChange={e => handleChange('email', e.target.value)} />
+                  <input style={inputStyle} type="email" value={form.email} onChange={e => handleChange('email', e.target.value)} />
                 </div>
               </div>
-
               <div>
                 <label style={labelStyle}>Sexe</label>
-                <div style={{ position:'relative' }}>
-                  <select style={{...inputStyle, appearance:'none', cursor:'pointer'}}
-                    value={form.sexe} onChange={e => handleChange('sexe', e.target.value)}>
-                    <option value="feminin">Féminin</option>
-                    <option value="masculin">Masculin</option>
-                  </select>
-                  <span style={{ position:'absolute', right:10, top:'50%', transform:'translateY(-50%)', fontSize:'0.65rem', color:'#6b7280', pointerEvents:'none' }}>▼</span>
-                </div>
+                <select style={{...inputStyle, appearance:'none', cursor:'pointer'}} value={form.sexe} onChange={e => handleChange('sexe', e.target.value)}>
+                  <option value="feminin">Féminin</option>
+                  <option value="masculin">Masculin</option>
+                </select>
               </div>
-
               <div>
                 <label style={labelStyle}>Niveau</label>
-                <div style={{ position:'relative' }}>
-                  <select style={{...inputStyle, appearance:'none', cursor:'pointer'}}
-                    value={form.niveau} onChange={e => handleChange('niveau', e.target.value)}>
-                    <option value="Bac">Bac</option>
-                    <option value="BEM">BEM</option>
-                  </select>
-                  <span style={{ position:'absolute', right:10, top:'50%', transform:'translateY(-50%)', fontSize:'0.65rem', color:'#6b7280', pointerEvents:'none' }}>▼</span>
-                </div>
+                <select style={{...inputStyle, appearance:'none', cursor:'pointer'}} value={form.niveau} onChange={e => handleChange('niveau', e.target.value)}>
+                  <option value="BAC">BAC</option>
+                  <option value="BEM">BEM</option>
+                </select>
               </div>
-
               <div>
                 <label style={labelStyle}>Date de naissance</label>
-                <input style={inputStyle} value={form.dateNaissance} placeholder="JJ/MM/AAAA"
-                  onChange={e => handleChange('dateNaissance', e.target.value)} />
+                <input style={inputStyle} type="date" value={form.dateNaissance} onChange={e => handleChange('dateNaissance', e.target.value)} />
               </div>
-
+              {erreur && <p style={{ color:'#dc2626', fontSize:'0.82rem', textAlign:'center' }}>{erreur}</p>}
               <div style={{ display:'flex', gap:10, marginTop:4 }}>
-                <button onClick={handleSave} style={{ flex:1, padding:'10px', borderRadius:8, border:'none', background:'#2347c5', color:'#fff', fontWeight:600, fontSize:'0.85rem', cursor:'pointer', fontFamily:'Poppins, sans-serif' }}>
-                  ✓ Enregistrer
+                <button onClick={handleSave} disabled={loading} style={{ flex:1, padding:'10px', borderRadius:8, border:'none', background:'#2347c5', color:'#fff', fontWeight:600, fontSize:'0.85rem', cursor:'pointer', fontFamily:'Poppins, sans-serif' }}>
+                  {loading ? 'Enregistrement...' : '✓ Enregistrer'}
                 </button>
                 <button onClick={handleCancel} style={{ flex:1, padding:'10px', borderRadius:8, border:'1.5px solid #e5e9f5', background:'#fff', color:'#1a1a2e', fontWeight:600, fontSize:'0.85rem', cursor:'pointer', fontFamily:'Poppins, sans-serif' }}>
                   ✕ Annuler
@@ -252,7 +241,6 @@ function EleveProfil({ setActivePage }) {
           )}
         </div>
 
-        {/* ACTIVITE RECENTE */}
         <div className="activite-card">
           <h3>Activité récente</h3>
           <table className="activite-table">
@@ -265,14 +253,18 @@ function EleveProfil({ setActivePage }) {
               </tr>
             </thead>
             <tbody>
-              {activiteRecente.map((a, i) => (
-                <tr key={i}>
-                  <td>{a.date}</td>
-                  <td>{a.examen}</td>
-                  <td><Resultat note={a.resultat} /></td>
-                  <td><StatutBadge statut={a.statut} /></td>
-                </tr>
-              ))}
+              {activite.length === 0 ? (
+                <tr><td colSpan={4} style={{ textAlign:'center', color:'#9ca3af', padding:'20px' }}>Aucune prédiction encore</td></tr>
+              ) : (
+                activite.map((a, i) => (
+                  <tr key={i}>
+                    <td>{formatDate(a.date_prediction)}</td>
+                    <td>{a.type_examen}</td>
+                    <td><Resultat note={a.moyenne_finale_predite} /></td>
+                    <td><StatutBadge statut={a.statut} /></td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
           <button className="voir-historique-btn" onClick={() => setActivePage('historique')}>

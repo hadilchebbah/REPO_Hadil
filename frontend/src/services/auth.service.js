@@ -36,3 +36,34 @@ export const modifierMotDePasse = async ({ utilisateur_id, ancien_mot_de_passe, 
   if (!response.ok) throw new Error(data.message)
   return data
 }
+export const demanderReinitialisation = async ({ email }) => {
+  const response = await fetch(`${API_URL}/auth/demander-reinitialisation`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email })
+  })
+  const data = await response.json()
+  if (!response.ok) throw new Error(data.message)
+  return data
+}
+
+export const reinitialiserMotDePasse = async ({ email, code, nouveau_mot_de_passe }) => {
+  const response = await fetch(`${API_URL}/auth/reinitialiser-mot-de-passe`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, code, nouveau_mot_de_passe })
+  })
+  const data = await response.json()
+  if (!response.ok) throw new Error(data.message)
+  return data
+}
+export const verifierCompte = async ({ email, code }) => {
+  const response = await fetch(`${API_URL}/auth/verifier-compte`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, code })
+  })
+  const data = await response.json()
+  if (!response.ok) throw new Error(data.message)
+  return data
+}
