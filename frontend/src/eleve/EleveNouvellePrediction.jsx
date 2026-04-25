@@ -1,6 +1,7 @@
 import { useState } from 'react'
+import { saisirNotes, modifierNotes, genererPrediction } from '../services/prediction.service'
 
-// ===== ICONES =====
+// ===== ICONES ===== (garder les mêmes)
 const IconExamen = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="#7DD3FC" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{width:20,height:20}}>
     <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
@@ -45,15 +46,7 @@ const IconInfoBlue = () => (
   </svg>
 )
 
-// ===== CALCUL MENTION =====
-function getMention(note) {
-  if (note >= 16) return { label: 'Très Bien', color: '#16a34a' }
-  if (note >= 14) return { label: 'Bien',      color: '#16a34a' }
-  if (note >= 12) return { label: 'Assez Bien',color: '#f97316' }
-  if (note >= 10) return { label: 'Passable',  color: '#f97316' }
-  return           { label: 'Insuffisant',     color: '#ef4444' }
-}
-
+// ===== CONFIANCE =====
 function getConfiance(note) {
   if (note >= 14) return 82
   if (note >= 12) return 65
@@ -64,26 +57,80 @@ function getConfiance(note) {
 // ===== COMPOSANT =====
 function EleveNouvellePrediction() {
   const [typeExamen, setTypeExamen] = useState('BAC')
-  const [t1, setT1] = useState('')
-  const [t2, setT2] = useState('')
-  const [t3, setT3] = useState('')
-  const [resultat, setResultat] = useState(null)
+  const [t1,        setT1]         = useState('')
+  const [t2,        setT2]         = useState('')
+  const [t3,        setT3]         = useState('')
+  const [resultat,  setResultat]   = useState(null)
+  const [mention,   setMention]    = useState(null)
+  const [statut,    setStatut]     = useState(null)
+  const [message,   setMessage]    = useState(null)
+  const [loading,   setLoading]    = useState(false)
+  const [erreur,    setErreur]     = useState('')
 
-  const handleSubmit = () => {
-    const n1 = parseFloat(t1)
-    const n2 = parseFloat(t2)
-    const n3 = parseFloat(t3)
-    if (isNaN(n1) || isNaN(n2) || isNaN(n3)) {
-      alert('Veuillez remplir les 3 trimestres !')
-      return
-    }
-    const moy = ((n1 + n2 + n3) / 3).toFixed(1)
-    setResultat(parseFloat(moy))
+const handleSubmit = async () => {
+  setErreur('')
+  const n1 = parseFloat(t1)
+  const n2 = parseFloat(t2)
+  const n3 = parseFloat(t3)
+
+  if (isNaN(n1) || isNaN(n2) || isNaN(n3)) {
+    setErreur('Veuillez remplir les 3 trimestres !')
+    return
+  }
+  if (n1 < 0 || n1 > 20 || n2 < 0 || n2 > 20 || n3 < 0 || n3 > 20) {
+    setErreur('Les notes doivent être entre 0 et 20 !')
+    return
   }
 
-  const mention   = resultat !== null ? getMention(resultat)   : null
+  setLoading(true)
+  try {
+    // Étape 1 — Saisir ou modifier les notes
+    try {
+      await saisirNotes({
+        type_examen: typeExamen,
+        moyenne_t1: n1,
+        moyenne_t2: n2,
+        moyenne_t3: n3
+      })
+    } catch (err) {
+      // Si notes déjà existantes → modifier
+      if (err.message.includes('déjà')) {
+        await modifierNotes({
+          type_examen: typeExamen,
+          moyenne_t1: n1,
+          moyenne_t2: n2,
+          moyenne_t3: n3
+        })
+      } else {
+        throw err
+      }
+    }
+
+    // Étape 2 — Générer la prédiction
+    const response = await genererPrediction({ type_examen: typeExamen })
+    const data = response.data
+
+    setResultat(data.moyenne_finale_predite)
+    setMention(data.mention)
+    setStatut(data.statut)
+    setMessage(data.message)
+
+  } catch (err) {
+    setErreur(err.message)
+  } finally {
+    setLoading(false)
+  }
+}
+
+  const admis     = statut === 'Admis'
   const confiance = resultat !== null ? getConfiance(resultat) : null
-  const admis     = resultat !== null && resultat >= 10
+
+  const mentionColor = () => {
+    if (!mention) return '#1a1a2e'
+    if (mention === 'Excellent' || mention === 'Très Bien' || mention === 'Bien') return '#16a34a'
+    if (mention === 'Assez Bien' || mention === 'Passable') return '#f97316'
+    return '#ef4444'
+  }
 
   return (
     <div className="eleve-content">
@@ -96,10 +143,10 @@ function EleveNouvellePrediction() {
         Saisissez vos informations scolaires pour obtenir une prédiction de résultat
       </p>
 
-      {/* ===== GRILLE 2 COLONNES ===== */}
+      {/* GRILLE 2 COLONNES */}
       <div style={{ display: 'grid', gridTemplateColumns: resultat !== null ? '1fr 1fr' : '1fr', gap: 20 }}>
 
-        {/* ===== CARTE GAUCHE — FORMULAIRE ===== */}
+        {/* CARTE GAUCHE — FORMULAIRE */}
         <div style={{
           background: '#fff', borderRadius: 16,
           border: '1px solid #e5e9f5', padding: '28px 30px',
@@ -142,7 +189,6 @@ function EleveNouvellePrediction() {
               <span style={{ fontSize: '0.97rem', fontWeight: 700, color: '#1a1a2e' }}>Moyennes trimestrielles</span>
             </div>
 
-            {/* T1 + T2 côte à côte */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 14 }}>
               <div>
                 <label style={{ fontSize: '0.82rem', color: '#6b7280', marginBottom: 6, display: 'block' }}>Trimestre 1</label>
@@ -174,7 +220,6 @@ function EleveNouvellePrediction() {
               </div>
             </div>
 
-            {/* T3 centré */}
             <div style={{ display: 'flex', justifyContent: 'center' }}>
               <div style={{ width: '48%' }}>
                 <label style={{ fontSize: '0.82rem', color: '#6b7280', marginBottom: 6, display: 'block' }}>Trimestre 3</label>
@@ -205,26 +250,33 @@ function EleveNouvellePrediction() {
             </span>
           </div>
 
+          {/* ERREUR */}
+          {erreur && (
+            <p style={{ color: '#dc2626', fontSize: '0.85rem',
+              marginBottom: '0.5rem', textAlign: 'center' }}>
+              ❌ {erreur}
+            </p>
+          )}
+
           {/* BOUTON */}
           <button
             onClick={handleSubmit}
+            disabled={loading}
             style={{
               width: '100%',
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
-              background: '#2347c5', color: '#fff',
+              background: loading ? '#93aae8' : '#2347c5', color: '#fff',
               border: 'none', borderRadius: 12, padding: '15px 0',
-              fontSize: '0.95rem', fontWeight: 700, cursor: 'pointer',
+              fontSize: '0.95rem', fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer',
               fontFamily: 'Poppins, sans-serif', transition: 'background 0.2s',
             }}
-            onMouseEnter={e => e.currentTarget.style.background = '#1a3aaa'}
-            onMouseLeave={e => e.currentTarget.style.background = '#2347c5'}
           >
-            <IconFlash /> Lancer la prédiction <IconFlash />
+            {loading ? 'Calcul en cours...' : <><IconFlash /> Lancer la prédiction <IconFlash /></>}
           </button>
 
         </div>
 
-        {/* ===== CARTE DROITE — RESULTAT ===== */}
+        {/* CARTE DROITE — RESULTAT */}
         {resultat !== null && (
           <div style={{
             background: '#fff', borderRadius: 16,
@@ -232,21 +284,15 @@ function EleveNouvellePrediction() {
             boxShadow: '0 2px 12px rgba(27,42,107,0.07)',
           }}>
 
-            {/* Titre résultat */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 24 }}>
               <IconTrend />
               <span style={{ fontSize: '0.97rem', fontWeight: 700, color: '#1a1a2e' }}>Résultat prédit</span>
             </div>
 
-            {/* Note + Mention */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 28, marginBottom: 24 }}>
-
-              {/* Cercle note */}
               <div style={{ position: 'relative', flexShrink: 0 }}>
                 <svg width="110" height="110" viewBox="0 0 110 110">
-                  {/* Cercle fond */}
                   <circle cx="55" cy="55" r="46" fill="none" stroke="#e5e9f5" strokeWidth="8"/>
-                  {/* Cercle vert */}
                   <circle cx="55" cy="55" r="46" fill="none"
                     stroke={admis ? '#22c55e' : '#ef4444'}
                     strokeWidth="8"
@@ -255,7 +301,6 @@ function EleveNouvellePrediction() {
                     transform="rotate(-90 55 55)"
                     opacity="0.4"
                   />
-                  {/* Note */}
                   <text x="55" y="50" textAnchor="middle" fontSize="22" fontWeight="800"
                     fill={admis ? '#16a34a' : '#ef4444'} fontFamily="Poppins, sans-serif">
                     {resultat}
@@ -264,7 +309,6 @@ function EleveNouvellePrediction() {
                     /20
                   </text>
                 </svg>
-                {/* Badge statut */}
                 <div style={{
                   position: 'absolute', bottom: -8, left: '50%',
                   transform: 'translateX(-50%)',
@@ -275,16 +319,15 @@ function EleveNouvellePrediction() {
                   whiteSpace: 'nowrap',
                   display: 'flex', alignItems: 'center', gap: 4,
                 }}>
-                  {admis ? '✓' : '✕'} {admis ? 'Réussite probable' : 'Risque probable'}
+                  {admis ? '✓ Réussite probable' : '✕ Risque probable'}
                 </div>
               </div>
 
-              {/* Mention + Statut */}
               <div>
                 <div style={{ marginBottom: 12 }}>
                   <div style={{ fontSize: '0.82rem', color: '#6b7280', marginBottom: 2 }}>Mention:</div>
-                  <div style={{ fontSize: '1.4rem', fontWeight: 800, color: mention.color }}>
-                    {mention.label}
+                  <div style={{ fontSize: '1.4rem', fontWeight: 800, color: mentionColor() }}>
+                    {mention}
                   </div>
                 </div>
                 <div>
@@ -302,7 +345,6 @@ function EleveNouvellePrediction() {
                 <span style={{ fontSize: '0.82rem', color: '#1a1a2e', fontWeight: 500 }}>Niveau de confiance</span>
                 <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1a1a2e' }}>{confiance}%</span>
               </div>
-              {/* Barre */}
               <div style={{ background: '#e5e9f5', borderRadius: 10, height: 8, overflow: 'hidden' }}>
                 <div style={{
                   width: `${confiance}%`, height: '100%',
@@ -316,7 +358,7 @@ function EleveNouvellePrediction() {
               </div>
             </div>
 
-            {/* Message motivation */}
+            {/* Message motivation — vient du backend */}
             <div style={{
               background: admis ? '#f0fdf4' : '#fff7ed',
               border: `1px solid ${admis ? '#bbf7d0' : '#fed7aa'}`,
@@ -329,9 +371,7 @@ function EleveNouvellePrediction() {
                   {admis ? 'Excellentes chances de réussite !' : 'Des efforts supplémentaires sont nécessaires !'}
                 </div>
                 <div style={{ fontSize: '0.76rem', color: admis ? '#16a34a' : '#ea580c' }}>
-                  {admis
-                    ? 'Continuez sur cette voie pour atteindre votre objectif.'
-                    : 'Travaillez vos points faibles pour améliorer vos chances.'}
+                  {message}
                 </div>
               </div>
             </div>
@@ -344,7 +384,7 @@ function EleveNouvellePrediction() {
             }}>
               <IconInfoBlue />
               <span style={{ fontSize: '0.76rem', color: '#2347c5' }}>
-                Prédiction basée sur 12400+ élèves ayant eu un profil similaire
+                Prédiction basée sur notre modèle ML entraîné sur des données réelles
               </span>
             </div>
 

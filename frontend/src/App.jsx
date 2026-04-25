@@ -10,6 +10,7 @@ import Footer    from './components/Footer'
 import AdminLayout        from './pages/admin/AdminLayout'
 import EleveDashboard     from './pages/EleveDashboard'
 import PredictionPublique from './pages/PredictionPublique'
+import EtabLayout         from './Etablissement/EtabLayout'
 
 // Auth
 import Cnx              from './auth/Cnx'
@@ -43,6 +44,7 @@ function App() {
         <Route path="/admin"           element={<AdminLayout />} />
         <Route path="/eleve"           element={<EleveDashboard />} />
         <Route path="/predire"         element={<PredictionPublique />} />
+        <Route path="/etablissement"   element={<EtabLayout />} />
 
         {/* Auth */}
         <Route path="/login"           element={<Cnx />} />
