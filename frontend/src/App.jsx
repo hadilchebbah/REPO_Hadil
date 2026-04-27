@@ -10,7 +10,7 @@ import Footer    from './components/Footer'
 import AdminLayout        from './pages/admin/AdminLayout'
 import EleveDashboard     from './pages/EleveDashboard'
 import PredictionPublique from './pages/PredictionPublique'
-import EtabLayout         from './Etablissement/EtabLayout'
+//import EtabLayout         from './Etablissement/EtabLayout'
 
 // Auth
 import Cnx              from './auth/Cnx'
@@ -40,22 +40,24 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/"                element={<HomePage />} />
-        <Route path="/admin"           element={<AdminLayout />} />
-        <Route path="/eleve"           element={<EleveDashboard />} />
-        <Route path="/predire"         element={<PredictionPublique />} />
-        <Route path="/etablissement"   element={<EtabLayout />} />
+  <Route path="/"                element={<HomePage />} />
+  <Route path="/admin"           element={<AdminLayout />} />
+  <Route path="/eleve"           element={<EleveDashboard />} />
+  <Route path="/predire"         element={<PredictionPublique />} />
 
-        {/* Auth */}
-        <Route path="/login"           element={<Cnx />} />
-        <Route path="/inscription"     element={<Ins />} />
-        <Route path="/verification"    element={<Verf />} />
-        <Route path="/compte-cree"     element={<CompteCree />} />
-        <Route path="/forgot-password" element={<MDPoubliee />} />
-        <Route path="/nouveau-mdp"     element={<NvMdp />} />
-        <Route path="/mdp-change"      element={<MotDePasseChange />} />
-        <Route path="/modifier-mdp"    element={<ModifierMDP />} />
-      </Routes>
+  {/* ❌ désactivé car fichier inexistant */}
+  {/* <Route path="/etablissement" element={<EtabLayout />} /> */}
+
+  {/* Auth */}
+  <Route path="/login"           element={<Cnx />} />
+  <Route path="/inscription"     element={<Ins />} />
+  <Route path="/verification"    element={<Verf />} />
+  <Route path="/compte-cree"     element={<CompteCree />} />
+  <Route path="/forgot-password" element={<MDPoubliee />} />
+  <Route path="/nouveau-mdp"     element={<NvMdp />} />
+  <Route path="/mdp-change"      element={<MotDePasseChange />} />
+  <Route path="/modifier-mdp"    element={<ModifierMDP />} />
+</Routes>
     </BrowserRouter>
   )
 }

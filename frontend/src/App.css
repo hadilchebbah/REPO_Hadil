@@ -218,7 +218,26 @@ body {
 
 @media (max-width: 900px) {
   .navbar { padding: 14px 24px; }
-  .hero { flex-direction: column; padding: 40px 24px; text-align: center; }
-  .hero-content h1 { font-size: 1.9rem; }
-  .hero-buttons { justify-content: center; }
-  .section-accueil, .section-probleme, .section-solution, .section-steps { padding-left: 24px;
+
+  .hero { 
+    flex-direction: column; 
+    padding: 40px 24px; 
+    text-align: center; 
+  }
+
+  .hero-content h1 { 
+    font-size: 1.9rem; 
+  }
+
+  .hero-buttons { 
+    justify-content: center; 
+  }
+
+  .section-accueil, 
+  .section-probleme, 
+  .section-solution, 
+  .section-steps { 
+    padding-left: 24px; 
+    padding-right: 24px; /* (optionnel mais logique pour responsive) */
+  }
+}
