@@ -28,7 +28,7 @@ function Ins() {
 const handleSubmit = async (e) => {
   e.preventDefault()
   try {
-    await inscrireEleve({
+    const result = await inscrireEleve({
       full_name:      name,
       email:          email,
       mot_de_passe:   passw,
@@ -37,20 +37,20 @@ const handleSubmit = async (e) => {
       classe:         level
     })
 
-    // ✅ Sauvegarder AVANT de vider les champs
-    localStorage.setItem('verify_email', email)
+    // ─── Auto-login après inscription ──────────────────────────────────────
+    const { login } = await import('../services/auth.service')
+    const loginResult = await login({ email, mot_de_passe: passw })
 
-    // Vider les champs APRÈS
+    // loginResult.user.role === 'eleve' → redirige vers /eleve
     setName(""); setEmail(""); setPassw("")
     setDate(""); setSexe(""); setLevel("")
 
-    navigate('/verification')
+    navigate('/eleve')   // 👈 direct vers le dashboard élève
 
   } catch (err) {
     alert(err.message)
   }
 }
-
     
     return (
        <div className="ins-page">

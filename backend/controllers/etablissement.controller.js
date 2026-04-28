@@ -1,4 +1,10 @@
-const { creerEtablissementService, listerEtablissementsService, modifierEtablissementService, supprimerEtablissementService } = require('../services/etablissement.service')
+const { findEtabByUtilisateurId } = require('../models/etablissement.model')
+const {
+  creerEtablissementService,
+  listerEtablissementsService,
+  modifierEtablissementService,
+  supprimerEtablissementService
+} = require('../services/etablissement.service')
 
 const creerEtablissement = async (req, res) => {
   try {
@@ -50,4 +56,21 @@ const supprimerEtablissement = async (req, res) => {
   }
 }
 
-module.exports = { creerEtablissement, listerEtablissements, modifierEtablissement, supprimerEtablissement }
+const getMonEtablissement = async (req, res) => {
+  const utilisateur_id = req.user.utilisateur_id
+  try {
+    const etab = await findEtabByUtilisateurId(utilisateur_id)
+    if (!etab) return res.status(404).json({ message: '❌ Établissement introuvable.' })
+    return res.status(200).json({ message: '✅ Établissement récupéré !', data: etab })
+  } catch (err) {
+    return res.status(500).json({ message: err.message || '❌ Erreur serveur.' })
+  }
+}
+
+module.exports = {
+  creerEtablissement,
+  listerEtablissements,
+  modifierEtablissement,
+  supprimerEtablissement,
+  getMonEtablissement
+}

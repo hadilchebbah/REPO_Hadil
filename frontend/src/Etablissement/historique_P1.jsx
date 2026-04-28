@@ -1,63 +1,13 @@
-import React from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import "./historique_P1.css";
+import { getHistoriqueDatasets, supprimerDataset } from "../services/etablissement.service";
 
-const historyRows = [
-	{
-		id: 1,
-		fileName: "notes_trimestre_1_2024.csv",
-		format: "CSV",
-		formatClass: "badge--csv",
-		importedAt: "12 juillet 2024",
-		students: 206,
-		status: "Complété",
-		statusClass: "status--success",
-	},
-	{
-		id: 2,
-		fileName: "donnees_eleves_janvier.xlsx",
-		format: "Excel",
-		formatClass: "badge--excel",
-		importedAt: "08 janvier 2024",
-		students: 189,
-		status: "Erreur",
-		statusClass: "status--error",
-	},
-	{
-		id: 3,
-		fileName: "saisie_notes_mars.csv",
-		format: "CSV",
-		formatClass: "badge--csv",
-		importedAt: "21 mars 2024",
-		students: 312,
-		status: "En cours",
-		statusClass: "status--pending",
-	},
-	{
-		id: 4,
-		fileName: "resultats_terminales.xlsx",
-		format: "Excel",
-		formatClass: "badge--excel",
-		importedAt: "03 avril 2024",
-		students: 145,
-		status: "Complété",
-		statusClass: "status--success",
-	},
-	{
-		id: 5,
-		fileName: "predictions_2024.csv",
-		format: "CSV",
-		formatClass: "badge--csv",
-		importedAt: "17 mai 2024",
-		students: 278,
-		status: "Erreur",
-		statusClass: "status--error",
-	},
-];
+const ROWS_PER_PAGE = 5;
 
 const filterFields = [
-	{ label: "Nom de fichier",     placeholder: "Rechercher un fichier...", icon: "file"     },
-	{ label: "Format de fichier",  placeholder: "Rechercher un fichier...", icon: "file"     },
-	{ label: "Date d'importation", placeholder: "Rechercher un fichier...", icon: "calendar" },
+	{ name: "fileName",   label: "Nom de fichier",     placeholder: "Rechercher un fichier...", icon: "file" },
+	{ name: "format",     label: "Format de fichier",  placeholder: "Rechercher un fichier...", icon: "file" },
+	{ name: "importedAt", label: "Date d'importation", placeholder: "Rechercher un fichier...", icon: "calendar" },
 ];
 
 const IconFile = () => (
@@ -83,6 +33,132 @@ const IconFileSmall = () => (
 );
 
 export default function HistoriqueP1({ onViewDetails }) {
+	const [rows, setRows] = useState([]);
+	const [filters, setFilters] = useState({
+		fileName: "",
+		format: "",
+		importedAt: "",
+	});
+	const [currentPage, setCurrentPage] = useState(1);
+	const [totalRows, setTotalRows] = useState(0);
+	const [totalPages, setTotalPages] = useState(1);
+	const [loading, setLoading] = useState(false);
+	const [error, setError] = useState("");
+	const [reloadKey, setReloadKey] = useState(0);
+	const tableRef = useRef(null);
+	const filteredRows = rows;
+
+	useEffect(() => {
+		const run = async () => {
+			setLoading(true);
+			setError("");
+			try {
+				const response = await getHistoriqueDatasets({
+					nom_fichier: filters.fileName,
+					format_fichier: filters.format,
+					date: filters.importedAt,
+					page: currentPage,
+					limit: ROWS_PER_PAGE,
+				});
+
+				const payload = response?.data?.data || {};
+				setRows(payload.datasets || []);
+				setTotalRows(payload.total || 0);
+				setTotalPages(payload.total_pages || 1);
+			} catch (err) {
+				setRows([]);
+				setTotalRows(0);
+				setTotalPages(1);
+				setError(err.message || "Impossible de charger l'historique.");
+			} finally {
+				setLoading(false);
+			}
+		};
+
+		run();
+	}, [filters.fileName, filters.format, filters.importedAt, currentPage, reloadKey]);
+
+	const safePage = Math.min(currentPage, totalPages);
+	const startIndex = (safePage - 1) * ROWS_PER_PAGE;
+	const visibleRows = filteredRows;
+
+	useEffect(() => {
+		setCurrentPage(1);
+	}, [filters.fileName, filters.format, filters.importedAt]);
+
+	useEffect(() => {
+		if (currentPage > totalPages) {
+			setCurrentPage(totalPages || 1);
+		}
+	}, [currentPage, totalPages]);
+
+	useEffect(() => {
+		tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+	}, [safePage]);
+
+	const handleFilterChange = (event) => {
+		const { name, value } = event.target;
+		setFilters((currentFilters) => ({
+			...currentFilters,
+			[name]: value,
+		}));
+		setCurrentPage(1);
+	};
+
+	const handleResetFilters = () => {
+		setFilters({
+			fileName: "",
+			format: "",
+			importedAt: "",
+		});
+		setCurrentPage(1);
+	};
+
+	const goToPage = (page) => {
+		setCurrentPage(Math.min(Math.max(page, 1), totalPages));
+	};
+
+	const handleDeleteRow = async (datasetId) => {
+		if (!datasetId) return;
+		const confirmed = window.confirm("Voulez-vous vraiment supprimer ce dataset ?");
+		if (!confirmed) return;
+
+		try {
+			await supprimerDataset(datasetId);
+			setReloadKey((value) => value + 1);
+		} catch (err) {
+			setError(err.message || "Suppression du dataset impossible.");
+		}
+	};
+
+	const formatDate = (value) => {
+		if (!value) return "—";
+		const date = new Date(value);
+		if (Number.isNaN(date.getTime())) return value;
+		return date.toLocaleDateString("fr-FR", {
+			day: "2-digit",
+			month: "long",
+			year: "numeric",
+		});
+	};
+
+	const formatStatus = (value) => {
+		const status = String(value || "").trim();
+		if (!status) return "En cours";
+		const lower = status.toLowerCase();
+		if (lower.includes("valide") || lower.includes("compl")) return "Complété";
+		if (lower.includes("erreur") || lower.includes("échou")) return "Erreur";
+		if (lower.includes("cours") || lower.includes("attente")) return "En cours";
+		return status;
+	};
+
+	const getStatusClass = (value) => {
+		const status = formatStatus(value);
+		if (status === "Complété") return "status--success";
+		if (status === "Erreur") return "status--error";
+		return "status--pending";
+	};
+
 	return (
 		<main className="historique-page">
 			<section className="historique-content">
@@ -98,7 +174,7 @@ export default function HistoriqueP1({ onViewDetails }) {
 							<h2>Filtres de recherche</h2>
 							<span>Affinez votre recherche</span>
 						</div>
-						<button className="reset-button" type="button">
+						<button className="reset-button" type="button" onClick={handleResetFilters}>
 							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
 								<polyline points="23 4 23 10 17 10" />
 								<path d="M20.49 15A9 9 0 1 1 23 10" />
@@ -113,14 +189,14 @@ export default function HistoriqueP1({ onViewDetails }) {
 									{field.icon === "calendar" ? <IconCalendar /> : <IconFile />}
 									{field.label}
 								</span>
-								<input type="text" placeholder={field.placeholder} />
+								<input type="text" name={field.name} value={filters[field.name]} onChange={handleFilterChange} placeholder={field.placeholder} />
 							</label>
 						))}
 					</div>
 				</section>
 
 				{/* ── Table ── */}
-				<section className="table-card">
+				<section className="table-card" ref={tableRef}>
 					<div className="table-wrapper">
 						<table className="data-table">
 							<thead>
@@ -134,60 +210,87 @@ export default function HistoriqueP1({ onViewDetails }) {
 								</tr>
 							</thead>
 							<tbody>
-								{historyRows.map((row) => (
-									<tr key={row.id}>
+								{loading && (
+									<tr>
+										<td colSpan="6" style={{ padding: "20px 16px" }}>Chargement...</td>
+									</tr>
+								)}
+								{error && !loading && (
+									<tr>
+										<td colSpan="6" style={{ padding: "20px 16px", color: "#dc2626" }}>{error}</td>
+									</tr>
+								)}
+								{!loading && !error && visibleRows.length === 0 && (
+									<tr>
+										<td colSpan="6" style={{ padding: "20px 16px" }}>Aucun dataset trouvé</td>
+									</tr>
+								)}
+								{visibleRows.map((row) => (
+									<tr key={row.dataset_id}>
 										{/* Nom de fichier */}
 										<td>
 											<div className="file-cell">
 												<span className="file-icon"><IconFileSmall /></span>
-												<span className="file-name">{row.fileName}</span>
+												<span className="file-name">{row.nom_fichier}</span>
 											</div>
 										</td>
 
 										{/* Format */}
 										<td>
-											<span className={`format-badge ${row.formatClass}`}>{row.format}</span>
+											<span className={`format-badge ${String(row.format_fichier || "").toUpperCase() === "CSV" ? "badge--csv" : "badge--excel"}`}>{row.format_fichier}</span>
 										</td>
 
 										{/* Date */}
-										<td className="date-cell">{row.importedAt}</td>
+										<td className="date-cell">{formatDate(row.date_importation)}</td>
 
 										{/* Élèves */}
-										<td className="students-cell">{row.students}</td>
+										<td className="students-cell">{row.nombre_eleves}</td>
 
 										{/* Status */}
 										<td>
-											<span className={`status-badge ${row.statusClass}`}>
-												{row.status === "Complété" && (
+											<span className={`status-badge ${getStatusClass(row.statut)}`}>
+												{formatStatus(row.statut) === "Complété" && (
 													<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
 														<path d="M20 6L9 17l-5-5" />
 													</svg>
 												)}
-												{row.status === "Erreur" && (
+												{formatStatus(row.statut) === "Erreur" && (
 													<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
 														<circle cx="12" cy="12" r="10" /><path d="M15 9l-6 6" /><path d="M9 9l6 6" />
 													</svg>
 												)}
-												{row.status === "En cours" && (
+												{formatStatus(row.statut) === "En cours" && (
 													<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
 														<circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" />
 													</svg>
 												)}
-												{row.status}
+												{formatStatus(row.statut)}
 											</span>
 										</td>
 
 										{/* Action */}
 										<td>
 											<div className="action-cell">
-												<button type="button" className="link-action" onClick={onViewDetails}>
+												<button type="button" className="link-action" onClick={() => onViewDetails({
+													dataset_id: row.dataset_id,
+													fileName: row.nom_fichier,
+													format: row.format_fichier,
+													importedAt: row.date_importation,
+													students: row.nombre_eleves,
+													status: row.statut,
+												})}>
 													<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
 														<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" />
 														<circle cx="12" cy="12" r="3" />
 													</svg>
 													Voir détails
 												</button>
-												<button type="button" className="icon-danger" aria-label="Supprimer">
+												<button
+													type="button"
+													className="icon-danger"
+													aria-label="Supprimer"
+													onClick={() => handleDeleteRow(row.dataset_id)}
+												>
 													<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
 														<path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M19 6l-1 14H6L5 6" />
 														<path d="M10 11v6" /><path d="M14 11v6" />
@@ -202,13 +305,22 @@ export default function HistoriqueP1({ onViewDetails }) {
 					</div>
 
 					<div className="table-footer">
-						<span>Affichage de 1 à 5 sur 12 datasets</span>
+						<span>
+							Affichage de {totalRows === 0 ? 0 : startIndex + 1} à {Math.min(startIndex + ROWS_PER_PAGE, totalRows)} sur {totalRows} datasets
+						</span>
 						<div className="pagination">
-							<button type="button" className="page-nav page-nav--disabled">← Précédent</button>
-							<button type="button" className="page-number page-number--active">1</button>
-							<button type="button" className="page-number">2</button>
-							<button type="button" className="page-number">3</button>
-							<button type="button" className="page-nav">Suivant →</button>
+							<button type="button" className="page-nav" disabled={safePage === 1} onClick={() => goToPage(safePage - 1)}>← Précédent</button>
+							{Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
+								<button
+									type="button"
+									key={page}
+									className={`page-number ${safePage === page ? "page-number--active" : ""}`}
+									onClick={() => goToPage(page)}
+								>
+									{page}
+								</button>
+							))}
+							<button type="button" className="page-nav" disabled={safePage === totalPages} onClick={() => goToPage(safePage + 1)}>Suivant →</button>
 						</div>
 					</div>
 				</section>

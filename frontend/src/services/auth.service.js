@@ -9,8 +9,9 @@ export const login = async ({ email, mot_de_passe }) => {
   const data = await response.json()
   if (!response.ok) throw new Error(data.message)
 
+  // Sauvegarder token + user avec le rôle
   localStorage.setItem('token', data.data.token)
-  localStorage.setItem('user', JSON.stringify(data.data.user))
+  localStorage.setItem('user',  JSON.stringify(data.data.user))
 
   return data.data
 }

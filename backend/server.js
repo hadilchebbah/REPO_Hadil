@@ -7,6 +7,8 @@ const authRoutes       = require('./routes/auth.routes')
 const predictionRoutes = require('./routes/prediction.routes')
 const datasetRoutes    = require('./routes/dataset.routes')
 const adminRoutes      = require('./routes/admin.routes')
+const etablissementRoutes = require('./routes/etablissement.routes')
+const rapportRoutes = require('./routes/rapport.routes')
 
 const app = express()
 
@@ -20,6 +22,8 @@ app.use('/api/auth',       authRoutes)
 app.use('/api/prediction', predictionRoutes)
 app.use('/api/dataset',    datasetRoutes)
 app.use('/api/admin',      adminRoutes)
+app.use('/api/etablissement', etablissementRoutes)
+app.use('/api/rapport', rapportRoutes)
 
 const PORT = process.env.PORT || 3000
 

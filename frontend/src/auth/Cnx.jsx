@@ -1,4 +1,4 @@
-import { login } from '../services/auth.service'   // 👈 ajouté
+import { login } from '../services/auth.service'
 import background from '../assets/background_img.jpg'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -11,14 +11,14 @@ function Cnx() {
   const [password, setPassword] = useState('')
   const [rememberMe, setRememberMe] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
-  const [erreur, setErreur] = useState('')   // 👈 ajouté
+  const [erreur, setErreur] = useState('')
 
-  const handleSubmit = async (event) => {    // 👈 modifié
+  const handleSubmit = async (event) => {
     event.preventDefault()
     setErreur('')
     try {
       await login({ email, mot_de_passe: password })
-      navigate('/eleve')
+      navigate('/redirect')   // ✅ redirige selon le rôle automatiquement
     } catch (err) {
       setErreur(err.message)
     }
@@ -94,7 +94,6 @@ function Cnx() {
             <a href="/forgot-password" className="retour_vers_cnx">Mot de passe oublié?</a>
           </div>
 
-          {/* 👈 ajouté — message erreur dans le formulaire */}
           {erreur && (
             <p style={{
               color: '#dc2626',

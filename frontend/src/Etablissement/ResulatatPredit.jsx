@@ -1,0 +1,174 @@
+import React, { useEffect, useMemo, useState } from "react";
+import "./Resulatat_predit.css";
+import { getPredictionsDataset } from "../services/etablissement.service";
+
+const PAGE_SIZE = 10;
+
+const formatStatus = (status) => {
+  const value = String(status || "").trim().toLowerCase();
+  if (!value) return "";
+  if (value.includes("ajourn")) return "Ajourné(e)";
+  if (value.includes("admis") || value.includes("admi")) return "Admis(e)";
+  return status;
+};
+
+export default function ResultatPredit({ selectedDataset, onViewStudentDetails }) {
+  const [page, setPage] = useState(1);
+  const [rows, setRows] = useState([]);
+  const [totalRows, setTotalRows] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const datasetId = useMemo(
+    () => selectedDataset?.dataset_id || selectedDataset?.id_dataset || selectedDataset?.id,
+    [selectedDataset]
+  );
+
+  useEffect(() => {
+    if (!datasetId) return;
+
+    const run = async () => {
+      setLoading(true);
+      setError("");
+      try {
+        const response = await getPredictionsDataset(datasetId, {
+          page,
+          limit: PAGE_SIZE,
+        });
+        const payload = response?.data?.data || {};
+        setRows(payload.predictions || []);
+        setTotalRows(payload.total || 0);
+        setTotalPages(payload.total_pages || 1);
+      } catch (err) {
+        setRows([]);
+        setTotalRows(0);
+        setTotalPages(1);
+        setError(err.message || "Impossible de charger les résultats.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    run();
+  }, [datasetId, page]);
+
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages || 1);
+  }, [page, totalPages]);
+
+  return (
+    <main className="resultat-page">
+      <header className="resultat-page__header">
+        <h1>Générer prédictions</h1>
+      </header>
+
+      <section className="resultat-card">
+        <h2 className="resultat-title">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+            stroke="#2563eb" strokeWidth="2.5"
+            strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+            <polyline points="16 7 22 7 22 13" />
+          </svg>
+          Résultat prédit
+        </h2>
+
+        <div className="resultat-table">
+          {/* Header */}
+          <div className="resultat-row resultat-row--head">
+            <span>Nom élève</span>
+            <span>Moyenne trimestre 1</span>
+            <span>Moyenne trimestre 2</span>
+            <span>Moyenne trimestre 3</span>
+            <span>Résultat prévu</span>
+            <span>Statut</span>
+          </div>
+
+          {loading && (
+            <div className="resultat-row">
+              <span>Chargement...</span>
+            </div>
+          )}
+
+          {error && !loading && (
+            <div className="resultat-row">
+              <span style={{ color: "#dc2626" }}>{error}</span>
+            </div>
+          )}
+
+          {!loading && !error && rows.length === 0 && (
+            <div className="resultat-row">
+              <span>Aucun résultat trouvé</span>
+            </div>
+          )}
+
+          {/* Rows */}
+          {rows.map((row, index) => {
+            const status = formatStatus(row.statut);
+            return (
+            <div
+              className="resultat-row"
+              key={`${row.prediction_etab_id || row.full_name}-${index}`}
+              onClick={() => onViewStudentDetails?.({
+                ...row,
+                name: row.full_name,
+                t1: row.moyenne_t1,
+                t2: row.moyenne_t2,
+                t3: row.moyenne_t3,
+                prediction: row.moyenne_finale_predite,
+              })}
+              style={{ cursor: onViewStudentDetails ? 'pointer' : 'default' }}
+            >
+              <span>{row.full_name}</span>
+              <span>{row.moyenne_t1}</span>
+              <span>{row.moyenne_t2}</span>
+              <span>{row.moyenne_t3}</span>
+              <span>{row.moyenne_finale_predite}</span>
+              <span className={
+                status === "Admis(e)"    ? "status status--admis" :
+                status === "Ajourné(e)" ? "status status--ajourn" : ""
+              }>
+                {status}
+              </span>
+            </div>
+          )})}
+        </div>
+
+        {/* Pagination */}
+        <div className="resultat-pagination">
+          <span className="pagination-info">
+            Affichage de {totalRows === 0 ? 0 : ((page - 1) * PAGE_SIZE) + 1} à {Math.min(page * PAGE_SIZE, totalRows)} sur {totalRows} élèves
+          </span>
+          <div className="pagination-controls">
+            <button
+              className="page-btn page-btn--nav"
+              disabled={page === 1}
+              onClick={() => setPage(p => p - 1)}
+            >
+              ← Précédent
+            </button>
+
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+              <button
+                key={p}
+                className={`page-btn${page === p ? " page-btn--active" : ""}`}
+                onClick={() => setPage(p)}
+              >
+                {p}
+              </button>
+            ))}
+
+            <button
+              className="page-btn page-btn--nav"
+              disabled={page === totalPages}
+              onClick={() => setPage(p => p + 1)}
+            >
+              Suivant →
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}

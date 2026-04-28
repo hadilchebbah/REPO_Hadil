@@ -15,8 +15,11 @@ const getModeleActif = async () => {
 
 const appellerML = async (T1, T2, T3, model_name, type_examen) => {
   try {
+    // Normalize model name: strip suffixes like _v1 so Flask recognizes the model key
+    const model_name_clean = String(model_name || '').replace(/_v\d+$/i, '')
+    console.log('Appel ML payload:', { T1, T2, T3, model_name, model_name_clean, type_examen })
     const response = await axios.post(`${ML_API_URL}/predict`, {
-      T1, T2, T3, model_name, type_examen
+      T1, T2, T3, model_name: model_name_clean, type_examen
     })
     return response.data
   } catch (err) {

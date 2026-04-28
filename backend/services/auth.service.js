@@ -6,30 +6,43 @@ const { envoyerCodeReinitialisation } = require('../utils/email.utils')
 
 const login = async ({ email, mot_de_passe }) => {
   const user = await findByEmail(email)
-  if (!user) {
-    throw { status: 404, message: '❌ Email ou mot de passe incorrect.' }
-  }
+  if (!user) throw { status: 404, message: '❌ Email ou mot de passe incorrect.' }
 
   const isMatch = await comparePassword(mot_de_passe, user.mot_de_passe)
-  if (!isMatch) {
-    throw { status: 401, message: '❌ Email ou mot de passe incorrect.' }
-  }
+  if (!isMatch) throw { status: 401, message: '❌ Email ou mot de passe incorrect.' }
+
+  // ─── Détecter le rôle ─────────────────────────────────────────────────────
+  const { pool } = require('../db')
+  let role = 'eleve'
+
+  const [admin] = await pool.query(
+    `SELECT id_adm FROM Administrateur WHERE utilisateur_id = ?`,
+    [user.utilisateur_id]
+  )
+  if (admin.length > 0) role = 'admin'
+
+  const [etab] = await pool.query(
+    `SELECT id_etab FROM Etablissement WHERE utilisateur_id = ?`,
+    [user.utilisateur_id]
+  )
+  if (etab.length > 0) role = 'etablissement'
 
   const token = generateToken({
     utilisateur_id: user.utilisateur_id,
-    email: user.email
+    email: user.email,
+    role
   })
 
   return {
     token,
     user: {
       utilisateur_id: user.utilisateur_id,
-      full_name: user.full_name,
-      email: user.email
+      full_name:      user.full_name,
+      email:          user.email,
+      role                            // 👈 rôle retourné
     }
   }
 }
-
 const modifierMotDePasse = async ({ utilisateur_id, ancien_mot_de_passe, nouveau_mot_de_passe }) => {
   const user = await findById(utilisateur_id)
   if (!user) {

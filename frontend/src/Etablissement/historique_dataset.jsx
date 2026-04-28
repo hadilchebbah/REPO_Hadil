@@ -1,98 +1,151 @@
-import React from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import "./historique_p2.css";
+import { getPredictionsDataset } from "../services/etablissement.service";
 
-const datasetSummary = [
-	{
-		id: 1,
-		label: "Nom de fichier",
-		value: "notes_T1_2024.csv",
-		tone: "blue",
-		icon: (
-			<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-				<path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z" />
-				<polyline points="14 2 14 8 20 8" />
-			</svg>
-		),
-	},
-	{
-		id: 2,
-		label: "Format",
-		value: "CSV",
-		tone: "orange",
-		icon: (
-			<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-				<path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z" />
-				<polyline points="14 2 14 8 20 8" />
-			</svg>
-		),
-	},
-	{
-		id: 3,
-		label: "Date d'importation",
-		value: "18/4/2020",
-		tone: "green",
-		icon: (
-			<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-				<rect x="3" y="4" width="18" height="17" rx="3" />
-				<path d="M8 2v4" />
-				<path d="M16 2v4" />
-				<path d="M3 9h18" />
-			</svg>
-		),
-	},
-	{
-		id: 4,
-		label: "Nombre d'élèves",
-		value: "202",
-		tone: "indigo",
-		icon: (
-			<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-				<path d="M17 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-				<circle cx="10" cy="7" r="4" />
-				<path d="M22 21v-2a3 3 0 0 0-2-2.83" />
-				<path d="M16 3.13a4 4 0 0 1 0 7.75" />
-			</svg>
-		),
-	},
-];
+const ROWS_PER_PAGE = 10;
 
-const datasetRows = [
-	{ id: 1, name: "Ahmed Benali", t1: "12", t2: "15.2", t3: "15.2", prediction: "15.2" },
-	{ id: 2, name: "Fatima Zahra", t1: "15.5", t2: "15.5", t3: "15.5", prediction: "15.5" },
-	{ id: 3, name: "Mohamed Alami", t1: "15.5", t2: "15.5", t3: "15.5", prediction: "15.5" },
-	{ id: 4, name: "Amina Rachid", t1: "", t2: "", t3: "", prediction: "" },
-	{ id: 5, name: "Youssef Mansouri", t1: "", t2: "", t3: "", prediction: "" },
-];
+export default function HistoriqueDataset({ onBack, onViewStudentDetails, selectedDataset }) {
+	const [filters, setFilters] = useState({
+		name: "",
+		prediction: "",
+	});
+	const [currentPage, setCurrentPage] = useState(1);
+	const [rows, setRows] = useState([]);
+	const [summaryDataset, setSummaryDataset] = useState(null);
+	const [totalRows, setTotalRows] = useState(0);
+	const [totalPages, setTotalPages] = useState(1);
+	const [loading, setLoading] = useState(false);
+	const [error, setError] = useState("");
+	const tableRef = useRef(null);
+	const safePage = Math.min(currentPage, totalPages || 1);
+	const startIndex = (safePage - 1) * ROWS_PER_PAGE;
+	const visibleRows = rows;
 
-const buildFallbackRow = (id) => {
-	const t1 = (10.4 + ((id * 17) % 37) / 10).toFixed(1);
-	const t2 = (11.1 + ((id * 13) % 42) / 10).toFixed(1);
-	const t3 = (10.8 + ((id * 19) % 39) / 10).toFixed(1);
-	const prediction = ((parseFloat(t1) + parseFloat(t2) + parseFloat(t3)) / 3).toFixed(1);
+	useEffect(() => {
+		const datasetId = selectedDataset?.dataset_id || selectedDataset?.id_dataset || selectedDataset?.id;
+		if (!datasetId) return;
 
-	return { t1, t2, t3, prediction };
-};
+		const run = async () => {
+			setLoading(true);
+			setError("");
+			try {
+				const response = await getPredictionsDataset(datasetId, {
+					full_name: filters.name,
+					moyenne_min: filters.prediction,
+					page: safePage,
+					limit: ROWS_PER_PAGE,
+				});
 
-const completedDatasetRows = datasetRows.map((row, index) => {
-	if (row.t1 && row.t2 && row.t3 && row.prediction) {
-		return row;
-	}
+				const payload = response?.data?.data || {};
+				setRows(payload.predictions || []);
+				setSummaryDataset(payload.dataset || null);
+				setTotalRows(payload.total || 0);
+				setTotalPages(payload.total_pages || 1);
+			} catch (err) {
+				setError(err.message || "Impossible de charger les résultats du dataset.");
+				setRows([]);
+				setTotalRows(0);
+				setTotalPages(1);
+			} finally {
+				setLoading(false);
+			}
+		};
 
-	const previous = index > 0 ? datasetRows[index - 1] : null;
-	const previousComplete = previous && previous.t1 && previous.t2 && previous.t3 && previous.prediction;
-	const fallback = previousComplete ? previous : buildFallbackRow(row.id);
+		run();
+	}, [selectedDataset?.dataset_id, filters.name, filters.prediction, safePage]);
 
-	return {
-		...row,
-		t1: row.t1 || fallback.t1,
-		t2: row.t2 || fallback.t2,
-		t3: row.t3 || fallback.t3,
-		prediction: row.prediction || fallback.prediction,
+	useEffect(() => {
+		setCurrentPage(1);
+	}, [filters.name, filters.prediction]);
+
+	useEffect(() => {
+		if (currentPage > totalPages) setCurrentPage(totalPages || 1);
+	}, [currentPage, totalPages]);
+
+	useEffect(() => {
+		tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+	}, [safePage]);
+
+	const handleFilterChange = (event) => {
+		const { name, value } = event.target;
+		setFilters((currentFilters) => ({
+			...currentFilters,
+			[name]: value,
+		}));
 	};
-});
 
-export default function HistoriqueDataset({ onBack, onViewStudentDetails }) {
-	const visibleRows = completedDatasetRows;
+	const handleResetFilters = () => {
+		setFilters({ name: "", prediction: "" });
+		setCurrentPage(1);
+	};
+
+	const goToPage = (page) => {
+		setCurrentPage(Math.min(Math.max(page, 1), totalPages));
+	};
+
+	const datasetSummary = useMemo(() => {
+		const fileName = summaryDataset?.nom_fichier || selectedDataset?.fileName || "—";
+		const format = summaryDataset?.format_fichier || selectedDataset?.format || "—";
+		const importedAt = summaryDataset?.date_importation
+			? new Date(summaryDataset.date_importation).toLocaleDateString('fr-FR')
+			: (selectedDataset?.importedAt || "—");
+		const studentCount = summaryDataset?.nombre_eleves ?? selectedDataset?.students ?? totalRows;
+
+		return [
+			{
+				id: 1,
+				label: "Nom de fichier",
+				value: fileName,
+				tone: "blue",
+				icon: (
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+						<path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z" />
+						<polyline points="14 2 14 8 20 8" />
+					</svg>
+				),
+			},
+			{
+				id: 2,
+				label: "Format",
+				value: format,
+				tone: "orange",
+				icon: (
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+						<path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z" />
+						<polyline points="14 2 14 8 20 8" />
+					</svg>
+				),
+			},
+			{
+				id: 3,
+				label: "Date d'importation",
+				value: importedAt,
+				tone: "green",
+				icon: (
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+						<rect x="3" y="4" width="18" height="17" rx="3" />
+						<path d="M8 2v4" />
+						<path d="M16 2v4" />
+						<path d="M3 9h18" />
+					</svg>
+				),
+			},
+			{
+				id: 4,
+				label: "Nombre d'élèves",
+				value: String(studentCount),
+				tone: "indigo",
+				icon: (
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+						<path d="M17 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+						<circle cx="10" cy="7" r="4" />
+						<path d="M22 21v-2a3 3 0 0 0-2-2.83" />
+						<path d="M16 3.13a4 4 0 0 1 0 7.75" />
+					</svg>
+				),
+			},
+		];
+	}, [selectedDataset, summaryDataset, totalRows]);
 
 	return (
 		<main className="dataset-page">
@@ -127,7 +180,7 @@ export default function HistoriqueDataset({ onBack, onViewStudentDetails }) {
 							<h2>Filtres de recherche</h2>
 							<span>Affinez votre recherche</span>
 						</div>
-						<button className="reset-button" type="button">
+						<button className="reset-button" type="button" onClick={handleResetFilters}>
 							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
 								<polyline points="23 4 23 10 17 10" />
 								<path d="M20.49 15A9 9 0 1 1 23 10" />
@@ -144,18 +197,20 @@ export default function HistoriqueDataset({ onBack, onViewStudentDetails }) {
 									<circle cx="11" cy="11" r="8" />
 									<path d="m21 21-4.35-4.35" />
 								</svg>
-								<input type="text" placeholder="Rechercher un élève..." />
+								<input type="text" name="name" value={filters.name} onChange={handleFilterChange} placeholder="Rechercher un élève..." />
 							</div>
 						</label>
 
 						<label className="dataset-filter-field">
 							<span className="dataset-filter-field__label">Moyenne prédite</span>
-							<input type="text" placeholder="Ex: 12.0" />
+							<input type="text" name="prediction" value={filters.prediction} onChange={handleFilterChange} placeholder="Ex: 12.0" />
 						</label>
 					</div>
 				</section>
 
-				<section className="dataset-table-card">
+				<section className="dataset-table-card" ref={tableRef}>
+					{loading && <p style={{ padding: '14px 12px' }}>Chargement des résultats...</p>}
+					{error && <p style={{ color: '#dc2626', padding: '14px 12px' }}>{error}</p>}
 					<div className="dataset-table-head">
 						<span>Nom complet</span>
 						<span>Moyenne T1</span>
@@ -166,15 +221,31 @@ export default function HistoriqueDataset({ onBack, onViewStudentDetails }) {
 					</div>
 
 					<div className="dataset-table-body">
-						{visibleRows.map((row) => (
-							<div className="dataset-table-row" key={row.id}>
-								<span className="dataset-name">{row.name}</span>
-								<span>{row.t1}</span>
-								<span>{row.t2}</span>
-								<span>{row.t3}</span>
-								<span>{row.prediction}</span>
+						{!loading && visibleRows.length === 0 && (
+							<div className="dataset-table-row">
+								<span className="dataset-name">Aucun résultat trouvé</span>
+							</div>
+						)}
+						{visibleRows.map((row, index) => (
+							<div className="dataset-table-row" key={`${row.prediction_etab_id || row.full_name}-${index}`}>
+								<span className="dataset-name">{row.full_name}</span>
+								<span>{row.moyenne_t1}</span>
+								<span>{row.moyenne_t2}</span>
+								<span>{row.moyenne_t3}</span>
+								<span>{row.moyenne_finale_predite}</span>
 								<div className="dataset-actions">
-									<button type="button" className="link-action link-action--small" onClick={onViewStudentDetails}>
+									<button
+										type="button"
+										className="link-action link-action--small"
+																				onClick={() => onViewStudentDetails?.({
+																					...row,
+																					name: row.full_name,
+																					t1: row.moyenne_t1,
+																					t2: row.moyenne_t2,
+																					t3: row.moyenne_t3,
+																					prediction: row.moyenne_finale_predite,
+																				})}
+									>
 										<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
 											<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" />
 											<circle cx="12" cy="12" r="3" />
@@ -187,13 +258,22 @@ export default function HistoriqueDataset({ onBack, onViewStudentDetails }) {
 					</div>
 
 					<div className="dataset-table-footer">
-						<span>Affichage de 1 à 5 sur 100 élèves</span>
+						<span>
+							Affichage de {totalRows === 0 ? 0 : startIndex + 1} à {Math.min(startIndex + ROWS_PER_PAGE, totalRows)} sur {totalRows} élèves
+						</span>
 						<div className="pagination">
-							<button type="button" className="page-nav page-nav--disabled">← Précédent</button>
-							<button type="button" className="page-number page-number--active">1</button>
-							<button type="button" className="page-number">2</button>
-							<button type="button" className="page-number">3</button>
-							<button type="button" className="page-nav">Suivant →</button>
+							<button type="button" className="page-nav" disabled={safePage === 1} onClick={() => goToPage(safePage - 1)}>← Précédent</button>
+							{Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
+								<button
+									type="button"
+									key={page}
+									className={`page-number ${safePage === page ? "page-number--active" : ""}`}
+									onClick={() => goToPage(page)}
+								>
+									{page}
+								</button>
+							))}
+							<button type="button" className="page-nav" disabled={safePage === totalPages} onClick={() => goToPage(safePage + 1)}>Suivant →</button>
 						</div>
 					</div>
 				</section>
