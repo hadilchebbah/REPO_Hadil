@@ -3,13 +3,14 @@ const { pool } = require('./db')
 const createTables = async () => {
 
   await pool.query(`
-    CREATE TABLE IF NOT EXISTS Utilisateur (
-      utilisateur_id INT PRIMARY KEY AUTO_INCREMENT,
-      full_name VARCHAR(200),
-      email VARCHAR(100) UNIQUE,
-      mot_de_passe VARCHAR(255),
-      date_creation DATETIME DEFAULT NOW()
-    )`)
+  CREATE TABLE IF NOT EXISTS Utilisateur (
+    utilisateur_id INT PRIMARY KEY AUTO_INCREMENT,
+    full_name VARCHAR(200),
+    email VARCHAR(100) UNIQUE,
+    mot_de_passe VARCHAR(255),
+    est_verifie BOOLEAN DEFAULT FALSE,  -- ✅ ajouté
+    date_creation DATETIME DEFAULT NOW()
+  )`)
 
   await pool.query(`
     CREATE TABLE IF NOT EXISTS Administrateur (

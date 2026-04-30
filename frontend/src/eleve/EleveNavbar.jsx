@@ -1,9 +1,9 @@
-const eleveConnecte = {
-  prenom: 'Imene',
-  email:  'imene@example.com',
-}
-
 function EleveNavbar() {
+  // ✅ Lire l'utilisateur connecté depuis localStorage
+  const user = JSON.parse(localStorage.getItem('user') || '{}')
+  const prenom = user.full_name?.split(' ')[0] || 'Élève'
+  const email  = user.email || ''
+
   return (
     <header className="eleve-navbar">
       <a href="/" className="enavbar-logo">
@@ -11,13 +11,12 @@ function EleveNavbar() {
       </a>
 
       <div className="enavbar-profile">
-        {/* Cercle couleur #5866D6 */}
         <div className="eprofile-avatar">
-          {eleveConnecte.prenom.charAt(0).toUpperCase()}
+          {prenom.charAt(0).toUpperCase()}
         </div>
         <div className="eprofile-info">
-          <div className="eprofile-name">{eleveConnecte.prenom}</div>
-          <div className="eprofile-email">{eleveConnecte.email}</div>
+          <div className="eprofile-name">{prenom}</div>
+          <div className="eprofile-email">{email}</div>  {/* ✅ email réel */}
         </div>
         <span className="eprofile-chev">▼</span>
       </div>

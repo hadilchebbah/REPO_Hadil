@@ -72,3 +72,13 @@ export const supprimerPrediction = async (prediction_id) => {
   if (!response.ok) throw new Error(data.message)
   return data
 }
+export const predirePublic = async ({ type_examen, moyenne_t1, moyenne_t2, moyenne_t3 }) => {
+  const response = await fetch(`${API_URL}/prediction/predire-public`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },   // 👈 pas de token
+    body: JSON.stringify({ type_examen, moyenne_t1, moyenne_t2, moyenne_t3 })
+  })
+  const data = await response.json()
+  if (!response.ok) throw new Error(data.message)
+  return data
+}

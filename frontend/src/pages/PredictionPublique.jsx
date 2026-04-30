@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { predirePublic } from '../services/prediction.service'  // 👈 ajout en haut
 
 const IconExamen = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="#2347c5" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{width:20,height:20}}>
@@ -60,23 +61,51 @@ function PredictionPublique() {
   const [t2, setT2] = useState('')
   const [t3, setT3] = useState('')
   const [resultat, setResultat] = useState(null)
-  const [erreur,   setErreur]   = useState('')
+  const [mention, setMention] = useState(null)
+  const [statut, setStatut] = useState(null)
+  const [message, setMessage] = useState(null)
+  const [loading, setLoading] = useState(false)
+  const [erreur, setErreur] = useState('')
 
-  const handleSubmit = () => {
-    const n1 = parseFloat(t1), n2 = parseFloat(t2), n3 = parseFloat(t3)
-    if (isNaN(n1) || isNaN(n2) || isNaN(n3)) {
-      setErreur('Veuillez remplir les 3 trimestres avec des valeurs valides.'); return
-    }
-    if ([n1,n2,n3].some(n => n < 0 || n > 20)) {
-      setErreur('Les notes doivent être entre 0 et 20.'); return
-    }
-    setErreur('')
-    setResultat(parseFloat(((n1+n2+n3)/3).toFixed(2)))
+ 
+
+// Remplacer handleSubmit
+const handleSubmit = async () => {
+  const n1 = parseFloat(t1), n2 = parseFloat(t2), n3 = parseFloat(t3)
+
+  if (isNaN(n1) || isNaN(n2) || isNaN(n3)) {
+    setErreur('Veuillez remplir les 3 trimestres avec des valeurs valides.')
+    return
+  }
+  if ([n1, n2, n3].some(n => n < 0 || n > 20)) {
+    setErreur('Les notes doivent être entre 0 et 20.')
+    return
   }
 
-  const mention   = resultat !== null ? getMention(resultat)   : null
-  const confiance = resultat !== null ? getConfiance(resultat) : null
-  const admis     = resultat !== null && resultat >= 10
+  setErreur('')
+  setLoading(true)    // 👈 ajouter useState loading
+
+  try {
+    const result = await predirePublic({
+      type_examen:  typeExamen,
+      moyenne_t1:   n1,
+      moyenne_t2:   n2,
+      moyenne_t3:   n3
+    })
+    setResultat(result.data.moyenne_finale_predite)
+    setMention(result.data.mention)
+    setStatut(result.data.statut)
+    setMessage(result.data.message_motivant)
+  } catch (err) {
+    setErreur(err.message || '❌ Erreur serveur. Vérifiez que le serveur ML est lancé.')
+  } finally {
+    setLoading(false)
+  }
+}
+
+  const mentionData = resultat !== null ? getMention(resultat) : null
+  const confiance   = resultat !== null ? getConfiance(resultat) : null
+  const admis       = resultat !== null && resultat >= 10
 
   return (
     <div style={{ minHeight:'100vh', background:'#E0ECFD', fontFamily:'Poppins, sans-serif' }}>
@@ -201,16 +230,16 @@ function PredictionPublique() {
               </span>
             </div>
 
-            <button onClick={handleSubmit} style={{
+            <button onClick={handleSubmit} disabled={loading} style={{
               width:'100%', display:'flex', alignItems:'center', justifyContent:'center', gap:10,
-              background:'#2347c5', color:'#fff', border:'none', borderRadius:12, padding:'15px 0',
-              fontSize:'0.95rem', fontWeight:700, cursor:'pointer',
+              background: loading ? '#9ca3af' : '#2347c5', color:'#fff', border:'none', borderRadius:12, padding:'15px 0',
+              fontSize:'0.95rem', fontWeight:700, cursor: loading ? 'not-allowed' : 'pointer',
               fontFamily:'Poppins, sans-serif', transition:'background 0.2s',
             }}
-              onMouseEnter={e => e.currentTarget.style.background='#1a3aaa'}
-              onMouseLeave={e => e.currentTarget.style.background='#2347c5'}
+              onMouseEnter={e => !loading && (e.currentTarget.style.background='#1a3aaa')}
+              onMouseLeave={e => !loading && (e.currentTarget.style.background='#2347c5')}
             >
-              <IconFlash /> Lancer la prédiction <IconFlash />
+              {loading ? 'Calcul en cours...' : <><IconFlash /> Lancer la prédiction <IconFlash /></>}
             </button>
 
             {/* S'inscrire — ACTIF */}
@@ -254,12 +283,12 @@ function PredictionPublique() {
                 <div>
                   <div style={{ marginBottom:10 }}>
                     <div style={{ fontSize:'0.78rem', color:'#6b7280', marginBottom:2 }}>Mention:</div>
-                    <div style={{ fontSize:'1.35rem', fontWeight:800, color:mention.color }}>{mention.label}</div>
+                    <div style={{ fontSize:'1.35rem', fontWeight:800, color: mentionData ? '#16a34a' : '#6b7280' }}>{mentionData ? mentionData.label : '-'}</div>
                   </div>
                   <div>
                     <span style={{ fontSize:'0.84rem', fontWeight:600, color:'#1a1a2e' }}>Statut: </span>
                     <span style={{ fontSize:'0.9rem', fontWeight:800, color:'#1a1a2e' }}>
-                      {admis ? 'admis(e)' : 'ajourné(e)'}
+                      {statut || (admis ? 'admis(e)' : 'ajourné(e)')}
                     </span>
                   </div>
                 </div>
@@ -288,7 +317,7 @@ function PredictionPublique() {
                 <IconCheck />
                 <div>
                   <div style={{ fontSize:'0.82rem', fontWeight:700, color: admis ? '#15803d' : '#c2410c', marginBottom:3 }}>
-                    {admis ? 'Excellentes chances de réussite !' : 'Des efforts supplémentaires sont nécessaires !'}
+                    {message || (admis ? 'Excellentes chances de réussite !' : 'Des efforts supplémentaires sont nécessaires !')}
                   </div>
                   <div style={{ fontSize:'0.75rem', color: admis ? '#16a34a' : '#ea580c' }}>
                     {admis ? 'Continuez sur cette voie pour atteindre votre objectif.' : 'Travaillez vos points faibles pour améliorer vos chances.'}
