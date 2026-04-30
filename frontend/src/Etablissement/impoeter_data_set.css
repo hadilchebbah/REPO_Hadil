@@ -1,7 +1,7 @@
 .import-page {
   flex: 1;
   min-height: 100vh;
-  padding: 32px 40px 40px;
+  padding: 12px 24px 32px 12px;
   background: linear-gradient(160deg, #e8f0fb 0%, #edf4ff 100%);
   font-family: 'Outfit', 'Segoe UI', sans-serif;
   color: #1e293b;
@@ -9,6 +9,10 @@
 
 .import-page__header {
   margin-bottom: 28px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .import-page__header h1 {
@@ -18,6 +22,8 @@
   font-family: 'Inter', sans-serif;
   color: #0f172a;
   letter-spacing: -0.03em;
+  width: 100%;
+  text-align: left;
 }
 
 .import-page__header p {
@@ -27,6 +33,7 @@
   max-width: 700px;
   line-height: 1.6;
 }
+
 
 /* Grid */
 .import-grid {
@@ -260,4 +267,57 @@
   .import-page { padding: 20px; }
   .import-grid { grid-template-columns: 1fr; }
   .import-actions { flex-direction: column; align-items: flex-start; }
+}
+
+@media (max-width: 640px) {
+  .import-page {
+    padding: 12px 12px 24px;
+  }
+
+  .import-page__header {
+    margin-bottom: 18px;
+  }
+
+  .import-page__header h1 {
+    font-size: 28px;
+  }
+
+  .import-page__header p {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .import-grid {
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .upload-card {
+    min-height: auto;
+    padding: 28px 16px;
+  }
+
+  .instructions-card {
+    padding: 16px;
+  }
+
+  .import-actions {
+    align-items: stretch;
+  }
+
+  .prediction-toggle {
+    font-size: 13px;
+    flex-wrap: wrap;
+  }
+
+  .action-buttons {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .btn-cancel,
+  .btn-generate {
+    width: 100%;
+    justify-content: center;
+  }
 }

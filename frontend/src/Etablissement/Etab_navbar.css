@@ -66,14 +66,18 @@
 }
 
 .etab-account-meta strong {
-  font-size: 22px;
-  line-height: 1.1;
+  font-size: 16px;
+  line-height: 1.15;
   font-weight: 600;
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .etab-account-meta small {
-  font-size: 14px;
-  line-height: 1.1;
+  font-size: 12px;
+  line-height: 1.15;
   color: #6b7280;
 }
 
@@ -91,10 +95,10 @@
   }
 
   .etab-account-meta strong {
-    font-size: 16px;
+    font-size: 15px;
   }
 
   .etab-account-meta small {
-    font-size: 12px;
+    font-size: 11px;
   }
 }

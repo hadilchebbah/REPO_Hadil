@@ -21,7 +21,9 @@
 
 .statistiques-header {
   background: transparent;
-  padding: 28px 40px 16px;
+  padding: 28px 24px 16px 12px;
+  display: flex;
+  justify-content: flex-start;
 }
 
 .statistiques-header h1 {
@@ -30,10 +32,12 @@
   font-family: 'Inter', sans-serif;
   color: #1a1a2e;
   font-weight: 700;
+  width: 100%;
+  text-align: left;
 }
 
 .statistiques-content {
-  padding: 10px 40px 40px;
+  padding: 10px 24px 40px 12px;
   flex: 1;
   overflow: visible;
 }
@@ -405,4 +409,65 @@
 
 @media (max-width: 500px) {
   .student-stats { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .statistiques-header {
+    padding: 16px 12px 8px;
+  }
+
+  .statistiques-header h1 {
+    font-size: 28px;
+  }
+
+  .statistiques-content {
+    padding: 8px 12px 24px;
+  }
+
+  .school-name {
+    font-size: 16px;
+    margin-bottom: 14px;
+  }
+
+  .performance-card {
+    flex-direction: column;
+    gap: 18px;
+    padding: 20px 14px 18px;
+  }
+
+  .performance-badge {
+    position: static;
+    transform: none;
+    margin-bottom: 4px;
+  }
+
+  .circle-divider {
+    width: 80%;
+    height: 1px;
+    margin: 0;
+  }
+
+  .student-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-card {
+    padding: 16px;
+  }
+
+  .analysis-section {
+    padding: 18px 16px;
+  }
+
+  .analysis-inner {
+    flex-direction: column;
+  }
+
+  .analysis-right {
+    width: 100%;
+  }
+
+  .export-buttons {
+    flex-direction: column;
+  }
 }

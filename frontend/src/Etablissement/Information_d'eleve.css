@@ -4,7 +4,7 @@
 	width: 100%;
 	box-sizing: border-box;
 	min-height: calc(100vh - 74px);
-	padding: 16px 20px 18px;
+	padding: 16px 24px 18px 12px;
 	background: linear-gradient(180deg, #dde7f6 0%, #d9e4f4 100%);
 	font-family: 'Poppins', sans-serif;
 	overflow-x: hidden;
@@ -51,6 +51,8 @@
 	line-height: 1;
 	letter-spacing: -0.04em;
 	font-weight: 700;
+	width: 100%;
+	text-align: left;
 }
 
 .student-header__text p {
@@ -58,6 +60,8 @@
 	color: #707b8f;
 	font-size: clamp(14px, 1.2vw, 20px);
 	line-height: 1.25;
+	width: 100%;
+	text-align: left;
 }
 
 .student-header__text strong {
@@ -496,6 +500,82 @@
 		font-size: 28px;
 	}
 
+
+@media (max-width: 640px) {
+	.student-page {
+		padding: 12px;
+	}
+
+	.student-header {
+		flex-direction: column;
+		gap: 10px;
+	}
+
+	.student-header__text h1 {
+		font-size: 28px;
+	}
+
+	.student-header__text p {
+		font-size: 14px;
+		line-height: 1.4;
+	}
+
+	.student-card--personal,
+	.student-card--exam,
+	.student-card--result {
+		padding: 12px;
+	}
+
+	.personal-card__body {
+		grid-template-columns: 1fr;
+		justify-items: start;
+	}
+
+	.student-avatar {
+		width: 100%;
+		max-width: 180px;
+		height: 180px;
+	}
+
+	.personal-details h3 {
+		font-size: 24px;
+	}
+
+	.detail-line,
+	.exam-row,
+	.result-block,
+	.confidence-card__head,
+	.result-date {
+		font-size: 13px;
+	}
+
+	.exam-row--sub {
+		padding-left: 0;
+	}
+
+	.exam-row {
+		gap: 10px;
+	}
+
+	.result-header {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.score-ring {
+		width: 96px;
+		height: 96px;
+	}
+
+	.score-ring__inner {
+		font-size: 24px;
+	}
+
+	.success-banner,
+	.prediction-note {
+		padding: 12px;
+	}
+}
 	.exam-row--sub {
 		padding-left: 18px;
 	}

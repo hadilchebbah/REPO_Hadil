@@ -1,5 +1,7 @@
-import React from "react";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./Sidebar.css";
+import { logout } from "../services/etablissement.service";
 
 const navItems = [
   {
@@ -46,48 +48,141 @@ const navItems = [
 ];
 
 export default function Sidebar({ activeItem = "profil", onNavigate }) {
+  const [showLogout, setShowLogout] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth > 720) {
+        setIsOpen(false);
+      }
+    };
+
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   const handleClick = (id) => {
     if (onNavigate) onNavigate(id);
+    setIsOpen(false);
+  };
+
+  const handleDeconnexion = () => {
+    logout();
+    setShowLogout(false);
+    setIsOpen(false);
+    navigate('/');
   };
 
   return (
-    <aside className="sidebar">
-      <nav className="sidebar-nav">
-        {navItems.map((item) => (
-          <button
-            key={item.id}
-            className={`nav-item ${activeItem === item.id ? "nav-item--active" : ""}`}
-            onClick={() => handleClick(item.id)}
-          >
-            <span className="nav-icon">{item.icon}</span>
-            <span className="nav-label">{item.label}</span>
-            <svg
-              className="nav-chevron"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-          </button>
-        ))}
-      </nav>
+    <>
+      {showLogout && (
+        <div style={{
+          position: 'fixed', inset: 0,
+          background: 'rgba(0,0,0,0.45)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          zIndex: 999
+        }}>
+          <div style={{
+            background: '#fff', borderRadius: 16,
+            padding: '36px 40px', maxWidth: 400, width: '90%',
+            textAlign: 'center',
+            boxShadow: '0 8px 32px rgba(0,0,0,0.15)'
+          }}>
+            <div style={{ fontSize: '2.5rem', marginBottom: 14 }}>🚪</div>
+            <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#1a1a2e', marginBottom: 8 }}>
+              Déconnexion
+            </h3>
+            <p style={{ fontSize: '0.85rem', color: '#6b7280', marginBottom: 26 }}>
+              Êtes-vous sûr(e) de vouloir vous déconnecter ?
+            </p>
+            <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
+              <button
+                onClick={() => setShowLogout(false)}
+                style={{
+                  padding: '10px 26px', borderRadius: 8,
+                  border: '1.5px solid #e5e9f5', background: '#fff',
+                  cursor: 'pointer', fontFamily: 'Inter, sans-serif',
+                  fontSize: '0.85rem', fontWeight: 600, color: '#1a1a2e',
+                  transition: 'background 0.15s',
+                }}
+              >
+                Annuler
+              </button>
+              <button
+                onClick={handleDeconnexion}
+                style={{
+                  padding: '10px 26px', borderRadius: 8,
+                  border: 'none', background: '#f97316',
+                  color: '#fff', cursor: 'pointer',
+                  fontFamily: 'Inter, sans-serif',
+                  fontSize: '0.85rem', fontWeight: 600,
+                  transition: 'background 0.15s',
+                }}
+              >
+                Se déconnecter
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
-      <div className="sidebar-spacer" />
-
-      <button className="logout-btn">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-          <polyline points="16 17 21 12 16 7"/>
-          <line x1="21" y1="12" x2="9" y2="12"/>
-        </svg>
-        Déconnexion
+      <button
+        type="button"
+        className="sidebar-toggle"
+        onClick={() => setIsOpen((value) => !value)}
+        aria-label={isOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+      >
+        <span />
+        <span />
+        <span />
       </button>
-    </aside>
+
+      {isOpen && <button type="button" className="sidebar-overlay" onClick={() => setIsOpen(false)} aria-label="Fermer le menu" />}
+
+      <aside className={`sidebar ${isOpen ? 'sidebar--open' : ''}`}>
+        <button type="button" className="sidebar-close" onClick={() => setIsOpen(false)} aria-label="Fermer le menu">
+          ×
+        </button>
+        <nav className="sidebar-nav">
+          {navItems.map((item) => (
+            <button
+              key={item.id}
+              className={`nav-item ${activeItem === item.id ? "nav-item--active" : ""}`}
+              onClick={() => handleClick(item.id)}
+            >
+              <span className="nav-icon">{item.icon}</span>
+              <span className="nav-label">{item.label}</span>
+              <svg
+                className="nav-chevron"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+          ))}
+        </nav>
+
+        <div className="sidebar-spacer" />
+
+        <button className="logout-btn" onClick={() => setShowLogout(true)}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          Déconnexion
+        </button>
+      </aside>
+    </>
   );
 }

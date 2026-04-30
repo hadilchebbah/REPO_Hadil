@@ -32,6 +32,7 @@ export const login = async (email, password) => {
 export const logout = () => {
   localStorage.removeItem('token')
   localStorage.removeItem('user')
+  localStorage.removeItem('loginTime')
 }
 
 export const changerMotDePasse = async (ancienMdp, nouveauMdp) => {

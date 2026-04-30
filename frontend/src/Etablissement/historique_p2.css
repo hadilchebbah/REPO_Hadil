@@ -8,7 +8,7 @@
 }
 
 .dataset-content {
-	padding: 14px 18px 18px 18px;
+	padding: 14px 24px 18px 12px;
 }
 
 .dataset-heading {
@@ -45,12 +45,16 @@
 	font-family: 'Inter', sans-serif;
 	color: #162235;
 	letter-spacing: -0.03em;
+	width: 100%;
+	text-align: left;
 }
 
 .dataset-heading p {
 	margin-top: 8px;
 	font-size: 1.02rem;
 	color: #73839a;
+	width: 100%;
+	text-align: left;
 }
 
 .summary-card {
@@ -447,5 +451,48 @@
 
 	.dataset-actions {
 		justify-content: flex-start;
+	}
+}
+
+@media (max-width: 640px) {
+	.dataset-page {
+		padding: 12px;
+	}
+
+	.dataset-content {
+		padding: 8px 0 12px;
+	}
+
+	.dataset-heading {
+		padding-bottom: 12px;
+		gap: 8px;
+	}
+
+	.dataset-heading h1 {
+		font-size: 28px;
+	}
+
+	.dataset-heading p {
+		font-size: 0.95rem;
+	}
+
+	.summary-card {
+		padding: 14px;
+	}
+
+	.dataset-filters-card__header,
+	.dataset-filters-grid,
+	.dataset-table-footer {
+		padding-left: 12px;
+		padding-right: 12px;
+	}
+
+	.dataset-table-row {
+		padding-left: 12px;
+		padding-right: 12px;
+	}
+
+	.dataset-filter-field__label {
+		font-size: 0.95rem;
 	}
 }

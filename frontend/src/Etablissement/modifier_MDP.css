@@ -43,7 +43,8 @@ body {
 }
 
 .inside_page h1 {
-  text-align: center;
+  width: 100%;
+  text-align: left;
   font-size: 2rem;
   line-height: 1;
   font-weight: 600;

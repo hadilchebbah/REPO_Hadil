@@ -1,7 +1,7 @@
 .resultat-page {
   flex: 1;
   min-height: 100vh;
-  padding: 32px 40px 40px;
+  padding: 12px 24px 32px 12px;
   background: linear-gradient(160deg, #e8f0fb 0%, #edf4ff 100%);
   font-family: 'Outfit', 'Segoe UI', sans-serif;
   color: #1e293b;
@@ -9,6 +9,9 @@
 
 .resultat-page__header {
   margin-bottom: 24px;
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
 }
 
 .resultat-page__header h1 {
@@ -18,6 +21,8 @@
   font-family: 'Inter', sans-serif;
   color: #0f172a;
   letter-spacing: -0.03em;
+  width: 100%;
+  text-align: left;
 }
 
 .resultat-card {
@@ -156,4 +161,35 @@
     display: none;
   }
   .resultat-pagination { flex-direction: column; align-items: flex-start; }
+}
+
+@media (max-width: 640px) {
+  .resultat-page {
+    padding: 12px 12px 24px;
+  }
+
+  .resultat-page__header {
+    margin-bottom: 18px;
+  }
+
+  .resultat-page__header h1 {
+    font-size: 28px;
+  }
+
+  .resultat-card {
+    overflow-x: auto;
+  }
+
+  .resultat-title {
+    font-size: 18px;
+    padding: 18px 16px 14px;
+  }
+
+  .resultat-table {
+    min-width: 760px;
+  }
+
+  .resultat-pagination {
+    padding: 14px 16px;
+  }
 }
