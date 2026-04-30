@@ -26,7 +26,13 @@ function EleveSidebar({ activePage, setActivePage }) {
             textAlign: 'center',
             boxShadow: '0 8px 32px rgba(0,0,0,0.15)'
           }}>
-            <div style={{ fontSize: '2.5rem', marginBottom: 14 }}>🚪</div>
+            <div style={{ fontSize: '2.5rem', marginBottom: 14 }} aria-hidden>
+              <svg width="52" height="52" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" stroke="#f97316" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
+                <polyline points="16 17 21 12 16 7" stroke="#f97316" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
+                <line x1="21" y1="12" x2="9" y2="12" stroke="#f97316" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </div>
             <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#1a1a2e', marginBottom: 8 }}>
               Déconnexion
             </h3>

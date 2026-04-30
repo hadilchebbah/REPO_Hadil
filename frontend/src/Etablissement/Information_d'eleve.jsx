@@ -72,7 +72,6 @@ export default function InformationEleve({ onBack, selectedStudent }) {
 	const confidenceClass = predictionData.status === "Admis(e)" ? "confidence-track__fill" : "confidence-track__fill confidence-track__fill--warn";
 
 	const personalInfo = [
-		{ label: "Nom complet", value: studentName },
 		{ label: "Email", value: email },
 		{ label: "Date de naissance", value: "14/03/2007 (19ans)" },
 	];
@@ -122,13 +121,19 @@ export default function InformationEleve({ onBack, selectedStudent }) {
 								</div>
 
 								<div className="personal-details">
-									<h3>{studentName}</h3>
-									{personalInfo.map((item) => (
-										<div className="detail-line" key={item.label}>
-											<span>{item.label}</span>
-											<strong>{item.value}</strong>
-										</div>
-									))}
+										<h3>{studentName}</h3>
+										{personalInfo.map((item, idx) => (
+											<div className="detail-line" key={item.label || idx}>
+												{item.label === 'Email' ? (
+													<strong>{item.value}</strong>
+												) : (
+													<>
+														<span>{item.label}</span>
+														<strong>{item.value}</strong>
+													</>
+												)}
+											</div>
+										))}
 								</div>
 							</div>
 						</article>

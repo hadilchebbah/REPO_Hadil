@@ -81,7 +81,10 @@ export default function EtabLayout() {
           )}
 
           {activePage === 'historique' && !showDatasetDetails && !showStudentDetails && (
-            <HistoriqueP1 onViewDetails={handleOpenDatasetDetails} />
+            <HistoriqueP1
+              onViewDetails={handleOpenDatasetDetails}
+              onBack={() => handleNavigate('profil')}
+            />
           )}
 
           {activePage === 'historique' && showDatasetDetails && !showStudentDetails && (
