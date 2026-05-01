@@ -1,4 +1,6 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
+import { getStatsGlobales } from "../../services/Admin.service";
+import { exporterRapportPdf, exporterRapportExcel } from "../../services/etablissement.service";
 
 // ─── Donut Chart Component ────────────────────────────────────────────────────
 function DonutChart({ percentage, color, trackColor, size = 180, strokeWidth = 18 }) {
@@ -14,25 +16,11 @@ function DonutChart({ percentage, color, trackColor, size = 180, strokeWidth = 1
 
   return (
     <svg width={size} height={size} style={{ transform: "rotate(-90deg)" }}>
-      {/* Track */}
+      <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke={trackColor} strokeWidth={strokeWidth} />
       <circle
-        cx={size / 2}
-        cy={size / 2}
-        r={radius}
-        fill="none"
-        stroke={trackColor}
-        strokeWidth={strokeWidth}
-      />
-      {/* Progress */}
-      <circle
-        cx={size / 2}
-        cy={size / 2}
-        r={radius}
-        fill="none"
-        stroke={color}
-        strokeWidth={strokeWidth}
-        strokeDasharray={circumference}
-        strokeDashoffset={offset}
+        cx={size / 2} cy={size / 2} r={radius} fill="none"
+        stroke={color} strokeWidth={strokeWidth}
+        strokeDasharray={circumference} strokeDashoffset={offset}
         strokeLinecap="round"
         style={{ transition: "stroke-dashoffset 1.2s cubic-bezier(0.4,0,0.2,1)" }}
       />
@@ -65,7 +53,6 @@ function BarChart() {
 
   return (
     <div style={{ position: "relative", width: "100%" }}>
-      {/* Y axis labels */}
       <div style={{ position: "absolute", left: 0, top: 0, bottom: 24, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
         {[24, 18, 12, 6, 0].map((v) => (
           <span key={v} style={{ fontSize: 10, color: "#94A3B8" }}>{v}</span>
@@ -78,13 +65,7 @@ function BarChart() {
           const y = chartH - barH;
           return (
             <g key={i}>
-              <rect
-                x={x}
-                y={y}
-                width={barW}
-                height={barH}
-                rx={4}
-                fill={bar.color}
+              <rect x={x} y={y} width={barW} height={barH} rx={4} fill={bar.color}
                 style={{ transition: `height 0.8s cubic-bezier(0.4,0,0.2,1) ${i * 0.08}s, y 0.8s cubic-bezier(0.4,0,0.2,1) ${i * 0.08}s` }}
               />
               <text x={x + barW / 2} y={chartH + 16} textAnchor="middle" fontSize={9} fill="#94A3B8">
@@ -183,10 +164,103 @@ function IconSVG({ name, color = "#fff", size = 20 }) {
 export default function StatistiquesGlobales() {
   const [headerVisible, setHeaderVisible] = useState(false);
 
+  // ── State données API
+  const [stats, setStats]       = useState(null);
+  const [loading, setLoading]   = useState(true);
+  const [error, setError]       = useState(null);
+
+  // ── State exports
+  const [exportingPdf,   setExportingPdf]   = useState(false);
+  const [exportingExcel, setExportingExcel] = useState(false);
+  const [exportError,    setExportError]    = useState(null);
+
+  // ── Chargement des stats
   useEffect(() => {
     const t = setTimeout(() => setHeaderVisible(true), 50);
     return () => clearTimeout(t);
   }, []);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        const data = await getStatsGlobales();
+        setStats(data);
+      } catch (err) {
+        setError(err.message || "Erreur lors du chargement des statistiques.");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchStats();
+  }, []);
+
+  // ── Calculs dynamiques
+  const totalEleves        = stats?.total_eleves         ?? 0;
+  const totalEtablissements= stats?.total_etablissements ?? 0;
+  const admis              = stats?.admis                ?? 0;
+  const ajournes           = stats?.ajournes             ?? 0;
+
+  const tauxReussite = totalEleves > 0 ? Math.round((admis    / totalEleves) * 100) : 0;
+  const tauxEchec    = totalEleves > 0 ? Math.round((ajournes / totalEleves) * 100) : 0;
+
+  const performanceLabel =
+    tauxReussite >= 75 ? "Performance globale très bonne" :
+    tauxReussite >= 50 ? "Performance globale correcte"   :
+                         "Performance globale à améliorer";
+
+  const analyseItems = [
+    admis > ajournes
+      ? "La majorité des élèves analysés sont admis"
+      : "Plus d'élèves ajournés qu'admis — attention requise",
+    tauxReussite >= 75 ? "Taux de réussite élevé" : "Taux de réussite à améliorer",
+    tauxReussite >= 50 ? "Tendance globale : positive" : "Tendance globale : à surveiller",
+  ];
+
+  // ── Handlers export
+  const handleExportPdf = async () => {
+    try {
+      setExportingPdf(true);
+      setExportError(null);
+      await exporterRapportPdf();
+    } catch (err) {
+      setExportError(err.message || "Erreur export PDF");
+    } finally {
+      setExportingPdf(false);
+    }
+  };
+
+  const handleExportExcel = async () => {
+    try {
+      setExportingExcel(true);
+      setExportError(null);
+      await exporterRapportExcel();
+    } catch (err) {
+      setExportError(err.message || "Erreur export Excel");
+    } finally {
+      setExportingExcel(false);
+    }
+  };
+
+  // ── Loading / Error states
+  if (loading) return (
+    <div style={{ ...styles.page, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ textAlign: "center", color: "#1563E0" }}>
+        <div style={{ fontSize: 18, fontWeight: 600, marginBottom: 8 }}>Chargement des statistiques…</div>
+        <div style={{ fontSize: 13, color: "#94A3B8" }}>Connexion au serveur en cours</div>
+      </div>
+    </div>
+  );
+
+  if (error) return (
+    <div style={{ ...styles.page, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ textAlign: "center", color: "#EF4444", background: "#FEF2F2", padding: "24px 32px", borderRadius: 14, border: "1px solid #FECACA" }}>
+        <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 6 }}>❌ Erreur</div>
+        <div style={{ fontSize: 13 }}>{error}</div>
+      </div>
+    </div>
+  );
 
   return (
     <div style={styles.page}>
@@ -202,9 +276,8 @@ export default function StatistiquesGlobales() {
 
       {/* ── Top donut card ───────────────────────────────────────────── */}
       <div style={styles.donutCard}>
-        {/* Performance label top center */}
         <div style={styles.performanceLabel}>
-          <span>Performance globale très bonne</span>
+          <span>{performanceLabel}</span>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style={{ marginLeft: 6 }}>
             <polyline points="3,17 9,11 13,15 21,7" stroke="#22C55E" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
             <polyline points="15,7 21,7 21,13" stroke="#22C55E" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -215,35 +288,22 @@ export default function StatistiquesGlobales() {
           {/* Réussite */}
           <div style={styles.donutItem}>
             <div style={styles.donutWrapper}>
-              <DonutChart
-                percentage={83}
-                color="#22C55E"
-                trackColor="#FCD34D"
-                size={180}
-                strokeWidth={18}
-              />
+              <DonutChart percentage={tauxReussite} color="#22C55E" trackColor="#FCD34D" size={180} strokeWidth={18} />
               <div style={styles.donutCenter}>
-                <span style={{ ...styles.donutPct, color: "#22C55E" }}>83%</span>
+                <span style={{ ...styles.donutPct, color: "#22C55E" }}>{tauxReussite}%</span>
               </div>
             </div>
             <span style={{ ...styles.donutLabel, color: "#1563E0" }}>Taux de réussite estimé</span>
           </div>
 
-          {/* Divider */}
           <div style={styles.donutDivider} />
 
           {/* Échec */}
           <div style={styles.donutItem}>
             <div style={styles.donutWrapper}>
-              <DonutChart
-                percentage={17}
-                color="#FB923C"
-                trackColor="#FED7AA"
-                size={180}
-                strokeWidth={18}
-              />
+              <DonutChart percentage={tauxEchec} color="#FB923C" trackColor="#FED7AA" size={180} strokeWidth={18} />
               <div style={styles.donutCenter}>
-                <span style={{ ...styles.donutPct, color: "#FB923C" }}>17%</span>
+                <span style={{ ...styles.donutPct, color: "#FB923C" }}>{tauxEchec}%</span>
               </div>
             </div>
             <span style={{ ...styles.donutLabel, color: "#1563E0" }}>Taux d'échec estimé</span>
@@ -253,10 +313,10 @@ export default function StatistiquesGlobales() {
 
       {/* ── Stats grid 2x2 ───────────────────────────────────────────── */}
       <div style={styles.statsGrid}>
-        <StatCard icon="building"      value="10 établissements" label="Enregistrés" iconBg="#6366F120" iconColor="#6366F1" delay={100}/>
-        <StatCard icon="graduate"      value="725 élèves"        label="Analysés"    iconBg="#D97706"     iconColor="#fff"    delay={200}/>
-        <StatCard icon="trending-up"   value="680 élèves"        label="Admis"       iconBg="#22C55E"     iconColor="#fff"    delay={300}/>
-        <StatCard icon="trending-down" value="45 élèves"         label="Ajournés"    iconBg="#EF4444"     iconColor="#fff"    delay={400}/>
+        <StatCard icon="building"      value={`${totalEtablissements} établissement${totalEtablissements > 1 ? "s" : ""}`} label="Enregistrés" iconBg="#6366F120" iconColor="#6366F1" delay={100}/>
+        <StatCard icon="graduate"      value={`${totalEleves} élève${totalEleves > 1 ? "s" : ""}`}                         label="Analysés"    iconBg="#D97706"     iconColor="#fff"    delay={200}/>
+        <StatCard icon="trending-up"   value={`${admis} élève${admis > 1 ? "s" : ""}`}                                     label="Admis"       iconBg="#22C55E"     iconColor="#fff"    delay={300}/>
+        <StatCard icon="trending-down" value={`${ajournes} élève${ajournes > 1 ? "s" : ""}`}                               label="Ajournés"    iconBg="#EF4444"     iconColor="#fff"    delay={400}/>
       </div>
 
       {/* ── Analysis + Chart ─────────────────────────────────────────── */}
@@ -267,11 +327,7 @@ export default function StatistiquesGlobales() {
             <span style={{ color: "#1563E0", fontWeight: 700, fontSize: 16, marginLeft: 8 }}>Analyse</span>
           </div>
           <ul style={styles.analysisList}>
-            {[
-              "La majorité des élèves analysés sont admis",
-              "Taux de réussite élevé",
-              "Tendance globale : positive",
-            ].map((item, i) => (
+            {analyseItems.map((item, i) => (
               <li key={i} style={styles.analysisItem}>
                 <span style={styles.analysisDot} />
                 {item}
@@ -284,20 +340,27 @@ export default function StatistiquesGlobales() {
         </div>
       </div>
 
+      {/* ── Export error ─────────────────────────────────────────────── */}
+      {exportError && (
+        <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: 10, padding: "10px 16px", marginBottom: 12, color: "#EF4444", fontSize: 13 }}>
+          ❌ {exportError}
+        </div>
+      )}
+
       {/* ── Export buttons ───────────────────────────────────────────── */}
       <div style={styles.exportRow}>
-        <button style={styles.btnPdf}>
+        <button style={{ ...styles.btnPdf, opacity: exportingPdf ? 0.6 : 1 }} onClick={handleExportPdf} disabled={exportingPdf}>
           <IconSVG name="pdf" color="#EF4444" size={22} />
-          <span>Exporter PDF</span>
+          <span>{exportingPdf ? "Export en cours…" : "Exporter PDF"}</span>
         </button>
-        <button style={styles.btnExcel}>
+        <button style={{ ...styles.btnExcel, opacity: exportingExcel ? 0.6 : 1 }} onClick={handleExportExcel} disabled={exportingExcel}>
           <IconSVG name="excel" color="#16A34A" size={22} />
-          <span>Exporter Excel</span>
+          <span>{exportingExcel ? "Export en cours…" : "Exporter Excel"}</span>
         </button>
       </div>
 
       {/* ── Annual report button ─────────────────────────────────────── */}
-      <button style={styles.btnAnnual}>
+      <button style={styles.btnAnnual} onClick={() => alert("Rapport annuel 2025 — fonctionnalité à connecter")}>
         <span style={styles.btnAnnualYear}>2025</span>
         <span style={styles.btnAnnualText}>Générer rapport annuel</span>
       </button>
@@ -307,226 +370,33 @@ export default function StatistiquesGlobales() {
 
 // ─── Styles ──────────────────────────────────────────────────────────────────
 const styles = {
-  page: {
-    padding: "32px 36px",
-    fontFamily: "'Segoe UI', sans-serif",
-    backgroundColor: "#F0F4FF",
-    minHeight: "100vh",
-    color: "#1E293B",
-  },
-  pageTitle: {
-    fontSize: 28,
-    fontWeight: 800,
-    color: "#0F172A",
-    margin: "0 0 24px",
-  },
-
-  // ── Donut card
-  donutCard: {
-    background: "#fff",
-    borderRadius: 16,
-    padding: "20px 28px 28px",
-    boxShadow: "0 2px 12px rgba(0,0,0,0.06)",
-    marginBottom: 20,
-  },
-  performanceLabel: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    fontSize: 14,
-    fontWeight: 500,
-    color: "#475569",
-    marginBottom: 20,
-  },
-  donutRow: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 40,
-  },
-  donutItem: {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    gap: 14,
-    flex: 1,
-  },
-  donutWrapper: {
-    position: "relative",
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  donutCenter: {
-    position: "absolute",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  donutPct: {
-    fontSize: 32,
-    fontWeight: 700,
-    letterSpacing: "-1px",
-  },
-  donutLabel: {
-    fontSize: 15,
-    fontWeight: 600,
-    textAlign: "center",
-  },
-  donutDivider: {
-    width: 1,
-    height: 160,
-    background: "#E2E8F0",
-    flexShrink: 0,
-  },
-
-  // ── Stats grid
-  statsGrid: {
-    display: "grid",
-    gridTemplateColumns: "1fr 1fr",
-    gap: 16,
-    marginBottom: 20,
-  },
-  statCard: {
-    background: "#fff",
-    borderRadius: 14,
-    padding: "18px 22px",
-    display: "flex",
-    alignItems: "center",
-    gap: 16,
-    boxShadow: "0 1px 6px rgba(0,0,0,0.06)",
-  },
-  statIcon: {
-    width: 46,
-    height: 46,
-    borderRadius: 12,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    flexShrink: 0,
-  },
-  statValue: {
-    fontSize: 20,
-    fontWeight: 700,
-    color: "#1563E0",
-    lineHeight: 1.2,
-  },
-  statLabel: {
-    fontSize: 12,
-    color: "#94A3B8",
-    marginTop: 2,
-  },
-
-  // ── Analysis card
-  analysisCard: {
-    background: "#fff",
-    borderRadius: 14,
-    padding: "20px 24px",
-    boxShadow: "0 1px 6px rgba(0,0,0,0.06)",
-    display: "flex",
-    gap: 24,
-    alignItems: "flex-start",
-    marginBottom: 20,
-  },
-  analysisLeft: {
-    flex: 1,
-  },
-  analysisTitle: {
-    display: "flex",
-    alignItems: "center",
-    marginBottom: 14,
-  },
-  analysisList: {
-    listStyle: "none",
-    margin: 0,
-    padding: 0,
-    display: "flex",
-    flexDirection: "column",
-    gap: 10,
-  },
-  analysisItem: {
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-    fontSize: 13,
-    color: "#334155",
-  },
-  analysisDot: {
-    width: 6,
-    height: 6,
-    borderRadius: "50%",
-    background: "#1563E0",
-    flexShrink: 0,
-  },
-  analysisRight: {
-    flex: 1.2,
-    paddingTop: 4,
-  },
-
-  // ── Export buttons
-  exportRow: {
-    display: "grid",
-    gridTemplateColumns: "1fr 1fr",
-    gap: 16,
-    marginBottom: 16,
-  },
-  btnPdf: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 12,
-    padding: "16px",
-    background: "#FEF2F2",
-    border: "1.5px solid #FECACA",
-    borderRadius: 12,
-    color: "#EF4444",
-    fontSize: 15,
-    fontWeight: 700,
-    cursor: "pointer",
-    transition: "background 0.15s",
-  },
-  btnExcel: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 12,
-    padding: "16px",
-    background: "#F0FDF4",
-    border: "1.5px solid #BBF7D0",
-    borderRadius: 12,
-    color: "#16A34A",
-    fontSize: 15,
-    fontWeight: 700,
-    cursor: "pointer",
-    transition: "background 0.15s",
-  },
-
-  // ── Annual report button
-  btnAnnual: {
-    width: "100%",
-    display: "flex",
-    alignItems: "center",
-    background: "#1D3CB0",
-    border: "none",
-    borderRadius: 12,
-    cursor: "pointer",
-    overflow: "hidden",
-    padding: 0,
-    transition: "opacity 0.15s",
-  },
-  btnAnnualYear: {
-    background: "#1563E0",
-    color: "#fff",
-    fontSize: 22,
-    fontWeight: 800,
-    padding: "20px 28px",
-    flexShrink: 0,
-  },
-  btnAnnualText: {
-    color: "#fff",
-    fontSize: 18,
-    fontWeight: 600,
-    flex: 1,
-    textAlign: "center",
-  },
+  page: { padding: "32px 36px", fontFamily: "'Segoe UI', sans-serif", backgroundColor: "#F0F4FF", minHeight: "100vh", color: "#1E293B" },
+  pageTitle: { fontSize: 28, fontWeight: 800, color: "#0F172A", margin: "0 0 24px" },
+  donutCard: { background: "#fff", borderRadius: 16, padding: "20px 28px 28px", boxShadow: "0 2px 12px rgba(0,0,0,0.06)", marginBottom: 20 },
+  performanceLabel: { display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 500, color: "#475569", marginBottom: 20 },
+  donutRow: { display: "flex", alignItems: "center", justifyContent: "center", gap: 40 },
+  donutItem: { display: "flex", flexDirection: "column", alignItems: "center", gap: 14, flex: 1 },
+  donutWrapper: { position: "relative", display: "inline-flex", alignItems: "center", justifyContent: "center" },
+  donutCenter: { position: "absolute", display: "flex", alignItems: "center", justifyContent: "center" },
+  donutPct: { fontSize: 32, fontWeight: 700, letterSpacing: "-1px" },
+  donutLabel: { fontSize: 15, fontWeight: 600, textAlign: "center" },
+  donutDivider: { width: 1, height: 160, background: "#E2E8F0", flexShrink: 0 },
+  statsGrid: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 20 },
+  statCard: { background: "#fff", borderRadius: 14, padding: "18px 22px", display: "flex", alignItems: "center", gap: 16, boxShadow: "0 1px 6px rgba(0,0,0,0.06)" },
+  statIcon: { width: 46, height: 46, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 },
+  statValue: { fontSize: 20, fontWeight: 700, color: "#1563E0", lineHeight: 1.2 },
+  statLabel: { fontSize: 12, color: "#94A3B8", marginTop: 2 },
+  analysisCard: { background: "#fff", borderRadius: 14, padding: "20px 24px", boxShadow: "0 1px 6px rgba(0,0,0,0.06)", display: "flex", gap: 24, alignItems: "flex-start", marginBottom: 20 },
+  analysisLeft: { flex: 1 },
+  analysisTitle: { display: "flex", alignItems: "center", marginBottom: 14 },
+  analysisList: { listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 10 },
+  analysisItem: { display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "#334155" },
+  analysisDot: { width: 6, height: 6, borderRadius: "50%", background: "#1563E0", flexShrink: 0 },
+  analysisRight: { flex: 1.2, paddingTop: 4 },
+  exportRow: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 16 },
+  btnPdf: { display: "flex", alignItems: "center", justifyContent: "center", gap: 12, padding: "16px", background: "#FEF2F2", border: "1.5px solid #FECACA", borderRadius: 12, color: "#EF4444", fontSize: 15, fontWeight: 700, cursor: "pointer", transition: "background 0.15s" },
+  btnExcel: { display: "flex", alignItems: "center", justifyContent: "center", gap: 12, padding: "16px", background: "#F0FDF4", border: "1.5px solid #BBF7D0", borderRadius: 12, color: "#16A34A", fontSize: 15, fontWeight: 700, cursor: "pointer", transition: "background 0.15s" },
+  btnAnnual: { width: "100%", display: "flex", alignItems: "center", background: "#1D3CB0", border: "none", borderRadius: 12, cursor: "pointer", overflow: "hidden", padding: 0, transition: "opacity 0.15s" },
+  btnAnnualYear: { background: "#1563E0", color: "#fff", fontSize: 22, fontWeight: 800, padding: "20px 28px", flexShrink: 0 },
+  btnAnnualText: { color: "#fff", fontSize: 18, fontWeight: 600, flex: 1, textAlign: "center" },
 };

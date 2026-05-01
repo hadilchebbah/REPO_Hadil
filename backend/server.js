@@ -1,29 +1,31 @@
 const express      = require('express')
-const cors         = require('cors')        // 👈 nouveau
+const cors         = require('cors')
 const createTables = require('./config')
 const { initDB }   = require('./db')
-const userRoutes       = require('./routes/user.routes')
-const authRoutes       = require('./routes/auth.routes')
-const predictionRoutes = require('./routes/prediction.routes')
-const datasetRoutes    = require('./routes/dataset.routes')
-const adminRoutes      = require('./routes/admin.routes')
+const userRoutes          = require('./routes/user.routes')
+const authRoutes          = require('./routes/auth.routes')
+const predictionRoutes    = require('./routes/prediction.routes')
+const datasetRoutes       = require('./routes/dataset.routes')
+const adminRoutes         = require('./routes/admin.routes')
 const etablissementRoutes = require('./routes/etablissement.routes')
-const rapportRoutes = require('./routes/rapport.routes')
+const rapportRoutes       = require('./routes/rapport.routes')
+const eleveRoutes         = require('./routes/eleve.routes')   // ✅ ajouté
 
 const app = express()
 
-app.use(cors({                              // 👈 nouveau
+app.use(cors({
   origin: 'http://localhost:5173'
 }))
 
 app.use(express.json())
-app.use('/api/user',       userRoutes)
-app.use('/api/auth',       authRoutes)
-app.use('/api/prediction', predictionRoutes)
-app.use('/api/dataset',    datasetRoutes)
-app.use('/api/admin',      adminRoutes)
+app.use('/api/user',          userRoutes)
+app.use('/api/auth',          authRoutes)
+app.use('/api/prediction',    predictionRoutes)
+app.use('/api/dataset',       datasetRoutes)
+app.use('/api/admin',         adminRoutes)
 app.use('/api/etablissement', etablissementRoutes)
-app.use('/api/rapport', rapportRoutes)
+app.use('/api/rapport',       rapportRoutes)
+app.use('/api/eleves',        eleveRoutes)   // ✅ ajouté
 
 const PORT = process.env.PORT || 3000
 

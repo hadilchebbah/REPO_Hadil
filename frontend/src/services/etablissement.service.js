@@ -191,3 +191,23 @@ const downloadRapport = async (endpoint, fallbackName) => {
 
 export const exporterRapportPdf   = async () => downloadRapport('/rapport/exporter-pdf',   'rapport_etablissement.pdf')
 export const exporterRapportExcel = async () => downloadRapport('/rapport/exporter-excel', 'rapport_etablissement.xlsx')
+
+export const creerEtablissementCompte = async ({ nom, email, motDePasse, telephone, adresse, wilaya, type }) => {
+  const res = await fetch(`${BASE_URL}/user/creer-etablissement`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      full_name:   nom,
+      email,
+      mot_de_passe: motDePasse,
+      nom,
+      telephone,
+      adresse,
+      wilaya,
+      type: type || 'LYCEE'
+    })
+  })
+  const data = await parseResponsePayload(res)
+  if (!res.ok) throw new Error(data?.message || 'Erreur création compte établissement')
+  return data
+}
