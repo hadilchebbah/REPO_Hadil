@@ -1,75 +1,63 @@
 import { useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import './Authnavbar.css'
 
 function AuthNavbar() {
+  const [menuOpen, setMenuOpen] = useState(false)
   const navigate = useNavigate()
 
+  const goTo = (path) => {
+    setMenuOpen(false)
+    navigate(path)
+  }
+
   return (
-    <nav style={{
-      position: 'fixed',
-      top: 0, left: 0, right: 0,
-      height: 65,
-      background: 'rgba(238, 244, 252, 0.7)',
-      backdropFilter: 'blur(12px)',
-      WebkitBackdropFilter: 'blur(12px)',
-      borderBottom: '1px solid rgba(255,255,255,0.4)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      padding: '0 48px',
-      zIndex: 500,
-    }}>
+    <nav className="auth-nav">
 
       {/* Logo → retour accueil */}
-      <a href="/" style={{ display:'flex', alignItems:'center', gap:10, textDecoration:'none' }}>
-        <img src="/logo.png" alt="PrediNajah" style={{ height:36, objectFit:'contain' }} />
+      <a href="/" className="auth-nav-logo" onClick={() => setMenuOpen(false)}>
+        <img src="/logo.png" alt="PrediNajah" className="auth-nav-logo-img" />
       </a>
 
       {/* Boutons droite */}
-      <div style={{ display:'flex', alignItems:'center', gap:12 }}>
+      <div className={`auth-nav-actions ${menuOpen ? 'open' : ''}`}>
 
         {/* ← Accueil */}
         <button
-          onClick={() => navigate('/')}
-          style={{
-            padding:'8px 20px', borderRadius:8,
-            border:'none', background:'none',
-            cursor:'pointer', fontFamily:'Poppins, sans-serif',
-            fontSize:'0.85rem', fontWeight:600, color:'#2347c5',
-          }}
+          onClick={() => goTo('/')}
+          className="auth-nav-btn auth-nav-btn-ghost"
         >
           ← Accueil
         </button>
 
         {/* Se connecter */}
         <button
-          onClick={() => navigate('/login')}
-          style={{
-            padding:'8px 20px', borderRadius:8,
-            border:'1.5px solid #c5d4ef',
-            background:'rgba(255,255,255,0.6)',
-            cursor:'pointer', fontFamily:'Poppins, sans-serif',
-            fontSize:'0.85rem', fontWeight:600, color:'#2347c5',
-          }}
+          onClick={() => goTo('/login')}
+          className="auth-nav-btn auth-nav-btn-outline"
         >
           Se connecter
         </button>
 
         {/* S'inscrire */}
         <button
-          onClick={() => navigate('/inscription')}
-          style={{
-            padding:'8px 20px', borderRadius:8,
-            border:'none',
-            background:'linear-gradient(90deg, #1E48AF, #2356D4)',
-            color:'#fff', cursor:'pointer',
-            fontFamily:'Poppins, sans-serif',
-            fontSize:'0.85rem', fontWeight:600,
-          }}
+          onClick={() => goTo('/inscription')}
+          className="auth-nav-btn auth-nav-btn-primary"
         >
           S'inscrire
         </button>
 
       </div>
+
+      <button
+        className="auth-nav-menu-btn"
+        aria-label="Menu"
+        aria-expanded={menuOpen}
+        onClick={() => setMenuOpen(v => !v)}
+      >
+        <span className="bar" />
+        <span className="bar" />
+        <span className="bar" />
+      </button>
     </nav>
   )
 }

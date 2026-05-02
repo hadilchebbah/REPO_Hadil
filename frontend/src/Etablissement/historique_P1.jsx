@@ -32,7 +32,7 @@ const IconFileSmall = () => (
 	</svg>
 );
 
-export default function HistoriqueP1({ onViewDetails }) {
+export default function HistoriqueP1({ onViewDetails, onBack }) {
 	const [rows, setRows] = useState([]);
 	const [filters, setFilters] = useState({
 		fileName: "",
@@ -163,8 +163,15 @@ export default function HistoriqueP1({ onViewDetails }) {
 		<main className="historique-page">
 			<section className="historique-content">
 				<div className="historique-heading">
-					<h1>Historique des prédictions</h1>
-					<p>Consultez l'historique complet de vos datasets importés et vos prédictions</p>
+					<button type="button" className="historique-back-button" aria-label="Retour" onClick={onBack}>
+						<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+							<polyline points="15 18 9 12 15 6" />
+						</svg>
+					</button>
+					<div className="historique-heading__text">
+						<h1>Historique des prédictions</h1>
+						<p>Consultez l'historique complet de vos datasets importés et vos prédictions</p>
+					</div>
 				</div>
 
 				{/* ── Filters ── */}

@@ -47,15 +47,14 @@ const navItems = [
   },
 ];
 
-export default function Sidebar({ activeItem = "profil", onNavigate }) {
+export default function Sidebar({ activeItem = "profil", onNavigate, isOpen = false, onToggleSidebar }) {
   const [showLogout, setShowLogout] = useState(false);
-  const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth > 720) {
-        setIsOpen(false);
+        onToggleSidebar?.(false);
       }
     };
 
@@ -66,13 +65,13 @@ export default function Sidebar({ activeItem = "profil", onNavigate }) {
 
   const handleClick = (id) => {
     if (onNavigate) onNavigate(id);
-    setIsOpen(false);
+    onToggleSidebar?.(false);
   };
 
   const handleDeconnexion = () => {
     logout();
     setShowLogout(false);
-    setIsOpen(false);
+    onToggleSidebar?.(false);
     navigate('/');
   };
 
@@ -91,7 +90,13 @@ export default function Sidebar({ activeItem = "profil", onNavigate }) {
             textAlign: 'center',
             boxShadow: '0 8px 32px rgba(0,0,0,0.15)'
           }}>
-            <div style={{ fontSize: '2.5rem', marginBottom: 14 }}>🚪</div>
+            <div style={{ fontSize: '2.5rem', marginBottom: 14 }} aria-hidden>
+              <svg width="52" height="52" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" stroke="#f97316" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
+                <polyline points="16 17 21 12 16 7" stroke="#f97316" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
+                <line x1="21" y1="12" x2="9" y2="12" stroke="#f97316" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </div>
             <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#1a1a2e', marginBottom: 8 }}>
               Déconnexion
             </h3>
@@ -129,21 +134,10 @@ export default function Sidebar({ activeItem = "profil", onNavigate }) {
         </div>
       )}
 
-      <button
-        type="button"
-        className="sidebar-toggle"
-        onClick={() => setIsOpen((value) => !value)}
-        aria-label={isOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
-      >
-        <span />
-        <span />
-        <span />
-      </button>
-
-      {isOpen && <button type="button" className="sidebar-overlay" onClick={() => setIsOpen(false)} aria-label="Fermer le menu" />}
+      {isOpen && <button type="button" className="sidebar-overlay" onClick={() => onToggleSidebar?.(false)} aria-label="Fermer le menu" />}
 
       <aside className={`sidebar ${isOpen ? 'sidebar--open' : ''}`}>
-        <button type="button" className="sidebar-close" onClick={() => setIsOpen(false)} aria-label="Fermer le menu">
+        <button type="button" className="sidebar-close" onClick={() => onToggleSidebar?.(false)} aria-label="Fermer le menu">
           ×
         </button>
         <nav className="sidebar-nav">

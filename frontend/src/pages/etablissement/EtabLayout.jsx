@@ -12,6 +12,7 @@ import StatistiquesEtablissement from '../../Etablissement/Statistiques_etabliss
 
 export default function EtabLayout() {
   const [activePage, setActivePage] = useState('profil')
+  const [sidebarOpen, setSidebarOpen] = useState(false)
   const [showDatasetDetails, setShowDatasetDetails] = useState(false)
   const [showStudentDetails, setShowStudentDetails] = useState(false)
   const [selectedDataset, setSelectedDataset] = useState(null)
@@ -46,20 +47,50 @@ export default function EtabLayout() {
     setActivePage('predictions')
   }
 
+  const handleSidebarToggle = (nextState) => {
+    if (typeof nextState === 'boolean') {
+      setSidebarOpen(nextState)
+      return
+    }
+    setSidebarOpen(prev => !prev)
+  }
+
   return (
     <div
       className="eleve-layout"
       style={{
         '--nav-h': '74px',
         '--sidebar-w': '265px',
-        height: '100vh',
-        overflow: 'hidden'
+        minHeight: '100dvh'
       }}
     >
-      <EtabNavbar />
-      <div className="eleve-body" style={{ marginTop: 'var(--nav-h)', height: 'calc(100vh - var(--nav-h))', minHeight: 'calc(100vh - var(--nav-h))', overflow: 'hidden' }}>
-        <Sidebar activeItem={activePage} onNavigate={handleNavigate} />
-        <main className="eleve-main" style={{ marginLeft: 'var(--sidebar-w)', minWidth: 0, height: 'calc(100vh - var(--nav-h))', overflowY: 'auto' }}>
+      <EtabNavbar
+        sidebarOpen={sidebarOpen}
+        onToggleSidebar={handleSidebarToggle}
+      />
+      <div
+        className="eleve-body"
+        style={{
+          minHeight: 'calc(100dvh - var(--nav-h))'
+        }}
+      >
+        <Sidebar
+          activeItem={activePage}
+          onNavigate={handleNavigate}
+          isOpen={sidebarOpen}
+          onToggleSidebar={handleSidebarToggle}
+        />
+        <main
+          className="eleve-main"
+          style={{
+            marginLeft: 'var(--sidebar-w)',
+            minWidth: 0,
+            minHeight: 'calc(100dvh - var(--nav-h))',
+            overflowY: 'auto',
+            overflowX: 'hidden',
+            WebkitOverflowScrolling: 'touch'
+          }}
+        >
           {activePage === 'profil' && !showDatasetDetails && !showStudentDetails && (
             <Profil
               onGeneratePredictions={() => handleNavigate('predictions')}
@@ -81,7 +112,10 @@ export default function EtabLayout() {
           )}
 
           {activePage === 'historique' && !showDatasetDetails && !showStudentDetails && (
-            <HistoriqueP1 onViewDetails={handleOpenDatasetDetails} />
+            <HistoriqueP1
+              onViewDetails={handleOpenDatasetDetails}
+              onBack={() => handleNavigate('profil')}
+            />
           )}
 
           {activePage === 'historique' && showDatasetDetails && !showStudentDetails && (

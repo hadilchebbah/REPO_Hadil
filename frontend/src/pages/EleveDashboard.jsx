@@ -8,13 +8,39 @@ import EleveHistorique         from '../eleve/EleveHistorique'
 import EleveExporterRapport    from '../eleve/EleveExporterRapport'
 
 function EleveDashboard() {
-  const [activePage, setActivePage] = useState('profil')
+  const [activePage,  setActivePage]  = useState('profil')
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+
+  const handleToggleSidebar = () => setSidebarOpen(prev => !prev)
+
+  // ── Fix : délai court pour laisser setActivePage s'appliquer avant de fermer
+  const handleCloseSidebar = () => {
+    setTimeout(() => setSidebarOpen(false), 10)
+  }
 
   return (
     <div className="eleve-layout">
-      <EleveNavbar />
+      <EleveNavbar
+        sidebarOpen={sidebarOpen}
+        onToggleSidebar={handleToggleSidebar}
+      />
+
+      {/* Overlay — visible uniquement mobile quand sidebar ouverte */}
+      {sidebarOpen && (
+        <div
+          className="eleve-sidebar-overlay"
+          onClick={handleCloseSidebar}
+          style={{ pointerEvents: 'all' }}
+        />
+      )}
+
       <div className="eleve-body">
-        <EleveSidebar activePage={activePage} setActivePage={setActivePage} />
+        <EleveSidebar
+          activePage={activePage}
+          setActivePage={setActivePage}
+          sidebarOpen={sidebarOpen}
+          onCloseSidebar={handleCloseSidebar}
+        />
         <main className="eleve-main">
           {activePage === 'profil'     && <EleveProfil setActivePage={setActivePage} />}
           {activePage === 'prediction' && <EleveNouvellePrediction />}

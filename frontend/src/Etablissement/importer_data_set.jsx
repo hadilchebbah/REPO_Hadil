@@ -12,7 +12,6 @@ const instructions = [
 export default function ImporterDataSet({ onGenerate }) {
   const [file, setFile] = useState(null);
   const [dragOver, setDragOver] = useState(false);
-  const [generateAfterImport, setGenerateAfterImport] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -163,18 +162,6 @@ export default function ImporterDataSet({ onGenerate }) {
 
       {/* Bottom actions */}
       <section className="import-actions">
-        <label className="prediction-toggle">
-          <span>Générer les prédictions après import</span>
-          <input
-            type="checkbox"
-            checked={generateAfterImport}
-            onChange={(e) => setGenerateAfterImport(e.target.checked)}
-          />
-          <span className="toggle-track" aria-hidden="true">
-            <span className="toggle-thumb" />
-          </span>
-        </label>
-
         <div className="action-buttons">
           <button
             type="button"
