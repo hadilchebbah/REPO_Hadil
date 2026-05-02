@@ -136,22 +136,21 @@ const handleSubmit = async () => {
     <div className="eleve-content">
 
       {/* Titre */}
-      <h1 className="epage-title" style={{ fontSize: '2rem', marginBottom: 6 }}>
+      <h1 className="epage-title eleve-pred-title">
         Nouvelle prédiction
       </h1>
-      <p style={{ fontSize: '0.95rem', color: '#6b7280', marginBottom: 24 }}>
+      <p className="eleve-pred-subtitle">
         Saisissez vos informations scolaires pour obtenir une prédiction de résultat
       </p>
 
       {/* GRILLE 2 COLONNES */}
-      <div style={{ display: 'grid', gridTemplateColumns: resultat !== null ? '1fr 1fr' : '1fr', gap: 20 }}>
+      <div
+        className="eleve-pred-grid"
+        style={{ '--pred-cols': resultat !== null ? '1fr 1fr' : '1fr' }}
+      >
 
         {/* CARTE GAUCHE — FORMULAIRE */}
-        <div style={{
-          background: '#fff', borderRadius: 16,
-          border: '1px solid #e5e9f5', padding: '28px 30px',
-          boxShadow: '0 2px 12px rgba(27,42,107,0.07)'
-        }}>
+        <div className="eleve-pred-card">
 
           {/* TYPE D'EXAMEN */}
           <div style={{ marginBottom: 28 }}>
@@ -189,7 +188,7 @@ const handleSubmit = async () => {
               <span style={{ fontSize: '0.97rem', fontWeight: 700, color: '#1a1a2e' }}>Moyennes trimestrielles</span>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 14 }}>
+            <div className="eleve-pred-notes-grid" style={{ marginBottom: 14 }}>
               <div>
                 <label style={{ fontSize: '0.82rem', color: '#6b7280', marginBottom: 6, display: 'block' }}>Trimestre 1</label>
                 <input
@@ -220,8 +219,8 @@ const handleSubmit = async () => {
               </div>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'center' }}>
-              <div style={{ width: '48%' }}>
+            <div className="eleve-pred-third-wrap">
+              <div className="eleve-pred-third-col">
                 <label style={{ fontSize: '0.82rem', color: '#6b7280', marginBottom: 6, display: 'block' }}>Trimestre 3</label>
                 <input
                   type="number" min="0" max="20" step="0.01"
@@ -245,7 +244,7 @@ const handleSubmit = async () => {
             borderRadius: 10, padding: '11px 14px', marginBottom: 20,
           }}>
             <IconInfo />
-            <span style={{ fontSize: '0.8rem', color: '#2347c5' }}>
+            <span className="eleve-pred-info-text" style={{ fontSize: '0.8rem', color: '#2347c5' }}>
               Ces moyennes seront utilisées par notre modèle d'IA pour prédire votre résultat final
             </span>
           </div>
@@ -278,20 +277,16 @@ const handleSubmit = async () => {
 
         {/* CARTE DROITE — RESULTAT */}
         {resultat !== null && (
-          <div style={{
-            background: '#fff', borderRadius: 16,
-            border: '1px solid #e5e9f5', padding: '28px 30px',
-            boxShadow: '0 2px 12px rgba(27,42,107,0.07)',
-          }}>
+          <div className="eleve-pred-card">
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 24 }}>
               <IconTrend />
               <span style={{ fontSize: '0.97rem', fontWeight: 700, color: '#1a1a2e' }}>Résultat prédit</span>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 28, marginBottom: 24 }}>
+            <div className="eleve-pred-result-top" style={{ marginBottom: 24 }}>
               <div style={{ position: 'relative', flexShrink: 0 }}>
-                <svg width="110" height="110" viewBox="0 0 110 110">
+                <svg className="eleve-pred-score-svg" width="110" height="110" viewBox="0 0 110 110">
                   <circle cx="55" cy="55" r="46" fill="none" stroke="#e5e9f5" strokeWidth="8"/>
                   <circle cx="55" cy="55" r="46" fill="none"
                     stroke={admis ? '#22c55e' : '#ef4444'}
@@ -323,7 +318,7 @@ const handleSubmit = async () => {
                 </div>
               </div>
 
-              <div>
+              <div className="eleve-pred-result-meta">
                 <div style={{ marginBottom: 12 }}>
                   <div style={{ fontSize: '0.82rem', color: '#6b7280', marginBottom: 2 }}>Mention:</div>
                   <div style={{ fontSize: '1.4rem', fontWeight: 800, color: mentionColor() }}>
@@ -383,7 +378,7 @@ const handleSubmit = async () => {
               display: 'flex', alignItems: 'center', gap: 8,
             }}>
               <IconInfoBlue />
-              <span style={{ fontSize: '0.76rem', color: '#2347c5' }}>
+              <span className="eleve-pred-info-text" style={{ fontSize: '0.76rem', color: '#2347c5' }}>
                 Prédiction basée sur notre modèle ML entraîné sur des données réelles
               </span>
             </div>

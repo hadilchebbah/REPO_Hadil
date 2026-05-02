@@ -65,6 +65,11 @@ body { font-family: 'Poppins', sans-serif; }
 .eprofile-info .eprofile-email { font-size: 0.69rem; color: var(--muted); }
 .eprofile-chev { font-size: 0.6rem; color: var(--muted); margin-left: 2px; }
 
+/* Hide mobile button on desktop */
+.mobile-sidebar-toggle {
+  display: none;
+}
+
 /* ===== BODY SOUS NAVBAR ===== */
 .eleve-body {
   display: flex;
@@ -246,6 +251,64 @@ body { font-family: 'Poppins', sans-serif; }
 }
 .voir-historique-btn:hover { color: var(--teal); }
 
+/* ===== PAGE PREDICTION ELEVE ===== */
+.eleve-pred-title {
+  font-size: 2rem;
+  margin-bottom: 6px;
+}
+
+.eleve-pred-subtitle {
+  font-size: 0.95rem;
+  color: #6b7280;
+  margin-bottom: 24px;
+}
+
+.eleve-pred-grid {
+  display: grid;
+  grid-template-columns: var(--pred-cols, 1fr);
+  gap: 20px;
+}
+
+.eleve-pred-card {
+  background: #fff;
+  border-radius: 16px;
+  border: 1px solid #e5e9f5;
+  padding: 28px 30px;
+  box-shadow: 0 2px 12px rgba(27, 42, 107, 0.07);
+  min-width: 0;
+}
+
+.eleve-pred-notes-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.eleve-pred-third-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.eleve-pred-third-col {
+  width: 48%;
+}
+
+.eleve-pred-result-top {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.eleve-pred-result-meta {
+  min-width: 0;
+}
+
+.eleve-pred-info-text {
+  display: block;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 1000px) { .profil-bottom-grid { grid-template-columns: 1fr; } }
 
 /* ===== MOBILE DASHBOARD ===== */
@@ -256,6 +319,8 @@ body { font-family: 'Poppins', sans-serif; }
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-direction: column;
+    gap: 4px;
     width: 40px;
     height: 40px;
     background: none;
@@ -265,14 +330,32 @@ body { font-family: 'Poppins', sans-serif; }
     flex-shrink: 0;
   }
 
+  .mobile-sidebar-toggle span {
+    display: block;
+    width: 22px;
+    height: 3px;
+    border-radius: 2px;
+    background: #1E40AF;
+    transition: all 0.25s ease;
+  }
+
   /* Navbar mobile */
   .eleve-navbar {
-    padding: 0 16px;
+    padding: 0 12px;
     gap: 8px;
   }
 
-  .enavbar-logo .logo-text {
-    font-size: 0.95rem;
+  .enavbar-logo {
+    order: 2;
+  }
+
+  .mobile-sidebar-toggle {
+    order: 1;
+  }
+
+  .enavbar-profile {
+    order: 3;
+    margin-left: auto;
   }
 
   .eprofile-info {
@@ -284,7 +367,7 @@ body { font-family: 'Poppins', sans-serif; }
   }
 
   /* Sidebar overlay */
-  .sidebar-overlay {
+  .eleve-sidebar-overlay {
     display: block;
     position: fixed;
     inset: 0;
@@ -300,10 +383,16 @@ body { font-family: 'Poppins', sans-serif; }
 
   /* Sidebar mobile */
   .eleve-sidebar {
+    position: fixed;
+    top: var(--nav-h);
+    left: 0;
+    bottom: 0;
+    width: 260px;
+    background: var(--sidebar-bg);
     transform: translateX(-100%);
     transition: transform 0.25s ease;
     z-index: 200;
-    width: 260px;
+    overflow-y: auto;
   }
 
   .eleve-sidebar.open {
@@ -426,9 +515,48 @@ body { font-family: 'Poppins', sans-serif; }
   .voir-historique-btn {
     margin-top: 16px;
   }
-}
 
-/* Show toggle only on mobile */
-.mobile-sidebar-toggle {
-  display: none;
+  .eleve-pred-title {
+    font-size: 1.45rem;
+    margin-bottom: 4px;
+  }
+
+  .eleve-pred-subtitle {
+    font-size: 0.82rem;
+    margin-bottom: 14px;
+  }
+
+  .eleve-pred-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px;
+  }
+
+  .eleve-pred-card {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  .eleve-pred-notes-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .eleve-pred-third-wrap {
+    justify-content: stretch;
+  }
+
+  .eleve-pred-third-col {
+    width: 100%;
+  }
+
+  .eleve-pred-result-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .eleve-pred-score-svg {
+    width: 100px;
+    height: 100px;
+  }
 }

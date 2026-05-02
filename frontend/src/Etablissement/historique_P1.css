@@ -394,13 +394,116 @@
 
 @media (max-width: 640px) {
 	.data-table thead { display: none; }
+
+	.table-wrapper {
+		overflow-x: visible;
+	}
+
+	.table-card {
+		border-radius: 14px;
+	}
+
+	.data-table {
+		table-layout: auto;
+	}
+
 	.data-table tbody td {
 		display: block;
 		height: auto;
-		padding: 6px 16px;
+		padding: 0;
+		border: none;
 	}
 	.data-table tbody tr {
-		display: block;
-		padding: 10px 0;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-areas:
+			"name date"
+			"format format"
+			"students status"
+			"actions actions";
+		gap: 8px 10px;
+		padding: 14px 14px 12px;
+		margin: 0;
+		border-bottom: 1px solid #e8edf5;
+		align-items: center;
+	}
+
+	.data-table tbody td:nth-child(1) {
+		grid-area: name;
+	}
+
+	.data-table tbody td:nth-child(2) {
+		grid-area: format;
+		justify-self: start;
+	}
+
+	.data-table tbody td:nth-child(3) {
+		grid-area: date;
+		justify-self: end;
+		color: #64748b;
+		font-size: 0.8rem;
+		white-space: nowrap;
+	}
+
+	.data-table tbody td:nth-child(4) {
+		grid-area: students;
+		color: #475569;
+		font-size: 0.82rem;
+	}
+
+	.data-table tbody td:nth-child(5) {
+		grid-area: status;
+		justify-self: end;
+	}
+
+	.data-table tbody td:nth-child(6) {
+		grid-area: actions;
+		padding-top: 4px;
+	}
+
+	.file-cell {
+		gap: 10px;
+		min-width: 0;
+	}
+
+	.file-icon {
+		width: 30px;
+		height: 30px;
+		border-radius: 8px;
+	}
+
+	.file-name {
+		white-space: normal;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		font-size: 0.92rem;
+		font-weight: 600;
+		color: #25334a;
+	}
+
+	.format-badge,
+	.status-badge {
+		font-size: 0.76rem;
+		padding: 4px 9px;
+	}
+
+	.action-cell {
+		justify-content: flex-start;
+		gap: 12px;
+	}
+
+	.link-action {
+		font-size: 0.8rem;
+		gap: 5px;
+	}
+
+	.link-action--small {
+		white-space: nowrap;
+	}
+
+	.icon-danger svg,
+	.link-action svg {
+		width: 15px;
+		height: 15px;
 	}
 }
