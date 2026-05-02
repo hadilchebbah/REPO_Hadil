@@ -9,6 +9,8 @@ const datasetRoutes    = require('./routes/dataset.routes')
 const adminRoutes      = require('./routes/admin.routes')
 const etablissementRoutes = require('./routes/etablissement.routes')
 const rapportRoutes = require('./routes/rapport.routes')
+const orientationRoutes = require('./routes/orientation.routes')
+
 
 const app = express()
 
@@ -24,6 +26,7 @@ app.use('/api/dataset',    datasetRoutes)
 app.use('/api/admin',      adminRoutes)
 app.use('/api/etablissement', etablissementRoutes)
 app.use('/api/rapport', rapportRoutes)
+app.use('/api', orientationRoutes)
 
 const PORT = process.env.PORT || 3000
 

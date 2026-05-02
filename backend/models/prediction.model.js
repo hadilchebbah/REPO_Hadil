@@ -41,4 +41,22 @@ const findPredictionById = async (prediction_id) => {
   return rows[0]
 }
 
-module.exports = { findPredictionsByEleve, createPrediction, deletePrediction, findPredictionById }
+const getAllPredictionsByEleve = async (id_eleve) => {
+  const [rows] = await pool.query(
+    `SELECT 
+        prediction_id,
+        type_examen,
+        moyenne_finale_predite,
+        mention,
+        statut,
+        message_motivant,
+        date_prediction
+     FROM Prediction
+     WHERE id_eleve = ?
+     ORDER BY date_prediction DESC`,
+    [id_eleve]
+  )
+  return rows
+}
+
+module.exports = { findPredictionsByEleve, createPrediction, deletePrediction, findPredictionById, getAllPredictionsByEleve }

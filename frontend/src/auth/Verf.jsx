@@ -83,37 +83,44 @@ function Verf() {
     inputRefs.current[Math.min(pasted.length, 5)]?.focus()
   }
 
-  const handleContinue = async () => {
-    setErreur('')
-    const codeComplet = code.join('')
+const handleContinue = async () => {
+  setErreur('')
+  const codeComplet = code.join('')
 
-    if (codeComplet.length < 6) {
-      setErreur('Veuillez entrer le code complet à 6 chiffres.')
-      return
-    }
-
-    setLoading(true)
-    try {
-      if (context === 'inscription') {
-        // ✅ Vérifier le compte après inscription
-        await verifierCompte({ email, code: codeComplet })
-        localStorage.removeItem('verify_email')
-        clearInterval(intervalRef.current)
-        navigate('/compte-cree')
-
-      } else {
-        // ✅ Vérifier le code pour reset mot de passe
-        localStorage.setItem('reset_code', codeComplet)
-        clearInterval(intervalRef.current)
-        navigate('/nouveau-mdp')
-      }
-    } catch (err) {
-      setErreur(err.message)
-    } finally {
-      setLoading(false)
-    }
+  if (codeComplet.length < 6) {
+    setErreur('Veuillez entrer le code complet à 6 chiffres.')
+    return
   }
 
+  setLoading(true)
+  try {
+    if (context === 'inscription') {
+      // ✅ verifierCompte retourne maintenant token + user
+      const result = await verifierCompte({ email, code: codeComplet })
+      
+      // ✅ Sauvegarder token et user directement
+      localStorage.setItem('token', result.data.token)
+      localStorage.setItem('user', JSON.stringify(result.data.user))
+
+      // ✅ Nettoyer
+      localStorage.removeItem('verify_email')
+      localStorage.removeItem('verify_password')
+      clearInterval(intervalRef.current)
+
+      // ✅ Rediriger vers dashboard élève
+      navigate('/eleve')
+
+    } else {
+      localStorage.setItem('reset_code', codeComplet)
+      clearInterval(intervalRef.current)
+      navigate('/nouveau-mdp')
+    }
+  } catch (err) {
+    setErreur(err.message)
+  } finally {
+    setLoading(false)
+  }
+}
   const handleResend = async () => {
     setLoading(true)
     try {

@@ -13,24 +13,26 @@ const creerCompteEleve = async ({ full_name, email, mot_de_passe, date_naissance
 
   const hashedPassword = await hashPassword(mot_de_passe)
   const conn = await pool.getConnection()
+  let utilisateur_id, id_eleve
+
   try {
     await conn.beginTransaction()
-    const utilisateur_id = await createUtilisateur(full_name, email, hashedPassword)
-    const id_eleve = await createEleve(utilisateur_id, full_name, date_naissance, sexe, classe)
+    utilisateur_id = await createUtilisateur(full_name, email, hashedPassword)
+    id_eleve = await createEleve(utilisateur_id, full_name, date_naissance, sexe, classe)
     await conn.commit()
-
-    // ✅ Envoyer code de vérification par email
-    const code = Math.floor(100000 + Math.random() * 900000).toString()
-    await saveCode(utilisateur_id, code)
-    await envoyerCodeReinitialisation(email, code)
-
-    return { utilisateur_id, id_eleve }
   } catch (err) {
     await conn.rollback()
     throw err
   } finally {
     conn.release()
   }
+
+  // ✅ En dehors de la transaction — une seule fois
+  const code = Math.floor(100000 + Math.random() * 900000).toString()
+  await saveCode(utilisateur_id, code)
+  await envoyerCodeReinitialisation(email, code)
+
+  return { utilisateur_id, id_eleve }
 }
 
 const creerCompteEtablissement = async ({ full_name, email, mot_de_passe, nom, adresse, wilaya, telephone, type }) => {

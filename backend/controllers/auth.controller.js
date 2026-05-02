@@ -57,8 +57,11 @@ const verifierCompteHandler = async (req, res) => {
   if (!email || !code)
     return res.status(400).json({ message: '❌ Email et code obligatoires.' })
   try {
-    await verifierCompte({ email, code })
-    return res.status(200).json({ message: '✅ Compte vérifié avec succès !' })
+    const result = await verifierCompte({ email, code })
+    return res.status(200).json({ 
+      message: '✅ Compte vérifié avec succès !',
+      data: result  // ✅ token + user retournés
+    })
   } catch (err) {
     return res.status(err.status || 500).json({ message: err.message || '❌ Erreur serveur.' })
   }

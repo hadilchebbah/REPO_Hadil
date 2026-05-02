@@ -72,3 +72,66 @@ export const supprimerPrediction = async (prediction_id) => {
   if (!response.ok) throw new Error(data.message)
   return data
 }
+export const predirePublic = async ({ type_examen, moyenne_t1, moyenne_t2, moyenne_t3 }) => {
+  const response = await fetch(`${API_URL}/prediction/predire-public`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },   // 👈 pas de token
+    body: JSON.stringify({ type_examen, moyenne_t1, moyenne_t2, moyenne_t3 })
+  })
+  const data = await response.json()
+  if (!response.ok) throw new Error(data.message)
+  return data
+}
+export const exporterHistoriquePDF = async () => {
+  const response = await fetch(`${API_URL}/prediction/exporter-historique-pdf`, {
+    method: 'GET',
+    headers: authHeaders()
+  })
+  if (!response.ok) {
+    const data = await response.json()
+    throw new Error(data.message)
+  }
+  // Télécharger le fichier PDF
+  const blob = await response.blob()
+  const url = window.URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `historique_predictions_${Date.now()}.pdf`
+  a.click()
+  window.URL.revokeObjectURL(url)
+}
+export const getOrientation = async ({ note, filiere }) => {
+  const response = await fetch(`${API_URL}/orientation`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ note, filiere })
+  })
+  const data = await response.json()
+  if (!response.ok) throw new Error(data.message)
+  return data
+}
+
+export const getFilieres = async () => {
+  const response = await fetch(`${API_URL}/filieres`)
+  const data = await response.json()
+  if (!response.ok) throw new Error(data.message)
+  return data
+}
+export const getOrientationBem = async ({
+  physique, mathematiques, sciences,
+  arabe, francais, anglais, histoire_geo
+}) => {
+  const response = await fetch(`${API_URL}/orientation-bem`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      physique, mathematiques, sciences,
+      arabe, francais, anglais, histoire_geo
+    })
+  })
+  const data = await response.json()
+  if (!response.ok) throw new Error(data.message)
+  return data
+}
+
+export const exporterHistoriquePredictionsPDF = exporterHistoriquePDF

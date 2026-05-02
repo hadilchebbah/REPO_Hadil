@@ -83,6 +83,58 @@ const supprimerPredictionHandler = async (req, res) => {
     return res.status(err.status || 500).json({ message: err.message || '❌ Erreur serveur.' })
   }
 }
+const predirePublicHandler = async (req, res) => {
+  const { type_examen, moyenne_t1, moyenne_t2, moyenne_t3 } = req.body
+
+  if (!type_examen || moyenne_t1 === undefined || moyenne_t2 === undefined || moyenne_t3 === undefined)
+    return res.status(400).json({ message: '❌ Tous les champs sont obligatoires.' })
+
+  if (!['BEM', 'BAC'].includes(type_examen))
+    return res.status(400).json({ message: '❌ type_examen doit être BEM ou BAC.' })
+
+  try {
+    const { getModeleActif, appellerML } = require('../services/ml.service')
+
+    const modele = await getModeleActif()
+    console.log('🔍 Modèle actif:', modele)
+
+    const prediction = await appellerML(
+      parseFloat(moyenne_t1),
+      parseFloat(moyenne_t2),
+      parseFloat(moyenne_t3),
+      modele.version_id,   // ✅ colonne correcte
+      type_examen
+    )
+
+    return res.status(200).json({ message: '✅ Prédiction générée !', data: prediction })
+  } catch (err) {
+    return res.status(err.status || 500).json({ message: err.message || '❌ Erreur serveur.' })
+  }
+}
+const exporterHistoriquePredictionsPDFHandler = async (req, res) => {
+  const utilisateur_id = req.user.utilisateur_id
+
+  try {
+    const cheminFichier = await exporterHistoriquePredictionsPDF({ utilisateur_id })
+
+    return res.download(cheminFichier, (err) => {
+      if (err) {
+        console.error('Erreur lors du téléchargement du PDF :', err)
+      }
+
+      fs.unlink(cheminFichier, (unlinkErr) => {
+        if (unlinkErr) {
+          console.error('Erreur lors de la suppression du PDF :', unlinkErr)
+        }
+      })
+    })
+  } catch (err) {
+    return res.status(err.status || 500).json({
+      message: err.message || '❌ Erreur serveur.'
+    })
+  }
+}
+
 
 module.exports = {
   saisirNotesHandler,
@@ -90,5 +142,7 @@ module.exports = {
   modifierNotesHandler,
   genererPredictionHandler,
   historiqueEleveHandler,
-  supprimerPredictionHandler
+  supprimerPredictionHandler,
+  predirePublicHandler,
+  exporterHistoriquePredictionsPDFHandler
 }

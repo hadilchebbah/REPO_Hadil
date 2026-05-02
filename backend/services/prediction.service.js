@@ -140,5 +140,29 @@ const supprimerPrediction = async ({ utilisateur_id, prediction_id }) => {
 
   await deletePrediction(prediction_id)
 }
+const exporterHistoriquePredictionsPDF = async ({ utilisateur_id }) => {
+  const eleve = await findEleveByUtilisateurId(utilisateur_id)
+  if (!eleve) throw { status: 404, message: '❌ Élève introuvable.' }
 
-module.exports = { saisirNotes, consulterNotes, modifierNotes, genererPrediction, historiqueEleve, supprimerPrediction }
+  const predictions = await getAllPredictionsByEleve(eleve.id_eleve)
+  if (!predictions || predictions.length === 0) {
+    throw { status: 404, message: '❌ Aucune prédiction à exporter.' }
+  }
+
+  const donneesRapport = predictions.map((p, index) => ({
+    numero: index + 1,
+    date_prediction: p.date_prediction,
+    type_examen: p.type_examen,
+    moyenne_finale_predite: p.moyenne_finale_predite,
+    mention: p.mention,
+    statut: p.statut,
+    message_motivant: p.message_motivant
+  }))
+
+  const nomFichier = `historique_predictions_eleve_${eleve.id_eleve}_${Date.now()}`
+  const cheminFichier = await exporterPDF(donneesRapport, nomFichier)
+
+  return cheminFichier
+}
+
+module.exports = { saisirNotes, consulterNotes, modifierNotes, genererPrediction, historiqueEleve, supprimerPrediction, exporterHistoriquePredictionsPDF }
