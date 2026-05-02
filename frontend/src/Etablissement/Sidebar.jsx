@@ -47,15 +47,14 @@ const navItems = [
   },
 ];
 
-export default function Sidebar({ activeItem = "profil", onNavigate }) {
+export default function Sidebar({ activeItem = "profil", onNavigate, isOpen = false, onToggleSidebar }) {
   const [showLogout, setShowLogout] = useState(false);
-  const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth > 720) {
-        setIsOpen(false);
+        onToggleSidebar?.(false);
       }
     };
 
@@ -66,13 +65,13 @@ export default function Sidebar({ activeItem = "profil", onNavigate }) {
 
   const handleClick = (id) => {
     if (onNavigate) onNavigate(id);
-    setIsOpen(false);
+    onToggleSidebar?.(false);
   };
 
   const handleDeconnexion = () => {
     logout();
     setShowLogout(false);
-    setIsOpen(false);
+    onToggleSidebar?.(false);
     navigate('/');
   };
 
@@ -135,21 +134,10 @@ export default function Sidebar({ activeItem = "profil", onNavigate }) {
         </div>
       )}
 
-      <button
-        type="button"
-        className="sidebar-toggle"
-        onClick={() => setIsOpen((value) => !value)}
-        aria-label={isOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
-      >
-        <span />
-        <span />
-        <span />
-      </button>
-
-      {isOpen && <button type="button" className="sidebar-overlay" onClick={() => setIsOpen(false)} aria-label="Fermer le menu" />}
+      {isOpen && <button type="button" className="sidebar-overlay" onClick={() => onToggleSidebar?.(false)} aria-label="Fermer le menu" />}
 
       <aside className={`sidebar ${isOpen ? 'sidebar--open' : ''}`}>
-        <button type="button" className="sidebar-close" onClick={() => setIsOpen(false)} aria-label="Fermer le menu">
+        <button type="button" className="sidebar-close" onClick={() => onToggleSidebar?.(false)} aria-label="Fermer le menu">
           ×
         </button>
         <nav className="sidebar-nav">

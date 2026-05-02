@@ -2,6 +2,7 @@ function Steps() {
   return (
     <section className="section-steps" id="predire">
       <h2>Comment ça marche ?</h2>
+
       <p className="steps-subtitle">
         En 4 étapes simples, notre système d'intelligence artificielle prédit tes
         résultats et te guide vers la réussite.

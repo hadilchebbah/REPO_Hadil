@@ -3,7 +3,10 @@ import { useNavigate } from 'react-router-dom'
 
 function Navbar() {
   const [activeLink, setActiveLink] = useState('accueil')
+  const [mobileOpen, setMobileOpen] = useState(false)
   const navigate = useNavigate()
+
+  
 
   // Détecte la section visible pendant le scroll
   useEffect(() => {
@@ -28,9 +31,11 @@ function Navbar() {
     if (target === 'predire') {
       e.preventDefault()
       navigate('/predire')
+      setMobileOpen(false)
       return
     }
     setActiveLink(target)
+    setMobileOpen(false)
   }
 
   return (
@@ -39,7 +44,7 @@ function Navbar() {
         <img src="/logo.png" alt="PrediNajah Logo" className="logo-img" />
       </a>
 
-      <ul className="navbar-links">
+      <ul className={"navbar-links" + (mobileOpen ? ' open' : '')}>
         <li>
           <a
             href="#accueil"
@@ -71,6 +76,16 @@ function Navbar() {
       </ul>
 
       <a href="/login" className="btn-login">Se connecter</a>
+
+      <button
+        className="mobile-menu-btn"
+        aria-label="Menu"
+        onClick={() => setMobileOpen(v => !v)}
+      >
+        <span className="bar" />
+        <span className="bar" />
+        <span className="bar" />
+      </button>
     </nav>
   )
 }

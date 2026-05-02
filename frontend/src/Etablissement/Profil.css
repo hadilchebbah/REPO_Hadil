@@ -740,3 +740,194 @@
   background: #f9fafb;
   border-color: #9ca3af;
 }
+
+/* ===== MOBILE ===== */
+@media (max-width: 768px) {
+
+  .profil-page {
+    padding: 12px;
+  }
+
+  .profil-title {
+    font-size: 24px;
+    margin-bottom: 12px;
+  }
+
+  /* Header card */
+  .profil-header-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  .profil-header-info {
+    width: 100%;
+  }
+
+  .etablissement-name {
+    font-size: 17px;
+    line-height: 1.2;
+    word-break: break-word;
+  }
+
+  .etablissement-email {
+    font-size: 12px;
+  }
+
+  .btn-import {
+    width: 100%;
+    justify-content: center;
+    padding: 12px 16px;
+    font-size: 13px;
+    border-radius: 12px;
+  }
+
+  /* Grid → colonne unique */
+  .profil-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  /* Cards */
+  .profil-card {
+    padding: 14px;
+    border-radius: 12px;
+  }
+
+  .card-title {
+    font-size: 15px;
+    margin-bottom: 10px;
+  }
+
+  /* Details rows */
+  .detail-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 8px 0;
+  }
+
+  .detail-label {
+    font-size: 11px;
+    color: #9ca3af;
+  }
+
+  .detail-value {
+    font-size: 13px;
+    font-weight: 600;
+    padding-left: 26px;
+  }
+
+  /* Card actions */
+  .card-actions {
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .btn-modifier,
+  .btn-password {
+    width: 100%;
+    justify-content: center;
+    padding: 12px 16px;
+    font-size: 13px;
+  }
+
+  .btn-password {
+    margin-left: 0;
+  }
+
+  /* Activity table */
+  .table-header {
+    display: none;
+  }
+
+  .table-body {
+    gap: 8px;
+  }
+
+  .table-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    padding: 10px;
+    background: #f8faff;
+    border-radius: 10px;
+    border-bottom: none;
+  }
+
+  .table-row::before {
+    content: attr(data-filename);
+    font-size: 12px;
+    color: #6b7280;
+  }
+
+  .file-name {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .file-date {
+    font-size: 11px;
+    color: #9ca3af;
+  }
+
+  .student-count {
+    font-size: 13px;
+    text-align: left;
+  }
+
+  .col-center {
+    text-align: left;
+  }
+
+  .status-badge {
+    font-size: 11px;
+    padding: 4px 10px;
+  }
+
+  .btn-history {
+    width: 100%;
+    justify-content: center;
+    margin-top: 12px;
+    font-size: 13px;
+  }
+
+  /* Edit form mobile */
+  .profil-card .edit-grid--two {
+    grid-template-columns: 1fr;
+  }
+
+  .profil-card .edit-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .profil-card .edit-field input,
+  .profil-card .edit-field select {
+    font-size: 14px;
+    min-height: 44px;
+  }
+
+  .profil-card .btn-save,
+  .profil-card .btn-cancel {
+    min-height: 46px;
+    font-size: 14px;
+  }
+}
+
+/* Extra small */
+@media (max-width: 380px) {
+  .etablissement-name {
+    font-size: 15px;
+  }
+
+  .profil-title {
+    font-size: 22px;
+  }
+
+  .btn-import {
+    font-size: 12px;
+    padding: 10px 12px;
+  }
+}

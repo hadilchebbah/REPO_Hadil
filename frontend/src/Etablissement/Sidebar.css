@@ -179,27 +179,28 @@
     display: inline-flex;
     position: fixed;
     top: calc(var(--nav-h, 74px) + 12px);
-    left: 12px;
+    right: 12px;
+    left: auto;
     z-index: 360;
-    width: 42px;
-    height: 42px;
+    width: 34px;
+    height: 34px;
     border: none;
-    border-radius: 12px;
-    background: #1E40AF;
-    box-shadow: 0 8px 18px rgba(7, 23, 68, 0.22);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
     align-items: center;
     justify-content: center;
     flex-direction: column;
-    gap: 4px;
+    gap: 5px;
     cursor: pointer;
   }
 
   .sidebar-toggle span {
     display: block;
-    width: 18px;
-    height: 2px;
+    width: 22px;
+    height: 3px;
     border-radius: 999px;
-    background: #fff;
+    background: #1E40AF;
   }
 
   .sidebar-overlay {
