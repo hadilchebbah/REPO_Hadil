@@ -550,13 +550,33 @@ body { font-family: 'Poppins', sans-serif; }
   }
 
   .eleve-pred-result-top {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
+    flex-direction: row;
+    align-items: center;
+    gap: 36px;
   }
 
   .eleve-pred-score-svg {
-    width: 100px;
-    height: 100px;
+    width: 96px;
+    height: 96px;
+  }
+
+  .eleve-pred-result-meta {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .eleve-pred-result-meta > div {
+    margin-bottom: 0 !important;
+  }
+
+  .eleve-pred-result-meta [style*="font-size: '1.4rem'"] {
+    font-size: 1.1rem !important;
+  }
+
+  .eleve-pred-result-meta [style*="font-size: '0.95rem'"] {
+    font-size: 0.86rem !important;
   }
 }

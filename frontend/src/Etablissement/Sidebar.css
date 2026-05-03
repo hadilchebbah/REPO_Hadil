@@ -159,9 +159,9 @@
   .sidebar {
     width: min(82vw, 300px);
     height: auto;
-    min-height: calc(100vh - var(--nav-h, 74px));
+    min-height: calc(100vh - var(--nav-h));
     position: fixed;
-    top: var(--nav-h, 74px);
+    top: var(--nav-h);
     left: 0;
     bottom: 0;
     padding: 14px 12px 10px;
@@ -178,7 +178,7 @@
   .sidebar-toggle {
     display: inline-flex;
     position: fixed;
-    top: calc(var(--nav-h, 74px) + 12px);
+    top: calc(var(--nav-h) + 8px);
     right: 12px;
     left: auto;
     z-index: 360;
@@ -206,7 +206,7 @@
   .sidebar-overlay {
     display: block;
     position: fixed;
-    inset: var(--nav-h, 74px) 0 0 0;
+    inset: var(--nav-h) 0 0 0;
     background: rgba(15, 23, 42, 0.34);
     border: none;
     z-index: 330;

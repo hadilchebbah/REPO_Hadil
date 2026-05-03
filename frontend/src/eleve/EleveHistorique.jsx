@@ -46,10 +46,20 @@ function getMention(note) {
   return           { label:'/',                  color:'#ef4444' }
 }
 
-const PER_PAGE = 5
+// ===== HOOK: detect mobile =====
+function useIsMobile() {
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 768)
+  useEffect(() => {
+    const handler = () => setIsMobile(window.innerWidth <= 768)
+    window.addEventListener('resize', handler)
+    return () => window.removeEventListener('resize', handler)
+  }, [])
+  return isMobile
+}
 
-// ===== PAGE DETAIL (inchangée) =====
+// ===== PAGE DETAIL =====
 function DetailPrediction({ pred, onBack }) {
+  const isMobile  = useIsMobile()
   const mention   = getMention(pred.moyenne_finale_predite)
   const admis     = pred.statut === 'Admis'
   const confiance = admis ? 82 : 35
@@ -60,25 +70,31 @@ function DetailPrediction({ pred, onBack }) {
   }
 
   return (
-    <div className="eleve-content">
+    <div className="eleve-content" style={{overflowX:'hidden'}}>
       <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:6}}>
         <button onClick={onBack} style={{background:'none',border:'none',cursor:'pointer',color:'#2347c5',fontSize:'0.85rem',fontWeight:600,display:'flex',alignItems:'center',gap:5,fontFamily:'Poppins,sans-serif'}}>
           ← Retour à l'historique
         </button>
       </div>
-      <h1 className="epage-title" style={{fontSize:'1.8rem',marginBottom:4}}>Détail de la prédiction</h1>
+      <h1 className="epage-title" style={{fontSize: isMobile ? '1.5rem' : '1.8rem', marginBottom:4}}>Détail de la prédiction</h1>
       <p style={{fontSize:'0.9rem',color:'#6b7280',marginBottom:22}}>
         {formatDate(pred.date_prediction)} — {pred.type_examen}
       </p>
 
-      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:18,marginBottom:18}}>
+      {/* Cards: 2 columns on desktop, stacked on mobile */}
+      <div style={{
+        display:'grid',
+        gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',
+        gap:18,
+        marginBottom:18,
+      }}>
         {/* Résultat */}
-        <div style={{background:'#fff',borderRadius:14,border:'1px solid #e5e9f5',padding:'22px 24px',boxShadow:'0 2px 10px rgba(27,42,107,0.06)'}}>
+        <div style={{background:'#fff',borderRadius:14,border:'1px solid #e5e9f5',padding: isMobile ? '18px 16px' : '22px 24px',boxShadow:'0 2px 10px rgba(27,42,107,0.06)'}}>
           <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:18}}>
             <span style={{fontWeight:700,fontSize:'0.95rem',color:'#1a1a2e'}}>Résultat prédit</span>
           </div>
           <div style={{display:'flex',alignItems:'center',gap:20,marginBottom:18}}>
-            <svg width="100" height="100" viewBox="0 0 100 100">
+            <svg width="90" height="90" viewBox="0 0 100 100" style={{flexShrink:0}}>
               <circle cx="50" cy="50" r="40" fill="none" stroke="#e5e9f5" strokeWidth="7"/>
               <circle cx="50" cy="50" r="40" fill="none" stroke={admis?'#22c55e':'#ef4444'} strokeWidth="7"
                 strokeDasharray={`${(pred.moyenne_finale_predite/20)*251} 251`} strokeLinecap="round"
@@ -86,10 +102,10 @@ function DetailPrediction({ pred, onBack }) {
               <text x="50" y="45" textAnchor="middle" fontSize="20" fontWeight="800" fill={admis?'#16a34a':'#ef4444'} fontFamily="Poppins,sans-serif">{pred.moyenne_finale_predite}</text>
               <text x="50" y="60" textAnchor="middle" fontSize="10" fill="#6b7280" fontFamily="Poppins,sans-serif">/20</text>
             </svg>
-            <div>
+            <div style={{minWidth:0}}>
               <div style={{marginBottom:10}}>
                 <div style={{fontSize:'0.78rem',color:'#6b7280',marginBottom:1}}>Mention:</div>
-                <div style={{fontSize:'1.3rem',fontWeight:800,color:mention.color}}>{mention.label}</div>
+                <div style={{fontSize:'1.2rem',fontWeight:800,color:mention.color}}>{mention.label}</div>
               </div>
               <div>
                 <span style={{fontSize:'0.82rem',color:'#1a1a2e',fontWeight:600}}>Statut: </span>
@@ -106,30 +122,28 @@ function DetailPrediction({ pred, onBack }) {
               <div style={{width:`${confiance}%`,height:'100%',background:admis?'#22c55e':'#ef4444',borderRadius:10}}/>
             </div>
           </div>
-          <div style={{background:admis?'#f0fdf4':'#fff7ed',border:`1px solid ${admis?'#bbf7d0':'#fed7aa'}`,borderRadius:8,padding:'10px 12px',display:'flex',gap:7,alignItems:'flex-start'}}>
-            <div>
-              <div style={{fontSize:'0.78rem',fontWeight:700,color:admis?'#15803d':'#c2410c',marginBottom:2}}>
-                {pred.message_motivant}
-              </div>
+          <div style={{background:admis?'#f0fdf4':'#fff7ed',border:`1px solid ${admis?'#bbf7d0':'#fed7aa'}`,borderRadius:8,padding:'10px 12px'}}>
+            <div style={{fontSize:'0.78rem',fontWeight:700,color:admis?'#15803d':'#c2410c'}}>
+              {pred.message_motivant}
             </div>
           </div>
         </div>
 
         {/* Infos */}
-        <div style={{background:'#fff',borderRadius:14,border:'1px solid #e5e9f5',padding:'22px 24px',boxShadow:'0 2px 10px rgba(27,42,107,0.06)'}}>
+        <div style={{background:'#fff',borderRadius:14,border:'1px solid #e5e9f5',padding: isMobile ? '18px 16px' : '22px 24px',boxShadow:'0 2px 10px rgba(27,42,107,0.06)'}}>
           <span style={{fontWeight:700,fontSize:'0.95rem',color:'#1a1a2e'}}>Informations</span>
-          <div style={{marginTop:16,display:'flex',flexDirection:'column',gap:12}}>
-            <div style={{display:'flex',justifyContent:'space-between'}}>
+          <div style={{marginTop:16,display:'flex',flexDirection:'column',gap:14}}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',borderBottom:'1px solid #f0f4ff',paddingBottom:12}}>
               <span style={{fontSize:'0.83rem',color:'#6b7280'}}>Type d'examen</span>
-              <span style={{fontSize:'0.83rem',fontWeight:500}}>{pred.type_examen}</span>
+              <span style={{fontSize:'0.83rem',fontWeight:600,color:'#1a1a2e'}}>{pred.type_examen}</span>
             </div>
-            <div style={{display:'flex',justifyContent:'space-between'}}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',borderBottom:'1px solid #f0f4ff',paddingBottom:12}}>
               <span style={{fontSize:'0.83rem',color:'#6b7280'}}>Date</span>
-              <span style={{fontSize:'0.83rem',fontWeight:500}}>{formatDate(pred.date_prediction)}</span>
+              <span style={{fontSize:'0.83rem',fontWeight:500,color:'#1a1a2e'}}>{formatDate(pred.date_prediction)}</span>
             </div>
-            <div style={{display:'flex',justifyContent:'space-between'}}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
               <span style={{fontSize:'0.83rem',color:'#6b7280'}}>Moyenne prédite</span>
-              <span style={{fontSize:'0.83rem',fontWeight:700,color:admis?'#16a34a':'#ef4444'}}>{pred.moyenne_finale_predite}/20</span>
+              <span style={{fontSize:'0.88rem',fontWeight:700,color:admis?'#16a34a':'#ef4444'}}>{pred.moyenne_finale_predite}/20</span>
             </div>
           </div>
         </div>
@@ -140,7 +154,8 @@ function DetailPrediction({ pred, onBack }) {
 
 // ===== PAGE HISTORIQUE =====
 function EleveHistorique() {
-  // 👈 MODIFIÉ — données depuis backend
+  const isMobile = useIsMobile()
+
   const [predictions,  setPredictions]  = useState([])
   const [loading,      setLoading]      = useState(true)
   const [erreur,       setErreur]       = useState('')
@@ -152,7 +167,6 @@ function EleveHistorique() {
   const [detail,       setDetail]       = useState(null)
   const [confirmSuppr, setConfirmSuppr] = useState(null)
 
-  // 👈 NOUVEAU — charger depuis backend
   const charger = async () => {
     setLoading(true)
     setErreur('')
@@ -173,12 +187,11 @@ function EleveHistorique() {
 
   useEffect(() => { charger() }, [filtreExam, filtreStatut, page])
 
-  // 👈 MODIFIÉ — supprimer via backend
   const handleSupprimer = async (prediction_id) => {
     try {
       await supprimerPrediction(prediction_id)
       setConfirmSuppr(null)
-      charger()  // recharger la liste
+      charger()
     } catch (err) {
       alert(err.message)
     }
@@ -218,99 +231,210 @@ function EleveHistorique() {
         </div>
       )}
 
-      <h1 className="epage-title" style={{fontSize:'2rem',marginBottom:6}}>Historique des prédictions</h1>
-      <p style={{fontSize:'0.93rem',color:'#6b7280',marginBottom:22}}>
+      <h1 className="epage-title" style={{fontSize: isMobile ? '1.6rem' : '2rem', marginBottom:6}}>
+        Historique des prédictions
+      </h1>
+      <p style={{fontSize: isMobile ? '0.82rem' : '0.93rem', color:'#6b7280', marginBottom:22}}>
         Consultez vos anciennes prédictions et suivez votre progression
       </p>
 
-      {/* FILTRES */}
-      <div style={{background:'#fff',borderRadius:14,border:'1px solid #e5e9f5',padding:'18px 24px',marginBottom:20,boxShadow:'0 2px 10px rgba(27,42,107,0.06)',display:'flex',alignItems:'center',gap:16,flexWrap:'wrap'}}>
+      {/* ===== FILTRES ===== */}
+      <div style={{
+        background:'#fff', borderRadius:14, border:'1px solid #e5e9f5',
+        padding: isMobile ? '14px 16px' : '18px 24px',
+        marginBottom:20, boxShadow:'0 2px 10px rgba(27,42,107,0.06)',
+        display:'flex',
+        flexDirection: isMobile ? 'column' : 'row',
+        alignItems: isMobile ? 'stretch' : 'center',
+        gap: isMobile ? 10 : 16,
+        flexWrap:'wrap'
+      }}>
         <span style={{fontWeight:700,fontSize:'0.9rem',color:'#1a1a2e',flexShrink:0}}>Filtres</span>
 
-        {/* Type examen */}
-        <div style={{display:'flex',flexDirection:'column',gap:4,flex:1,minWidth:140}}>
-          <label style={{fontSize:'0.72rem',color:'#6b7280',fontWeight:500}}>Type d'examen</label>
-          <div style={{position:'relative'}}>
-            <select value={filtreExam} onChange={e=>{setFiltreExam(e.target.value);setPage(1)}} style={selectStyle}>
-              <option value="">Tous les examens</option>
-              <option value="BAC">BAC</option>
-              <option value="BEM">BEM</option>
-            </select>
-            <span style={chevStyle}>▼</span>
+        {/* Mobile: filters in a row */}
+        <div style={{
+          display:'flex',
+          flexDirection: isMobile ? 'row' : 'row',
+          gap: isMobile ? 10 : 16,
+          flex:1,
+          flexWrap: isMobile ? 'wrap' : 'nowrap',
+        }}>
+          {/* Type examen */}
+          <div style={{display:'flex',flexDirection:'column',gap:4,flex:1,minWidth: isMobile ? '130px' : '140px'}}>
+            <label style={{fontSize:'0.72rem',color:'#6b7280',fontWeight:500}}>Type d'examen</label>
+            <div style={{position:'relative'}}>
+              <select value={filtreExam} onChange={e=>{setFiltreExam(e.target.value);setPage(1)}} style={selectStyle}>
+                <option value="">Tous les examens</option>
+                <option value="BAC">BAC</option>
+                <option value="BEM">BEM</option>
+              </select>
+              <span style={chevStyle}>▼</span>
+            </div>
           </div>
-        </div>
 
-        {/* Statut */}
-        <div style={{display:'flex',flexDirection:'column',gap:4,flex:1,minWidth:140}}>
-          <label style={{fontSize:'0.72rem',color:'#6b7280',fontWeight:500}}>Statut</label>
-          <div style={{position:'relative'}}>
-            <select value={filtreStatut} onChange={e=>{setFiltreStatut(e.target.value);setPage(1)}} style={selectStyle}>
-              <option value="">Tous les statuts</option>
-              <option value="Admis">Admis(e)</option>
-              <option value="Ajourné">Ajourné(e)</option>
-            </select>
-            <span style={chevStyle}>▼</span>
+          {/* Statut */}
+          <div style={{display:'flex',flexDirection:'column',gap:4,flex:1,minWidth: isMobile ? '130px' : '140px'}}>
+            <label style={{fontSize:'0.72rem',color:'#6b7280',fontWeight:500}}>Statut</label>
+            <div style={{position:'relative'}}>
+              <select value={filtreStatut} onChange={e=>{setFiltreStatut(e.target.value);setPage(1)}} style={selectStyle}>
+                <option value="">Tous les statuts</option>
+                <option value="Admis">Admis(e)</option>
+                <option value="Ajourné">Ajourné(e)</option>
+              </select>
+              <span style={chevStyle}>▼</span>
+            </div>
           </div>
         </div>
 
         {/* Actualiser */}
-        <button onClick={() => {setFiltreExam('');setFiltreStatut('');setPage(1)}} style={{display:'flex',alignItems:'center',gap:7,padding:'10px 18px',border:'1.5px solid #e5e9f5',borderRadius:8,background:'#fff',cursor:'pointer',fontFamily:'Poppins,sans-serif',fontSize:'0.83rem',fontWeight:600,color:'#1a1a2e',alignSelf:'flex-end'}}>
+        <button
+          onClick={() => {setFiltreExam('');setFiltreStatut('');setPage(1)}}
+          style={{
+            display:'flex', alignItems:'center', justifyContent:'center', gap:7,
+            padding:'10px 18px', border:'1.5px solid #e5e9f5', borderRadius:8,
+            background:'#fff', cursor:'pointer', fontFamily:'Poppins,sans-serif',
+            fontSize:'0.83rem', fontWeight:600, color:'#1a1a2e',
+            alignSelf: isMobile ? 'stretch' : 'flex-end',
+            width: isMobile ? '100%' : 'auto',
+          }}
+        >
           <IconRefresh /> Actualiser
         </button>
       </div>
 
-      {/* TABLEAU */}
+      {/* ===== TABLE / CARDS ===== */}
       <div style={{background:'#fff',borderRadius:14,border:'1px solid #e5e9f5',overflow:'hidden',boxShadow:'0 2px 10px rgba(27,42,107,0.06)'}}>
 
-        <div style={{display:'grid',gridTemplateColumns:'1.6fr 1fr 1.2fr 1.1fr 1.2fr',background:'#1E40AF',padding:'14px 20px',gap:10}}>
-          {['Date de prédiction','Examen','Résultat prédit','Statut','Actions'].map(h => (
-            <span key={h} style={{fontSize:'0.78rem',fontWeight:600,color:'#fff'}}>{h}</span>
-          ))}
-        </div>
+        {/* Desktop: grid header — hidden on mobile */}
+        {!isMobile && (
+          <div style={{display:'grid',gridTemplateColumns:'1.6fr 1fr 1.2fr 1.1fr 1.2fr',background:'#1E40AF',padding:'14px 20px',gap:10}}>
+            {['Date de prédiction','Examen','Résultat prédit','Statut','Actions'].map(h => (
+              <span key={h} style={{fontSize:'0.78rem',fontWeight:600,color:'#fff'}}>{h}</span>
+            ))}
+          </div>
+        )}
 
-        {/* Chargement */}
+        {/* Mobile: mini-table header inspired by reference design */}
+        {isMobile && (
+          <div style={{
+            display:'grid',
+            gridTemplateColumns:'1fr 0.65fr 0.75fr 0.85fr 60px',
+            background:'#1E40AF',
+            padding:'11px 14px',
+            gap:6,
+            alignItems:'center',
+          }}>
+            {['Date','Examen','Prédiction','Statut',''].map((h,i) => (
+              <span key={i} style={{fontSize:'0.7rem',fontWeight:600,color:'#fff',lineHeight:1.2}}>{h}</span>
+            ))}
+          </div>
+        )}
+
+        {/* Chargement / erreur / vide */}
         {loading ? (
-          <div style={{padding:'40px',textAlign:'center',color:'#6b7280',fontSize:'0.85rem'}}>
-            Chargement...
-          </div>
+          <div style={{padding:'40px',textAlign:'center',color:'#6b7280',fontSize:'0.85rem'}}>Chargement...</div>
         ) : erreur ? (
-          <div style={{padding:'40px',textAlign:'center',color:'#ef4444',fontSize:'0.85rem'}}>
-            {erreur}
-          </div>
+          <div style={{padding:'40px',textAlign:'center',color:'#ef4444',fontSize:'0.85rem'}}>{erreur}</div>
         ) : predictions.length === 0 ? (
-          <div style={{padding:'40px',textAlign:'center',color:'#6b7280',fontSize:'0.85rem'}}>
-            Aucune prédiction trouvée.
-          </div>
+          <div style={{padding:'40px',textAlign:'center',color:'#6b7280',fontSize:'0.85rem'}}>Aucune prédiction trouvée.</div>
         ) : predictions.map(p => {
           const admis = p.statut === 'Admis'
+
+          /* ---- MOBILE ROW: compact table row like reference image ---- */
+          if (isMobile) {
+            return (
+              <div
+                key={p.prediction_id}
+                style={{
+                  display:'grid',
+                  gridTemplateColumns:'1fr 0.65fr 0.75fr 0.85fr 60px',
+                  padding:'13px 14px',
+                  gap:6,
+                  borderBottom:'1px solid #f0f4ff',
+                  alignItems:'center',
+                  background:'#fff',
+                }}
+                onMouseEnter={e => e.currentTarget.style.background='#fafbff'}
+                onMouseLeave={e => e.currentTarget.style.background='#fff'}
+              >
+                {/* Date */}
+                <div>
+                  <div style={{fontSize:'0.75rem',color:'#1a1a2e',fontWeight:600,lineHeight:1.3}}>{formatDate(p.date_prediction)}</div>
+                  <div style={{fontSize:'0.65rem',color:'#9ca3af',lineHeight:1.3}}>{formatHeure(p.date_prediction)}</div>
+                </div>
+
+                {/* Examen */}
+                <span style={{fontSize:'0.78rem',fontWeight:700,color:'#1a1a2e'}}>{p.type_examen}</span>
+
+                {/* Prédiction */}
+                <div>
+                  <span style={{fontSize:'0.82rem',fontWeight:700,color:'#16a34a'}}>{p.moyenne_finale_predite}</span>
+                  <span style={{fontSize:'0.65rem',color:'#9ca3af',fontWeight:400}}> /20</span>
+                </div>
+
+                {/* Statut badge */}
+                <span style={{
+                  display:'inline-flex',alignItems:'center',justifyContent:'center',
+                  background:admis?'#dcfce7':'#fff7ed',
+                  color:admis?'#15803d':'#c2410c',
+                  padding:'4px 7px',borderRadius:20,
+                  fontSize:'0.62rem',fontWeight:700,
+                  whiteSpace:'nowrap',
+                }}>
+                  {admis ? 'Admis' : 'Ajourné'}
+                </span>
+
+                {/* Actions: eye + delete */}
+                <div style={{display:'flex',alignItems:'center',gap:6,justifyContent:'flex-end'}}>
+                  <button
+                    onClick={() => setDetail(p)}
+                    style={{background:'none',border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',padding:3}}
+                    title="Voir détails"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#2347c5" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{width:17,height:17}}>
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                  </button>
+                  <button
+                    onClick={() => setConfirmSuppr(p.prediction_id)}
+                    style={{background:'none',border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',padding:3}}
+                    title="Supprimer"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{width:15,height:15}}>
+                      <polyline points="3 6 5 6 21 6"/>
+                      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                      <path d="M10 11v6M14 11v6"/>
+                      <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            )
+          }
+
+          /* ---- DESKTOP ROW: original grid ---- */
           return (
-            <div key={p.prediction_id} style={{display:'grid',gridTemplateColumns:'1.6fr 1fr 1.2fr 1.1fr 1.2fr',padding:'14px 20px',gap:10,borderBottom:'1px solid #f0f4ff',alignItems:'center'}}
+            <div
+              key={p.prediction_id}
+              style={{display:'grid',gridTemplateColumns:'1.6fr 1fr 1.2fr 1.1fr 1.2fr',padding:'14px 20px',gap:10,borderBottom:'1px solid #f0f4ff',alignItems:'center'}}
               onMouseEnter={e => e.currentTarget.style.background='#fafbff'}
               onMouseLeave={e => e.currentTarget.style.background=''}
             >
-              {/* Date */}
               <div>
                 <div style={{fontSize:'0.83rem',color:'#1a1a2e',fontWeight:500}}>{formatDate(p.date_prediction)}</div>
                 <div style={{fontSize:'0.73rem',color:'#6b7280'}}>{formatHeure(p.date_prediction)}</div>
               </div>
-
-              {/* Examen */}
               <div style={{display:'flex',alignItems:'center',gap:8}}>
                 {p.type_examen === 'BAC' ? <IconBac /> : <IconBem />}
                 <span style={{fontSize:'0.83rem',fontWeight:600,color:'#1a1a2e'}}>{p.type_examen}</span>
               </div>
-
-              {/* Résultat */}
               <span style={{fontSize:'0.9rem',fontWeight:700,color:'#16a34a'}}>
                 {p.moyenne_finale_predite} <span style={{fontWeight:400,fontSize:'0.78rem',color:'#6b7280'}}>/20</span>
               </span>
-
-              {/* Statut */}
               <span style={{display:'inline-flex',alignItems:'center',gap:4,background:admis?'#dcfce7':'#fff7ed',color:admis?'#15803d':'#c2410c',padding:'4px 10px',borderRadius:20,fontSize:'0.72rem',fontWeight:600,width:'fit-content'}}>
                 {admis ? '✓' : '⚠'} {admis ? 'Admis(e)' : 'Ajourné(e)'}
               </span>
-
-              {/* Actions */}
               <div style={{display:'flex',alignItems:'center',gap:12}}>
                 <button onClick={() => setDetail(p)} style={{display:'flex',alignItems:'center',gap:5,background:'none',border:'none',cursor:'pointer',color:'#2347c5',fontSize:'0.78rem',fontWeight:600,fontFamily:'Poppins,sans-serif'}}>
                   <IconOeil /> Voir détails
@@ -323,21 +447,59 @@ function EleveHistorique() {
           )
         })}
 
-        {/* Pagination */}
-        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'14px 20px',borderTop:'1px solid #f0f4ff'}}>
-          <span style={{fontSize:'0.78rem',color:'#6b7280'}}>
+        {/* ===== PAGINATION ===== */}
+        <div style={{
+          display:'flex',
+          flexDirection: isMobile ? 'column' : 'row',
+          alignItems: isMobile ? 'center' : 'center',
+          justifyContent: isMobile ? 'center' : 'space-between',
+          gap: isMobile ? 10 : 0,
+          padding: isMobile ? '16px 14px' : '14px 20px',
+          borderTop:'1px solid #f0f4ff',
+        }}>
+          <span style={{fontSize:'0.75rem',color:'#6b7280'}}>
             Affichage de {pagination.affichage_debut} à {pagination.affichage_fin} sur {pagination.total} prédictions
           </span>
-          <div style={{display:'flex',alignItems:'center',gap:6}}>
-            <button onClick={() => setPage(p => Math.max(1,p-1))} disabled={page===1} style={{...pagBtnStyle,color:page===1?'#c0c0c0':'#1a1a2e'}}>
+          <div style={{display:'flex',alignItems:'center',gap: isMobile ? 4 : 6, flexWrap:'wrap', justifyContent:'center'}}>
+            <button
+              onClick={() => setPage(p => Math.max(1,p-1))}
+              disabled={page===1}
+              style={{
+                ...pagBtnStyle,
+                color:page===1?'#c0c0c0':'#1a1a2e',
+                border:'1.5px solid #e5e9f5', borderRadius:8,
+                padding: isMobile ? '6px 10px' : '4px 8px',
+                background:'#fff',
+                fontSize: isMobile ? '0.75rem' : '0.8rem',
+              }}
+            >
               ← Précédent
             </button>
             {Array.from({length:pagination.total_pages},(_,i)=>i+1).map(n => (
-              <button key={n} onClick={() => setPage(n)} style={{...pagBtnStyle,background:page===n?'#2347c5':'transparent',color:page===n?'#fff':'#1a1a2e',borderRadius:8,width:32,height:32,padding:0}}>
+              <button key={n} onClick={() => setPage(n)} style={{
+                ...pagBtnStyle,
+                background:page===n?'#2347c5':'#fff',
+                color:page===n?'#fff':'#1a1a2e',
+                border:'1.5px solid',
+                borderColor:page===n?'#2347c5':'#e5e9f5',
+                borderRadius:8,width:36,height:36,padding:0,
+                fontSize: isMobile ? '0.82rem' : '0.8rem',
+              }}>
                 {n}
               </button>
             ))}
-            <button onClick={() => setPage(p => Math.min(pagination.total_pages,p+1))} disabled={page===pagination.total_pages} style={{...pagBtnStyle,color:page===pagination.total_pages?'#c0c0c0':'#1a1a2e'}}>
+            <button
+              onClick={() => setPage(p => Math.min(pagination.total_pages,p+1))}
+              disabled={page===pagination.total_pages}
+              style={{
+                ...pagBtnStyle,
+                color:page===pagination.total_pages?'#c0c0c0':'#1a1a2e',
+                border:'1.5px solid #e5e9f5', borderRadius:8,
+                padding: isMobile ? '6px 10px' : '4px 8px',
+                background:'#fff',
+                fontSize: isMobile ? '0.75rem' : '0.8rem',
+              }}
+            >
               Suivant →
             </button>
           </div>

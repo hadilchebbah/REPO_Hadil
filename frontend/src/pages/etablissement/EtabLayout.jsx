@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import '../../eleve.css'
 import EtabNavbar from '../../Etablissement/Etab_navbar'
 import Sidebar from '../../Etablissement/Sidebar'
@@ -55,11 +55,19 @@ export default function EtabLayout() {
     setSidebarOpen(prev => !prev)
   }
 
+  // Responsive nav height: desktop 74px, mobile 54px
+  const [navH, setNavH] = useState(typeof window !== 'undefined' && window.innerWidth <= 920 ? '54px' : '74px')
+  useEffect(() => {
+    const onResize = () => setNavH(window.innerWidth <= 920 ? '54px' : '74px')
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+
   return (
     <div
       className="eleve-layout"
       style={{
-        '--nav-h': '74px',
+        '--nav-h': navH,
         '--sidebar-w': '265px',
         minHeight: '100dvh'
       }}

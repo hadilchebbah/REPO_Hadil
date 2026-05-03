@@ -1,21 +1,33 @@
 import { useState, useEffect } from 'react'
 import { getHistorique, exporterHistoriquePDF } from '../services/prediction.service'
+
+// ─── Hook mobile ─────────────────────────────────────────────────────────────
+function useIsMobile() {
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 768)
+  useEffect(() => {
+    const handler = () => setIsMobile(window.innerWidth <= 768)
+    window.addEventListener('resize', handler)
+    return () => window.removeEventListener('resize', handler)
+  }, [])
+  return isMobile
+}
+
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 const mentionColor = (m) => {
-  if (m === 'Très Bien') return '#16a34a'
-  if (m === 'Bien')      return '#2563eb'
+  if (m === 'Très Bien')  return '#16a34a'
+  if (m === 'Bien')       return '#2563eb'
   if (m === 'Assez Bien') return '#d97706'
   return '#ea580c'
 }
 
 const statutBadge = (s) => ({
-  background: s === 'Admis' ? '#dcfce7' : '#fff7ed',
-  color:      s === 'Admis' ? '#16a34a' : '#ea580c',
+  background:   s === 'Admis' ? '#dcfce7' : '#fff7ed',
+  color:        s === 'Admis' ? '#16a34a' : '#ea580c',
   borderRadius: 6,
-  padding: '2px 10px',
-  fontSize: 12,
-  fontWeight: 600,
-  display: 'inline-block',
+  padding:      '2px 10px',
+  fontSize:     12,
+  fontWeight:   600,
+  display:      'inline-block',
 })
 
 const getMention = (note) => {
@@ -35,6 +47,7 @@ const todayStr = new Date().toLocaleDateString('fr-FR')
 
 // ─── Component ────────────────────────────────────────────────────────────────
 function EleveExporterRapport() {
+  const isMobile  = useIsMobile()
   const [predictions, setPredictions] = useState([])
   const [loading,     setLoading]     = useState(true)
   const [generating,  setGenerating]  = useState(false)
@@ -54,19 +67,20 @@ function EleveExporterRapport() {
     charger()
   }, [])
 
-const handleGenerate = async () => {
-  setGenerating(true)
-  setDone(false)
-  try {
-    await exporterHistoriquePDF()  // ✅ appel direct
-    setDone(true)
-  } catch (err) {
-    console.error('Erreur export PDF:', err.message)
-    alert('❌ ' + err.message)
-  } finally {
-    setGenerating(false)
+  const handleGenerate = async () => {
+    setGenerating(true)
+    setDone(false)
+    try {
+      await exporterHistoriquePDF()
+      setDone(true)
+    } catch (err) {
+      console.error('Erreur export PDF:', err.message)
+      alert('❌ ' + err.message)
+    } finally {
+      setGenerating(false)
+    }
   }
-}
+
   const rows = predictions.map(p => ({
     date:    formatDate(p.date_prediction),
     examen:  p.type_examen,
@@ -76,17 +90,37 @@ const handleGenerate = async () => {
   }))
 
   return (
-    <div className="eleve-content">
+    <div className="eleve-content" style={{overflowX:'hidden'}}>
       {/* ── En-tête ── */}
-      <h1 className="epage-title">Exporter l'historique des prédictions</h1>
-      <p className="epage-welcome">Générez un rapport PDF contenant toutes vos prédictions enregistrées</p>
+      <h1 className="epage-title" style={{fontSize: isMobile ? '1.4rem' : undefined}}>
+        Exporter l'historique des prédictions
+      </h1>
+      <p className="epage-welcome">
+        Générez un rapport PDF contenant toutes vos prédictions enregistrées
+      </p>
 
       {/* ── Carte principale ── */}
-      <div style={s.card}>
+      <div style={{
+        background:    'white',
+        borderRadius:  16,
+        display:       'flex',
+        flexDirection: isMobile ? 'column' : 'row',
+        boxShadow:     '0 2px 16px 0 rgba(30,60,120,.07)',
+        overflow:      'hidden',
+        marginBottom:  20,
+      }}>
 
-        {/* Panneau gauche */}
-        <div style={s.left}>
-          <div style={s.iconWrap}>
+        {/* ── Panneau gauche (action) ── */}
+        <div style={{
+          flex:          isMobile ? undefined : '0 0 320px',
+          padding:       isMobile ? '28px 20px 24px' : '48px 36px',
+          display:       'flex',
+          flexDirection: 'column',
+          alignItems:    'center',
+          textAlign:     'center',
+          borderBottom:  isMobile ? '1px solid #e2e8f0' : 'none',
+        }}>
+          <div style={{marginBottom:18}}>
             <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
               <rect width="48" height="48" rx="12" fill="#EEF2FF"/>
               <path d="M14 12h14l8 8v22a2 2 0 01-2 2H14a2 2 0 01-2-2V14a2 2 0 012-2z"
@@ -98,8 +132,10 @@ const handleGenerate = async () => {
             </svg>
           </div>
 
-          <h2 style={s.leftTitle}>Contenu du rapport</h2>
-          <p style={s.leftText}>
+          <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:'0 0 10px'}}>
+            Contenu du rapport
+          </h2>
+          <p style={{fontSize:14,color:'#64748b',lineHeight:1.6,margin:'0 0 28px'}}>
             Le rapport PDF contiendra toutes<br/>vos prédictions enregistrées
           </p>
 
@@ -107,13 +143,18 @@ const handleGenerate = async () => {
             onClick={handleGenerate}
             disabled={generating || loading}
             style={{
-              ...s.btn,
-              opacity: (generating || loading) ? 0.75 : 1,
-              cursor:  (generating || loading) ? 'wait' : 'pointer',
+              width:'100%', padding:'13px 0',
+              background:'#2563EB', color:'white',
+              border:'none', borderRadius:10,
+              fontSize:14, fontWeight:600,
+              display:'flex', alignItems:'center', justifyContent:'center',
+              marginBottom:16, fontFamily:'Poppins, sans-serif',
+              cursor:(generating || loading) ? 'wait' : 'pointer',
+              opacity:(generating || loading) ? 0.75 : 1,
             }}
           >
             {generating ? (
-              <><span style={s.spinner}/>Génération en cours…</>
+              <><span style={{width:15,height:15,border:'2px solid rgba(255,255,255,.4)',borderTop:'2px solid white',borderRadius:'50%',display:'inline-block',animation:'spin 0.7s linear infinite',marginRight:8}}/>Génération en cours…</>
             ) : done ? (
               <>✓ &nbsp;PDF généré avec succès</>
             ) : (
@@ -127,8 +168,8 @@ const handleGenerate = async () => {
             )}
           </button>
 
-          <div style={s.note}>
-            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" style={{marginRight:6,flexShrink:0}}>
+          <div style={{display:'flex',alignItems:'flex-start',fontSize:12,color:'#64748b',textAlign:'left',lineHeight:1.5}}>
+            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" style={{marginRight:6,flexShrink:0,marginTop:1}}>
               <rect x="3" y="11" width="18" height="11" rx="2" stroke="#64748b" strokeWidth="2"/>
               <path d="M7 11V7a5 5 0 0110 0v4" stroke="#64748b" strokeWidth="2"/>
             </svg>
@@ -136,81 +177,81 @@ const handleGenerate = async () => {
           </div>
         </div>
 
-        {/* Séparateur */}
-        <div style={s.divider}/>
+        {/* Séparateur vertical (desktop only) */}
+        {!isMobile && <div style={{width:1,background:'#e2e8f0',margin:'24px 0'}}/>}
 
-        {/* Panneau droit – aperçu */}
-        <div style={s.right}>
-          <div style={s.previewHeader}>
+        {/* ── Panneau droit (aperçu) ── */}
+        <div style={{flex:1, padding: isMobile ? '20px 16px 24px' : '32px 32px'}}>
+          <div style={{display:'flex',alignItems:'center',marginBottom:4}}>
             <svg width="18" height="18" fill="none" viewBox="0 0 24 24" style={{marginRight:6}}>
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="#2563EB" strokeWidth="2"/>
               <circle cx="12" cy="12" r="3" stroke="#2563EB" strokeWidth="2"/>
             </svg>
-            <span style={s.previewTitle}>Aperçu du rapport</span>
+            <span style={{fontSize:15,fontWeight:700,color:'#0f172a'}}>Aperçu du rapport</span>
           </div>
-          <p style={s.previewSub}>Voici un aperçu du contenu qui sera exporté.</p>
+          <p style={{fontSize:13,color:'#64748b',marginBottom:16}}>Voici un aperçu du contenu qui sera exporté.</p>
 
           {/* Mockup PDF */}
-          <div style={s.pdfMock}>
-            <div style={s.pdfTop}>
-              <img src="/logo.png" alt="PrediNajah" style={{height:28, objectFit:'contain'}}/>
-              <span style={s.pdfDate}>Généré le : {todayStr}</span>
+          <div style={{border:'1.5px solid #e2e8f0',borderRadius:10,padding: isMobile ? '14px 12px' : '18px 20px',background:'#fafbff',marginBottom:12,overflowX:'auto'}}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12,flexWrap:'wrap',gap:6}}>
+              <img src="/logo.png" alt="PrediNajah" style={{height:24,objectFit:'contain'}}/>
+              <span style={{fontSize:11,color:'#94a3b8'}}>Généré le : {todayStr}</span>
             </div>
 
-            <h3 style={s.pdfHeading}>Historique des prédictions</h3>
+            <h3 style={{fontSize: isMobile ? 14 : 16,fontWeight:700,color:'#0f172a',margin:'0 0 10px'}}>
+              Historique des prédictions
+            </h3>
 
-            <div style={s.pdfStats}>
+            <div style={{display:'flex',alignItems:'center',marginBottom:10}}>
               <svg width="14" height="14" fill="none" viewBox="0 0 24 24" style={{marginRight:5}}>
                 <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" stroke="#64748b" strokeWidth="2"/>
                 <circle cx="9" cy="7" r="4" stroke="#64748b" strokeWidth="2"/>
               </svg>
               <span style={{color:'#475569',fontSize:13}}>
                 Nombre total de prédictions :&nbsp;
-                <span style={{color:'#2563EB',fontWeight:700}}>
-                  {loading ? '…' : rows.length}
-                </span>
+                <span style={{color:'#2563EB',fontWeight:700}}>{loading ? '…' : rows.length}</span>
               </span>
             </div>
 
             {loading ? (
               <p style={{textAlign:'center',color:'#94a3b8',fontSize:13,padding:'16px 0'}}>Chargement…</p>
             ) : (
-              <table style={s.table}>
-                <thead>
-                  <tr>
-                    {['Date','Examen','Moyenne','Mention','Statut'].map(h => (
-                      <th key={h} style={s.th}>{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.slice(0, 3).map((r, i) => (
-                    <tr key={i} style={{background: i % 2 === 0 ? 'white' : '#fafbff'}}>
-                      <td style={s.td}>{r.date}</td>
-                      <td style={s.td}>{r.examen}</td>
-                      <td style={{...s.td, color:'#2563EB', fontWeight:600}}>{r.moyenne}/20</td>
-                      <td style={{...s.td, color: mentionColor(r.mention), fontWeight:600}}>{r.mention}</td>
-                      <td style={s.td}><span style={statutBadge(r.statut)}>{r.statut}</span></td>
+              <div style={{overflowX:'auto'}}>
+                <table style={{width:'100%',borderCollapse:'collapse',fontSize: isMobile ? 11 : 12,minWidth: isMobile ? 320 : undefined}}>
+                  <thead>
+                    <tr>
+                      {['Date','Examen','Moyenne','Mention','Statut'].map(h => (
+                        <th key={h} style={{background:'#f1f5f9',color:'#334155',fontWeight:600,padding: isMobile ? '6px 6px' : '7px 8px',textAlign:'left',borderBottom:'1px solid #e2e8f0',whiteSpace:'nowrap'}}>{h}</th>
+                      ))}
                     </tr>
-                  ))}
-                  {rows.length === 0 && (
-                    <tr><td colSpan={5} style={{textAlign:'center',color:'#9ca3af',padding:'16px',fontSize:13}}>Aucune prédiction enregistrée</td></tr>
-                  )}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {rows.slice(0, 3).map((r, i) => (
+                      <tr key={i} style={{background: i % 2 === 0 ? 'white' : '#fafbff'}}>
+                        <td style={{padding: isMobile ? '5px 6px' : '6px 8px',color:'#334155',borderBottom:'1px solid #f1f5f9',whiteSpace:'nowrap'}}>{r.date}</td>
+                        <td style={{padding: isMobile ? '5px 6px' : '6px 8px',color:'#334155',borderBottom:'1px solid #f1f5f9'}}>{r.examen}</td>
+                        <td style={{padding: isMobile ? '5px 6px' : '6px 8px',color:'#2563EB',fontWeight:600,borderBottom:'1px solid #f1f5f9'}}>{r.moyenne}/20</td>
+                        <td style={{padding: isMobile ? '5px 6px' : '6px 8px',color:mentionColor(r.mention),fontWeight:600,borderBottom:'1px solid #f1f5f9',whiteSpace:'nowrap'}}>{r.mention}</td>
+                        <td style={{padding: isMobile ? '5px 6px' : '6px 8px',borderBottom:'1px solid #f1f5f9'}}><span style={statutBadge(r.statut)}>{r.statut}</span></td>
+                      </tr>
+                    ))}
+                    {rows.length === 0 && (
+                      <tr><td colSpan={5} style={{textAlign:'center',color:'#9ca3af',padding:'16px',fontSize:13}}>Aucune prédiction enregistrée</td></tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
             )}
 
-            <div style={s.pdfFooter}>
-              <span style={{color:'#94a3b8',fontSize:11}}>
-                📄 Rapport généré par <span style={{color:'#2563EB',fontWeight:600}}>PrediNajah</span>
-              </span>
+            <div style={{display:'flex',justifyContent:'space-between',marginTop:12,paddingTop:10,borderTop:'1px solid #e2e8f0',flexWrap:'wrap',gap:4}}>
+              <span style={{color:'#94a3b8',fontSize:11}}>📄 Rapport généré par <span style={{color:'#2563EB',fontWeight:600}}>PrediNajah</span></span>
               <span style={{color:'#94a3b8',fontSize:11}}>Page 1 / 1</span>
             </div>
           </div>
 
           {/* Note aperçu */}
-          <div style={s.previewNote}>
-            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" style={{marginRight:6,flexShrink:0}}>
+          <div style={{background:'#EFF6FF',border:'1px solid #BFDBFE',borderRadius:8,padding:'10px 14px',fontSize:12,color:'#475569',display:'flex',alignItems:'flex-start',lineHeight:1.6}}>
+            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" style={{marginRight:6,flexShrink:0,marginTop:1}}>
               <circle cx="12" cy="12" r="10" stroke="#2563EB" strokeWidth="2"/>
               <path d="M12 16v-4M12 8h.01" stroke="#2563EB" strokeWidth="2" strokeLinecap="round"/>
             </svg>
@@ -223,161 +264,38 @@ const handleGenerate = async () => {
       </div>
 
       {/* ── Bannière sécurité ── */}
-      <div style={s.secCard}>
-        <div style={s.secLeft}>
-          <div style={s.secIcon}>
+      <div style={{
+        background:'white', borderRadius:14,
+        padding: isMobile ? '16px 16px' : '18px 24px',
+        display:'flex', alignItems:'center', justifyContent:'space-between',
+        boxShadow:'0 2px 10px 0 rgba(30,60,120,.06)',
+      }}>
+        <div style={{display:'flex',alignItems:'center',gap:14}}>
+          <div style={{width:42,height:42,borderRadius:'50%',background:'#EEF2FF',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
             <svg width="24" height="24" fill="none" viewBox="0 0 24 24">
-              <path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.25C17.25 22.15 21 17.25 21 12V7l-9-5z"
-                stroke="#2563EB" strokeWidth="2"/>
+              <path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.25C17.25 22.15 21 17.25 21 12V7l-9-5z" stroke="#2563EB" strokeWidth="2"/>
               <path d="M9 12l2 2 4-4" stroke="#2563EB" strokeWidth="2" strokeLinecap="round"/>
             </svg>
           </div>
           <div>
-            <p style={s.secTitle}>Vos données sont sécurisées</p>
-            <p style={s.secText}>Aucune donnée n'est partagée. Le rapport est généré uniquement pour vous.</p>
+            <p style={{fontSize:14,fontWeight:700,color:'#2563EB',margin:'0 0 3px'}}>Vos données sont sécurisées</p>
+            <p style={{fontSize:12,color:'#475569',margin:0}}>Aucune donnée n'est partagée. Le rapport est généré uniquement pour vous.</p>
           </div>
         </div>
-        <svg width="80" height="70" fill="none" viewBox="0 0 80 70" style={{opacity:0.85}}>
-          <rect x="5" y="10" width="50" height="55" rx="4" fill="#EEF2FF" stroke="#CBD5E1" strokeWidth="1.5"/>
-          <rect x="12" y="20" width="35" height="4" rx="2" fill="#BFDBFE"/>
-          <rect x="12" y="30" width="28" height="4" rx="2" fill="#BFDBFE"/>
-          <rect x="12" y="40" width="22" height="4" rx="2" fill="#BFDBFE"/>
-          <circle cx="62" cy="52" r="16" fill="#2563EB"/>
-          <path d="M54 52l5 5 9-10" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-        </svg>
+        {/* Hide decorative SVG on mobile to save space */}
+        {!isMobile && (
+          <svg width="80" height="70" fill="none" viewBox="0 0 80 70" style={{opacity:0.85,flexShrink:0}}>
+            <rect x="5" y="10" width="50" height="55" rx="4" fill="#EEF2FF" stroke="#CBD5E1" strokeWidth="1.5"/>
+            <rect x="12" y="20" width="35" height="4" rx="2" fill="#BFDBFE"/>
+            <rect x="12" y="30" width="28" height="4" rx="2" fill="#BFDBFE"/>
+            <rect x="12" y="40" width="22" height="4" rx="2" fill="#BFDBFE"/>
+            <circle cx="62" cy="52" r="16" fill="#2563EB"/>
+            <path d="M54 52l5 5 9-10" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        )}
       </div>
     </div>
   )
-}
-
-// ─── Styles ───────────────────────────────────────────────────────────────────
-const s = {
-  card: {
-    background: 'white',
-    borderRadius: 16,
-    display: 'flex',
-    boxShadow: '0 2px 16px 0 rgba(30,60,120,.07)',
-    overflow: 'hidden',
-    marginBottom: 20,
-  },
-  left: {
-    flex: '0 0 320px',
-    padding: '48px 36px',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    textAlign: 'center',
-  },
-  iconWrap:  { marginBottom: 18 },
-  leftTitle: { fontSize: 18, fontWeight: 700, color: '#0f172a', margin: '0 0 10px' },
-  leftText:  { fontSize: 14, color: '#64748b', lineHeight: 1.6, margin: '0 0 28px' },
-  btn: {
-    width: '100%',
-    padding: '13px 0',
-    background: '#2563EB',
-    color: 'white',
-    border: 'none',
-    borderRadius: 10,
-    fontSize: 14,
-    fontWeight: 600,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 16,
-    fontFamily: 'Poppins, sans-serif',
-    transition: 'background .2s',
-  },
-  spinner: {
-    width: 15, height: 15,
-    border: '2px solid rgba(255,255,255,.4)',
-    borderTop: '2px solid white',
-    borderRadius: '50%',
-    display: 'inline-block',
-    animation: 'spin 0.7s linear infinite',
-    marginRight: 8,
-  },
-  note: {
-    display: 'flex',
-    alignItems: 'flex-start',
-    fontSize: 12,
-    color: '#64748b',
-    textAlign: 'left',
-    lineHeight: 1.5,
-  },
-  divider: { width: 1, background: '#e2e8f0', margin: '24px 0' },
-  right:   { flex: 1, padding: '32px 32px' },
-  previewHeader: { display: 'flex', alignItems: 'center', marginBottom: 4 },
-  previewTitle:  { fontSize: 15, fontWeight: 700, color: '#0f172a' },
-  previewSub:    { fontSize: 13, color: '#64748b', marginBottom: 16 },
-  pdfMock: {
-    border: '1.5px solid #e2e8f0',
-    borderRadius: 10,
-    padding: '18px 20px',
-    background: '#fafbff',
-    marginBottom: 12,
-  },
-  pdfTop: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  pdfDate:    { fontSize: 11, color: '#94a3b8' },
-  pdfHeading: { fontSize: 16, fontWeight: 700, color: '#0f172a', margin: '0 0 10px' },
-  pdfStats:   { display: 'flex', alignItems: 'center', marginBottom: 10 },
-  table:      { width: '100%', borderCollapse: 'collapse', fontSize: 12 },
-  th: {
-    background: '#f1f5f9',
-    color: '#334155',
-    fontWeight: 600,
-    padding: '7px 8px',
-    textAlign: 'left',
-    borderBottom: '1px solid #e2e8f0',
-  },
-  td: {
-    padding: '6px 8px',
-    color: '#334155',
-    borderBottom: '1px solid #f1f5f9',
-  },
-  pdfFooter: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    marginTop: 12,
-    paddingTop: 10,
-    borderTop: '1px solid #e2e8f0',
-  },
-  previewNote: {
-    background: '#EFF6FF',
-    border: '1px solid #BFDBFE',
-    borderRadius: 8,
-    padding: '10px 14px',
-    fontSize: 12,
-    color: '#475569',
-    display: 'flex',
-    alignItems: 'flex-start',
-    lineHeight: 1.6,
-  },
-  secCard: {
-    background: 'white',
-    borderRadius: 14,
-    padding: '18px 24px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    boxShadow: '0 2px 10px 0 rgba(30,60,120,.06)',
-  },
-  secLeft:  { display: 'flex', alignItems: 'center', gap: 14 },
-  secIcon: {
-    width: 42, height: 42,
-    borderRadius: '50%',
-    background: '#EEF2FF',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  secTitle: { fontSize: 14, fontWeight: 700, color: '#2563EB', margin: '0 0 3px' },
-  secText:  { fontSize: 12, color: '#475569', margin: 0 },
 }
 
 export default EleveExporterRapport

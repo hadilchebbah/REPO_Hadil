@@ -80,7 +80,6 @@
   margin: 0 20px;
 }
 
-/* Badge between the two circles — centered above divider */
 .performance-badge {
   position: absolute;
   top: 18px;
@@ -391,7 +390,7 @@
   height: 22px;
 }
 
-/* ── Responsive ── */
+/* ── 900px ── */
 @media (max-width: 900px) {
   .statistiques-header { padding: 20px 20px 10px; }
   .statistiques-content { padding: 10px 20px 30px; }
@@ -407,17 +406,21 @@
   .export-buttons { flex-direction: column; }
 }
 
-@media (max-width: 500px) {
-  .student-stats { grid-template-columns: 1fr; }
-}
-
+/* ══════════════════════════════════════════════
+   MOBILE ≤ 640px — fixes only
+   ══════════════════════════════════════════════ */
 @media (max-width: 640px) {
+
+  /* ── Header ── */
   .statistiques-header {
-    padding: 16px 12px 8px;
+    padding: 14px 14px 6px;
   }
 
   .statistiques-header h1 {
-    font-size: 28px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
   }
 
   .statistiques-content {
@@ -425,49 +428,145 @@
   }
 
   .school-name {
-    font-size: 16px;
-    margin-bottom: 14px;
+    font-size: 14px;
+    margin-bottom: 12px;
   }
 
+  /* ── Performance card: two circles side-by-side ── */
   .performance-card {
-    flex-direction: column;
-    gap: 18px;
-    padding: 20px 14px 18px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+    gap: 0;
+    padding: 36px 12px 18px;
   }
 
   .performance-badge {
-    position: static;
-    transform: none;
-    margin-bottom: 4px;
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+    white-space: nowrap;
   }
 
+  .performance-circle-container {
+    gap: 8px;
+    flex: 1;
+  }
+
+  /* vertical divider between the two circles */
   .circle-divider {
-    width: 80%;
-    height: 1px;
-    margin: 0;
+    width: 1px;
+    height: 100px;
+    background: #e0e5ee;
+    margin: 0 4px;
+    flex-shrink: 0;
   }
 
+  .circle-label {
+    font-size: 12px;
+  }
+
+  /* ── Stat cards: 3 columns compact ── */
   .student-stats {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
   }
 
   .stat-card {
-    padding: 16px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 12px 10px;
+    border-radius: 12px;
   }
 
+  .stat-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  .stat-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .stat-number {
+    font-size: 18px;
+    gap: 3px;
+  }
+
+  .stat-unit {
+    font-size: 11px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    margin-top: 2px;
+  }
+
+  /* ── Analysis section ── */
   .analysis-section {
-    padding: 18px 16px;
+    padding: 14px 14px;
+    margin-bottom: 14px;
   }
 
   .analysis-inner {
     flex-direction: column;
+    gap: 16px;
   }
 
   .analysis-right {
     width: 100%;
   }
 
+  .analysis-header h3 {
+    font-size: 14px;
+  }
+
+  .analysis-item {
+    font-size: 12px;
+  }
+
+  /* ── Export buttons ── */
   .export-buttons {
     flex-direction: column;
+    gap: 10px;
+  }
+
+  .btn-pdf,
+  .btn-excel {
+    padding: 14px 16px;
+    font-size: 15px;
+    border-radius: 12px;
+    gap: 10px;
+  }
+
+  .btn-icon {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* ── Very small screens ── */
+@media (max-width: 380px) {
+  .statistiques-header h1 {
+    font-size: 19px;
+  }
+
+  .student-stats {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .stat-number {
+    font-size: 16px;
+  }
+
+  .stat-card {
+    padding: 10px 8px;
   }
 }

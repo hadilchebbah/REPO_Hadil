@@ -8,6 +8,7 @@ export default function HistoriqueDataset({ onBack, onViewStudentDetails, select
 	const [filters, setFilters] = useState({
 		name: "",
 		prediction: "",
+		status: "",
 	});
 	const [currentPage, setCurrentPage] = useState(1);
 	const [rows, setRows] = useState([]);
@@ -16,10 +17,61 @@ export default function HistoriqueDataset({ onBack, onViewStudentDetails, select
 	const [totalPages, setTotalPages] = useState(1);
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState("");
+	const [isMobileView, setIsMobileView] = useState(() =>
+		typeof window !== "undefined" ? window.innerWidth <= 640 : false
+	);
 	const tableRef = useRef(null);
 	const safePage = Math.min(currentPage, totalPages || 1);
 	const startIndex = (safePage - 1) * ROWS_PER_PAGE;
-	const visibleRows = rows;
+
+	const formatStatus = (value) => {
+		const status = String(value || "").trim();
+		if (!status) return "En cours";
+		const lower = status.toLowerCase();
+		if (lower.includes("admis") || lower.includes("admi")) return "Admis";
+		if (lower.includes("ajourn") || lower.includes("echec") || lower.includes("échou")) return "Ajourné";
+		if (lower.includes("cours") || lower.includes("attente")) return "En cours";
+		if (lower.includes("erreur")) return "Erreur";
+		return status;
+	};
+
+	const statusClass = (status) => {
+		if (status === "Admis") return "status--success";
+		if (status === "Ajourné" || status === "Erreur") return "status--error";
+		return "status--pending";
+	};
+
+	const renderStatusIcon = (status) => {
+		if (status === "Admis") {
+			return (
+				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+					<path d="M20 6L9 17l-5-5" />
+				</svg>
+			);
+		}
+
+		if (status === "Ajourné" || status === "Erreur") {
+			return (
+				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+					<circle cx="12" cy="12" r="10" />
+					<path d="M15 9l-6 6" />
+					<path d="M9 9l6 6" />
+				</svg>
+			);
+		}
+
+		return (
+			<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+				<circle cx="12" cy="12" r="10" />
+				<path d="M12 6v6l4 2" />
+			</svg>
+		);
+	};
+
+	const visibleRows = useMemo(() => {
+		if (!filters.status) return rows;
+		return rows.filter((row) => formatStatus(row.statut) === filters.status);
+	}, [rows, filters.status]);
 
 	useEffect(() => {
 		const datasetId = selectedDataset?.dataset_id || selectedDataset?.id_dataset || selectedDataset?.id;
@@ -32,6 +84,7 @@ export default function HistoriqueDataset({ onBack, onViewStudentDetails, select
 				const response = await getPredictionsDataset(datasetId, {
 					full_name: filters.name,
 					moyenne_min: filters.prediction,
+					statut: filters.status,
 					page: safePage,
 					limit: ROWS_PER_PAGE,
 				});
@@ -52,11 +105,11 @@ export default function HistoriqueDataset({ onBack, onViewStudentDetails, select
 		};
 
 		run();
-	}, [selectedDataset?.dataset_id, filters.name, filters.prediction, safePage]);
+	}, [selectedDataset?.dataset_id, filters.name, filters.prediction, filters.status, safePage]);
 
 	useEffect(() => {
 		setCurrentPage(1);
-	}, [filters.name, filters.prediction]);
+	}, [filters.name, filters.prediction, filters.status]);
 
 	useEffect(() => {
 		if (currentPage > totalPages) setCurrentPage(totalPages || 1);
@@ -65,6 +118,13 @@ export default function HistoriqueDataset({ onBack, onViewStudentDetails, select
 	useEffect(() => {
 		tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 	}, [safePage]);
+
+	useEffect(() => {
+		const onResize = () => setIsMobileView(window.innerWidth <= 640);
+		onResize();
+		window.addEventListener("resize", onResize);
+		return () => window.removeEventListener("resize", onResize);
+	}, []);
 
 	const handleFilterChange = (event) => {
 		const { name, value } = event.target;
@@ -75,7 +135,7 @@ export default function HistoriqueDataset({ onBack, onViewStudentDetails, select
 	};
 
 	const handleResetFilters = () => {
-		setFilters({ name: "", prediction: "" });
+		setFilters({ name: "", prediction: "", status: "" });
 		setCurrentPage(1);
 	};
 
@@ -205,19 +265,45 @@ export default function HistoriqueDataset({ onBack, onViewStudentDetails, select
 							<span className="dataset-filter-field__label">Moyenne prédite</span>
 							<input type="text" name="prediction" value={filters.prediction} onChange={handleFilterChange} placeholder="Ex: 12.0" />
 						</label>
+
+						<label className="dataset-filter-field">
+							<span className="dataset-filter-field__label">Status</span>
+							<select name="status" value={filters.status} onChange={handleFilterChange}>
+								<option value="">Tous</option>
+								<option value="Admis">Admis</option>
+								<option value="Ajourné">Ajourné</option>
+								<option value="En cours">En cours</option>
+							</select>
+						</label>
 					</div>
 				</section>
 
 				<section className="dataset-table-card" ref={tableRef}>
 					{loading && <p style={{ padding: '14px 12px' }}>Chargement des résultats...</p>}
 					{error && <p style={{ color: '#dc2626', padding: '14px 12px' }}>{error}</p>}
+
+					{/* ── TABLE HEADER ── */}
 					<div className="dataset-table-head">
-						<span>Nom complet</span>
-						<span>Moyenne T1</span>
-						<span>Moyenne T2</span>
-						<span>Moyenne T3</span>
-						<span>résultat de prédiction</span>
-						<span>Action</span>
+						{isMobileView ? (
+							<>
+								<span>Nom complet</span>
+								<span>T1</span>
+								<span>T2</span>
+								<span>T3</span>
+								<span>Préd.</span>
+								<span>Status</span>
+								<span>Action</span>
+							</>
+						) : (
+							<>
+								<span>Nom complet</span>
+								<span>Moyenne T1</span>
+								<span>Moyenne T2</span>
+								<span>Moyenne T3</span>
+								<span>résultat de prédiction</span>
+								<span>Action</span>
+							</>
+						)}
 					</div>
 
 					<div className="dataset-table-body">
@@ -228,31 +314,66 @@ export default function HistoriqueDataset({ onBack, onViewStudentDetails, select
 						)}
 						{visibleRows.map((row, index) => (
 							<div className="dataset-table-row" key={`${row.prediction_etab_id || row.full_name}-${index}`}>
-								<span className="dataset-name">{row.full_name}</span>
-								<span>{row.moyenne_t1}</span>
-								<span>{row.moyenne_t2}</span>
-								<span>{row.moyenne_t3}</span>
-								<span>{row.moyenne_finale_predite}</span>
-								<div className="dataset-actions">
-									<button
-										type="button"
-										className="link-action link-action--small"
-																				onClick={() => onViewStudentDetails?.({
-																					...row,
-																					name: row.full_name,
-																					t1: row.moyenne_t1,
-																					t2: row.moyenne_t2,
-																					t3: row.moyenne_t3,
-																					prediction: row.moyenne_finale_predite,
-																				})}
-									>
-										<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-											<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" />
-											<circle cx="12" cy="12" r="3" />
-										</svg>
-										Voir détails
-									</button>
-								</div>
+								{isMobileView ? (
+									<>
+										<span className="dataset-name">{row.full_name}</span>
+										<span>{row.moyenne_t1}</span>
+										<span>{row.moyenne_t2}</span>
+										<span>{row.moyenne_t3}</span>
+										<span>{row.moyenne_finale_predite}</span>
+										<span className={`dataset-badge ${statusClass(formatStatus(row.statut))}`}>
+											{renderStatusIcon(formatStatus(row.statut))}
+											{formatStatus(row.statut)}
+										</span>
+										<div className="dataset-actions dataset-actions--icon-only">
+											<button
+												type="button"
+												className="link-action"
+												onClick={() => onViewStudentDetails?.({
+													...row,
+													name: row.full_name,
+													t1: row.moyenne_t1,
+													t2: row.moyenne_t2,
+													t3: row.moyenne_t3,
+													prediction: row.moyenne_finale_predite,
+												})}
+											>
+												<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+													<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" />
+													<circle cx="12" cy="12" r="3" />
+												</svg>
+											</button>
+										</div>
+									</>
+								) : (
+									<>
+										<span className="dataset-name">{row.full_name}</span>
+										<span>{row.moyenne_t1}</span>
+										<span>{row.moyenne_t2}</span>
+										<span>{row.moyenne_t3}</span>
+										<span>{row.moyenne_finale_predite}</span>
+										<div className="dataset-actions">
+											<button
+												type="button"
+												className="link-action link-action--small"
+												onClick={() => onViewStudentDetails?.({
+													...row,
+													name: row.full_name,
+													t1: row.moyenne_t1,
+													t2: row.moyenne_t2,
+													t3: row.moyenne_t3,
+													prediction: row.moyenne_finale_predite,
+												})}
+											>
+												<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+													<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" />
+													<circle cx="12" cy="12" r="3" />
+												</svg>
+												Voir détails
+											</button>
+										</div>
+									</>
+								)}
 							</div>
 						))}
 					</div>

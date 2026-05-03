@@ -1,9 +1,20 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { mettreAJourProfil, getProfil } from '../services/user.service'  // 👈 ajout getProfil
+import { mettreAJourProfil, getProfil } from '../services/user.service'
 import { getHistorique } from '../services/prediction.service'
 
-// ========== ICONES (inchangées) ==========
+// ===== HOOK MOBILE =====
+function useIsMobile() {
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 768)
+  useEffect(() => {
+    const handler = () => setIsMobile(window.innerWidth <= 768)
+    window.addEventListener('resize', handler)
+    return () => window.removeEventListener('resize', handler)
+  }, [])
+  return isMobile
+}
+
+// ========== ICONES ==========
 const IconUser = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="#7DD3FC" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
@@ -72,8 +83,9 @@ function StatutBadge({ statut }) {
 }
 
 function EleveProfil({ setActivePage }) {
-  const navigate   = useNavigate()
-  const userLocal  = JSON.parse(localStorage.getItem('user') || '{}')
+  const isMobile  = useIsMobile()
+  const navigate  = useNavigate()
+  const userLocal = JSON.parse(localStorage.getItem('user') || '{}')
 
   const [eleve,   setEleve]   = useState({
     nom: userLocal.full_name || '', email: userLocal.email || '',
@@ -86,7 +98,6 @@ function EleveProfil({ setActivePage }) {
   const [loading,  setLoading]  = useState(false)
   const [activite, setActivite] = useState([])
 
-  // 👈 MODIFIÉ — charger profil complet depuis backend
   useEffect(() => {
     const chargerProfil = async () => {
       try {
@@ -183,6 +194,8 @@ function EleveProfil({ setActivePage }) {
       </div>
 
       <div className="profil-bottom-grid">
+
+        {/* ── Détails personnels (inchangé) ── */}
         <div className="details-card">
           <h3>Détails personnels</h3>
           {!editing ? (
@@ -241,36 +254,84 @@ function EleveProfil({ setActivePage }) {
           )}
         </div>
 
+        {/* ── Activité récente ── */}
         <div className="activite-card">
           <h3>Activité récente</h3>
-          <table className="activite-table">
-            <thead>
-              <tr>
-                <th>Date de prédiction</th>
-                <th>Examen</th>
-                <th className="bold-col">Résultat prédit</th>
-                <th>Statut</th>
-              </tr>
-            </thead>
-            <tbody>
-              {activite.length === 0 ? (
-                <tr><td colSpan={4} style={{ textAlign:'center', color:'#9ca3af', padding:'20px' }}>Aucune prédiction encore</td></tr>
-              ) : (
-                activite.map((a, i) => (
+
+          {activite.length === 0 ? (
+            <p style={{textAlign:'center', color:'#9ca3af', padding:'20px 0', fontSize:'0.82rem'}}>
+              Aucune prédiction encore
+            </p>
+          ) : isMobile ? (
+            /* ── MOBILE: mini-table with header ── */
+            <div style={{borderRadius:10, overflow:'hidden', border:'1px solid #e5e9f5'}}>
+              {/* Header */}
+              <div style={{
+                display:'grid',
+                gridTemplateColumns:'1fr 0.6fr 0.8fr 0.85fr',
+                background:'#1E40AF',
+                padding:'10px 12px',
+                gap:6,
+              }}>
+                {['Date','Examen','Résultat','Statut'].map((h) => (
+                  <span key={h} style={{fontSize:'0.68rem', fontWeight:600, color:'#fff', lineHeight:1.2}}>{h}</span>
+                ))}
+              </div>
+              {/* Rows */}
+              {activite.map((a, i) => (
+                <div key={i} style={{
+                  display:'grid',
+                  gridTemplateColumns:'1fr 0.6fr 0.8fr 0.85fr',
+                  padding:'12px 12px',
+                  gap:6,
+                  alignItems:'center',
+                  borderBottom: i < activite.length - 1 ? '1px solid #f0f4ff' : 'none',
+                  background: i % 2 === 0 ? '#fff' : '#fafbff',
+                }}>
+                  {/* Date */}
+                  <div style={{fontSize:'0.74rem', color:'#1a1a2e', fontWeight:500, lineHeight:1.3}}>
+                    {formatDate(a.date_prediction)}
+                  </div>
+                  {/* Examen */}
+                  <span style={{fontSize:'0.76rem', fontWeight:700, color:'#1a1a2e'}}>
+                    {a.type_examen}
+                  </span>
+                  {/* Résultat */}
+                  <Resultat note={a.moyenne_finale_predite} />
+                  {/* Statut */}
+                  <StatutBadge statut={a.statut} />
+                </div>
+              ))}
+            </div>
+          ) : (
+            /* ── DESKTOP: original table (untouched) ── */
+            <table className="activite-table">
+              <thead>
+                <tr>
+                  <th>Date de prédiction</th>
+                  <th>Examen</th>
+                  <th className="bold-col">Résultat prédit</th>
+                  <th>Statut</th>
+                </tr>
+              </thead>
+              <tbody>
+                {activite.map((a, i) => (
                   <tr key={i}>
                     <td>{formatDate(a.date_prediction)}</td>
                     <td>{a.type_examen}</td>
                     <td><Resultat note={a.moyenne_finale_predite} /></td>
                     <td><StatutBadge statut={a.statut} /></td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                ))}
+              </tbody>
+            </table>
+          )}
+
           <button className="voir-historique-btn" onClick={() => setActivePage('historique')}>
             Voir l'historique complet &nbsp;›
           </button>
         </div>
+
       </div>
     </div>
   )

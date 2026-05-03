@@ -308,9 +308,9 @@ body {
   .btn-login { display: none; }
 
   /* open state for navbar links (when .open class applied) */
-  .navbar-links.open { display: flex; position: absolute; right: 16px; top: 64px; background: var(--white); box-shadow: var(--shadow-lg); border-radius: 10px; flex-direction: column; padding: 12px 14px; z-index: 500; }
-  .navbar-links.open li { margin: 8px 0; }
-  .navbar-links.open a { color: var(--text-dark); font-weight: 700; }
+  .navbar-links.open { display: flex; position: absolute; right: 16px; top: 64px; background: var(--white); box-shadow: var(--shadow-lg); border-radius: 10px; flex-direction: column; padding: 8px 12px; z-index: 500; }
+  .navbar-links.open li { margin: 4px 0; }
+  .navbar-links.open a { color: var(--text-dark); font-weight: 700; padding: 4px 0; line-height: 1.2; }
 
   .hero {
     display: grid;

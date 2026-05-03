@@ -19,6 +19,9 @@ export default function ResultatPredit({ selectedDataset, onViewStudentDetails }
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [isMobileView, setIsMobileView] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth <= 900 : false
+  );
 
   const datasetId = useMemo(
     () => selectedDataset?.dataset_id || selectedDataset?.id_dataset || selectedDataset?.id,
@@ -57,6 +60,15 @@ export default function ResultatPredit({ selectedDataset, onViewStudentDetails }
     if (page > totalPages) setPage(totalPages || 1);
   }, [page, totalPages]);
 
+  useEffect(() => {
+    const handleResize = () => setIsMobileView(window.innerWidth <= 900);
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  const shownCount = Math.min(page * PAGE_SIZE, totalRows);
+
   return (
     <main className="resultat-page">
       <header className="resultat-page__header">
@@ -76,14 +88,16 @@ export default function ResultatPredit({ selectedDataset, onViewStudentDetails }
 
         <div className="resultat-table">
           {/* Header */}
-          <div className="resultat-row resultat-row--head">
-            <span>Nom élève</span>
-            <span>Moyenne trimestre 1</span>
-            <span>Moyenne trimestre 2</span>
-            <span>Moyenne trimestre 3</span>
-            <span>Résultat prévu</span>
-            <span>Statut</span>
-          </div>
+          {!isMobileView && (
+            <div className="resultat-row resultat-row--head">
+              <span>Nom élève</span>
+              <span>Moyenne trimestre 1</span>
+              <span>Moyenne trimestre 2</span>
+              <span>Moyenne trimestre 3</span>
+              <span>Résultat prévu</span>
+              <span>Statut</span>
+            </div>
+          )}
 
           {loading && (
             <div className="resultat-row">
@@ -106,6 +120,7 @@ export default function ResultatPredit({ selectedDataset, onViewStudentDetails }
           {/* Rows */}
           {rows.map((row, index) => {
             const status = formatStatus(row.statut);
+            const initials = String(row.full_name || "?").trim().charAt(0).toUpperCase();
             return (
             <div
               className="resultat-row"
@@ -120,11 +135,41 @@ export default function ResultatPredit({ selectedDataset, onViewStudentDetails }
               })}
               style={{ cursor: onViewStudentDetails ? 'pointer' : 'default' }}
             >
-              <span>{row.full_name}</span>
-              <span>{row.moyenne_t1}</span>
-              <span>{row.moyenne_t2}</span>
-              <span>{row.moyenne_t3}</span>
-              <span>{row.moyenne_finale_predite}</span>
+              <div className="resultat-mobile-top">
+                <span className="resultat-mobile-avatar" aria-hidden="true">{initials}</span>
+                <strong className="resultat-mobile-name">{row.full_name}</strong>
+                <span className={
+                  status === "Admis(e)" ? "status status--admis" :
+                  status === "Ajourné(e)" ? "status status--ajourn" : ""
+                }>
+                  {status}
+                </span>
+              </div>
+
+              <div className="resultat-mobile-metrics">
+                <div className="resultat-mobile-metric">
+                  <span>Moy. T1</span>
+                  <strong>{row.moyenne_t1}</strong>
+                </div>
+                <div className="resultat-mobile-metric">
+                  <span>Moy. T2</span>
+                  <strong>{row.moyenne_t2}</strong>
+                </div>
+                <div className="resultat-mobile-metric">
+                  <span>Moy. T3</span>
+                  <strong>{row.moyenne_t3}</strong>
+                </div>
+                <div className="resultat-mobile-metric resultat-mobile-metric--pred">
+                  <span>Résultat prévu</span>
+                  <strong>{row.moyenne_finale_predite}</strong>
+                </div>
+              </div>
+
+              <span className="resultat-cell resultat-cell--name">{row.full_name}</span>
+              <span className="resultat-cell">{row.moyenne_t1}</span>
+              <span className="resultat-cell">{row.moyenne_t2}</span>
+              <span className="resultat-cell">{row.moyenne_t3}</span>
+              <span className="resultat-cell">{row.moyenne_finale_predite}</span>
               <span className={
                 status === "Admis(e)"    ? "status status--admis" :
                 status === "Ajourné(e)" ? "status status--ajourn" : ""
@@ -139,6 +184,9 @@ export default function ResultatPredit({ selectedDataset, onViewStudentDetails }
         <div className="resultat-pagination">
           <span className="pagination-info">
             Affichage de {totalRows === 0 ? 0 : ((page - 1) * PAGE_SIZE) + 1} à {Math.min(page * PAGE_SIZE, totalRows)} sur {totalRows} élèves
+          </span>
+          <span className="pagination-info pagination-info--mobile">
+            Affichage de {shownCount} sur {totalRows} élèves
           </span>
           <div className="pagination-controls">
             <button
