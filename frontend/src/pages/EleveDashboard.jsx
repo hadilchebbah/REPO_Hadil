@@ -6,6 +6,8 @@ import EleveProfil             from '../eleve/EleveProfil'
 import EleveNouvellePrediction from '../eleve/EleveNouvellePrediction'
 import EleveHistorique         from '../eleve/EleveHistorique'
 import EleveExporterRapport    from '../eleve/EleveExporterRapport'
+import EleveOrientationBAC     from '../eleve/EleveOrientationBAC'
+import EleveOrientationBEM     from '../eleve/EleveOrientationBEM'
 
 function EleveDashboard() {
   const [activePage,  setActivePage]  = useState('profil')
@@ -42,10 +44,12 @@ function EleveDashboard() {
           onCloseSidebar={handleCloseSidebar}
         />
         <main className="eleve-main">
-          {activePage === 'profil'     && <EleveProfil setActivePage={setActivePage} />}
-          {activePage === 'prediction' && <EleveNouvellePrediction />}
-          {activePage === 'historique' && <EleveHistorique />}
-          {activePage === 'rapport'    && <EleveExporterRapport />}
+          {activePage === 'profil'          && <EleveProfil setActivePage={setActivePage} />}
+          {activePage === 'prediction'      && <EleveNouvellePrediction />}
+          {activePage === 'historique'      && <EleveHistorique />}
+          {activePage === 'rapport'         && <EleveExporterRapport />}
+          {activePage === 'orientation-bac' && <EleveOrientationBAC />}
+          {activePage === 'orientation-bem' && <EleveOrientationBEM />}
         </main>
       </div>
     </div>

@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
 import StatCard from '../../components/admin/StatCard'
 import RecentUsersTable from '../../components/admin/RecentUsersTable'
-import { getStatsGlobales } from '../../services/admin.service'
+import { getStatsGlobales, getUtilisateursRecents } from '../../services/admin.service'
 
 const STATS_DEFAUT = [
-  { label: 'Élèves inscrits',        value: 1284, trend: '48'  },
-  { label: 'Établissements',         value: 42,   trend: '3'   },
-  { label: 'Prédictions admis',      value: 480,  trend: '32'  },
-  { label: 'Prédictions ajournés',   value: 760,  trend: '88'  },
+  { label: 'Élèves inscrits',        value: 1284, trend: '48' },
+  { label: 'Établissements',         value: 42,   trend: '3'  },
+  { label: 'Prédictions admis',      value: 480,  trend: '32' },
+  { label: 'Prédictions ajournés',   value: 760,  trend: '88' },
 ]
 
 const USERS_DEFAUT = [
@@ -20,10 +20,12 @@ const USERS_DEFAUT = [
 ]
 
 export default function DashboardPage() {
-  const [stats,        setStats]        = useState(STATS_DEFAUT)
-  const [loadingStats, setLoadingStats] = useState(true)
-  const [erreur,       setErreur]       = useState(null)
-  const [derniereMaj,  setDerniereMaj]  = useState(new Date())
+  const [stats,         setStats]         = useState(STATS_DEFAUT)
+  const [users,         setUsers]         = useState(USERS_DEFAUT)
+  const [loadingStats,  setLoadingStats]  = useState(true)
+  const [loadingUsers,  setLoadingUsers]  = useState(true)
+  const [erreur,        setErreur]        = useState(null)
+  const [derniereMaj,   setDerniereMaj]   = useState(new Date())
 
   const chargerStats = async () => {
     setLoadingStats(true)
@@ -45,14 +47,29 @@ export default function DashboardPage() {
     }
   }
 
+  const chargerUsers = async () => {
+    setLoadingUsers(true)
+    try {
+      const data = await getUtilisateursRecents()
+      setUsers(data)
+    } catch (err) {
+      console.warn('Utilisateurs récents non disponibles :', err.message)
+      setUsers(USERS_DEFAUT)
+    } finally {
+      setLoadingUsers(false)
+    }
+  }
+
   const actualiser = () => {
     setErreur(null)
     setDerniereMaj(new Date())
     chargerStats()
+    chargerUsers()
   }
 
   useEffect(() => {
     chargerStats()
+    chargerUsers()
   }, [])
 
   return (
@@ -68,7 +85,6 @@ export default function DashboardPage() {
             Bienvenue, voici un aperçu global de la plateforme
           </p>
         </div>
-
         <button
           onClick={actualiser}
           disabled={loadingStats}
@@ -91,8 +107,7 @@ export default function DashboardPage() {
       {erreur && (
         <div style={{
           background: '#fffbeb', border: '1px solid #fcd34d', borderRadius: 10,
-          padding: '10px 16px', marginBottom: 20,
-          fontSize: 13, color: '#92400e',
+          padding: '10px 16px', marginBottom: 20, fontSize: 13, color: '#92400e',
         }}>
           {erreur}
         </div>
@@ -102,14 +117,12 @@ export default function DashboardPage() {
       <div style={{ display: 'flex', gap: 16, marginBottom: 24, flexWrap: 'wrap' }}>
         {loadingStats
           ? Array(4).fill(0).map((_, i) => <SkeletonCard key={i} />)
-          : stats.map((s, i) => (
-              <StatCard key={i} label={s.label} value={s.value} trend={s.trend} />
-            ))
+          : stats.map((s, i) => <StatCard key={i} label={s.label} value={s.value} trend={s.trend} />)
         }
       </div>
 
-      {/* Tableau utilisateurs récents (statique) */}
-      <RecentUsersTable users={USERS_DEFAUT} />
+      {/* Tableau utilisateurs récents */}
+      <RecentUsersTable users={users} loading={loadingUsers} />
 
       {/* Dernière mise à jour */}
       <p style={{ fontSize: 11, color: '#9ca3af', marginTop: 12, textAlign: 'right' }}>

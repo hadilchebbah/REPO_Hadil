@@ -122,3 +122,12 @@ export const creerEtablissement = async ({ nom, email, mot_de_passe, telephone, 
   if (!response.ok) throw new Error(data.message)
   return data.data
 }
+export const getUtilisateursRecents = async () => {
+  const response = await fetch(`${API_URL}/admin/utilisateurs-recents`, {
+    method: 'GET',
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${getToken()}` }
+  })
+  const data = await response.json()
+  if (!response.ok) throw new Error(data.message)
+  return data.data
+}

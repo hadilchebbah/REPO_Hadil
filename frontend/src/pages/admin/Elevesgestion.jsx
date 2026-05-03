@@ -2,25 +2,11 @@ import { useState, useEffect } from 'react'
 import { Trash2, ListRestart } from 'lucide-react'
 import { getEleves, supprimerEleve } from '../../services/admin.service'
 
-// ─── Données fictives si backend pas prêt ────────────────────────────────────
-const ELEVES_DEFAUT = [
-  { id:1,  nom:'Ahmed Benali',    examen:'BAC', sexe:'Masculin', dateNaissance:'15 mai 2006'      },
-  { id:2,  nom:'Fatima Zahra',    examen:'BAC', sexe:'Feminin',  dateNaissance:'20 mars 2008'     },
-  { id:3,  nom:'Youssef Alami',   examen:'BEM', sexe:'Masculin', dateNaissance:'8 novembre 2006'  },
-  { id:4,  nom:'Fatima Zahra',    examen:'BAC', sexe:'Feminin',  dateNaissance:'25 janvier 2009'  },
-  { id:5,  nom:'Amina Belkadi',   examen:'BAC', sexe:'Feminin',  dateNaissance:'12 juillet 2006'  },
-  { id:6,  nom:'Karim Messaoudi', examen:'BEM', sexe:'Masculin', dateNaissance:'3 février 2007'   },
-  { id:7,  nom:'Sara Hamdi',      examen:'BAC', sexe:'Feminin',  dateNaissance:'18 octobre 2007'  },
-  { id:8,  nom:'Mohamed Ouali',   examen:'BAC', sexe:'Masculin', dateNaissance:'7 avril 2008'     },
-  { id:9,  nom:'Nadia Benkhelil', examen:'BEM', sexe:'Feminin',  dateNaissance:'22 juin 2006'     },
-  { id:10, nom:'Bilal Cherif',    examen:'BAC', sexe:'Masculin', dateNaissance:'1 septembre 2008' },
-  { id:11, nom:'Houda Meftah',    examen:'BAC', sexe:'Feminin',  dateNaissance:'14 mars 2007'     },
-  { id:12, nom:'Amine Saadane',   examen:'BEM', sexe:'Masculin', dateNaissance:'29 août 2006'     },
-]
+const PER_PAGE = 10
 
-const PER_PAGE = 5
+const ELEVES_DEFAUT = []
 
-// ─── Icônes examen (identiques à l'original) ─────────────────────────────────
+// ─── Icônes examen ────────────────────────────────────────────────────────────
 const IconBac = () => (
   <div style={{width:28,height:28,borderRadius:6,background:'#1E40AF',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
     <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{width:14,height:14}}>
@@ -37,51 +23,54 @@ const IconBem = () => (
 )
 
 // ─── Adapter la réponse backend → format UI ───────────────────────────────────
-// Backend retourne : { full_name, classe, sexe, date_naissance, utilisateur_id }
-// UI attend        : { id, nom, examen, sexe, dateNaissance }
 function adapterEleve(e) {
+  const rawDate = e.date_naissance || e.dateNaissance
   return {
-    id:            e.utilisateur_id || e.id,
+    id:            e.id_eleve ?? e.id,
     nom:           e.full_name      || e.nom || '—',
-    examen:        e.classe         || e.examen || '—',   // "BAC" ou "BEM" dans le champ classe
-    sexe:          e.sexe           === 'M' ? 'Masculin'
-                 : e.sexe           === 'F' ? 'Feminin'
-                 : e.sexe           || '—',
-    dateNaissance: e.date_naissance || e.dateNaissance || '—',
+    examen:        e.classe         || e.examen || '—',
+    sexe:          e.sexe === 'M' ? 'Masculin'
+                 : e.sexe === 'F' ? 'Feminin'
+                 : e.sexe || '—',
+    dateNaissance: rawDate
+      ? new Date(rawDate).toLocaleDateString('fr-FR')
+      : '—',
   }
 }
 
 export default function ElevesGestion() {
-  // ── États ──────────────────────────────────────────────────────────────────
-  const [eleves,       setEleves]       = useState(ELEVES_DEFAUT)
+  const [eleves,       setEleves]       = useState([])
   const [loading,      setLoading]      = useState(true)
   const [erreur,       setErreur]       = useState(null)
-  const [modeDefaut,   setModeDefaut]   = useState(false)   // true = données fictives
+  const [modeDefaut,   setModeDefaut]   = useState(false)
 
-  // Filtres locaux (UI)
   const [filtreNom,  setFiltreNom]  = useState('')
   const [filtreExam, setFiltreExam] = useState('tous')
   const [filtreSexe, setFiltreSexe] = useState('tous')
   const [filtreDate, setFiltreDate] = useState('toutes')
   const [page,       setPage]       = useState(1)
 
-  // Modal suppression
-  const [confirmSuppr,   setConfirmSuppr]   = useState(null)   // id de l'élève à supprimer
-  const [suppressionEnCours, setSuppEnCours] = useState(false)
+  const [confirmSuppr,       setConfirmSuppr]   = useState(null)
+  const [suppressionEnCours, setSuppEnCours]    = useState(false)
 
-  // ── Charger les élèves depuis le backend ──────────────────────────────────
   const chargerEleves = async () => {
     setLoading(true)
     setErreur(null)
     try {
-      const data = await getEleves({ page: 1, limite: 100 })  // on charge tout, filtre côté UI
+      const data = await getEleves({
+        full_name: filtreNom,
+        classe: filtreExam !== 'tous' ? filtreExam : '',
+        sexe: filtreSexe !== 'tous' ? (filtreSexe === 'Masculin' ? 'M' : 'F') : '',
+        date_naissance: filtreDate !== 'toutes' ? filtreDate : '',
+        page,
+        limite: PER_PAGE,
+      })
       const liste = (data.data || []).map(adapterEleve)
       setEleves(liste)
       setModeDefaut(false)
     } catch (err) {
-      console.warn('Élèves non disponibles :', err.message)
-      setErreur('⚠️ API non disponible — données de démonstration affichées.')
-      setEleves(ELEVES_DEFAUT)
+      console.error('Erreur lors du chargement des élèves :', err.message)
+      setErreur('⚠️ Une erreur est survenue lors de la récupération des données. Veuillez réessayer plus tard.')
       setModeDefaut(true)
     } finally {
       setLoading(false)
@@ -90,7 +79,6 @@ export default function ElevesGestion() {
 
   useEffect(() => { chargerEleves() }, [])
 
-  // ── Réinitialiser les filtres ──────────────────────────────────────────────
   const reinitialiser = () => {
     setFiltreNom('')
     setFiltreExam('tous')
@@ -100,7 +88,6 @@ export default function ElevesGestion() {
     chargerEleves()
   }
 
-  // ── Filtrage local ─────────────────────────────────────────────────────────
   const elvesFiltres = eleves.filter(e => {
     if (filtreNom  && !e.nom.toLowerCase().includes(filtreNom.toLowerCase())) return false
     if (filtreExam !== 'tous'   && e.examen !== filtreExam) return false
@@ -112,14 +99,12 @@ export default function ElevesGestion() {
   const totalPages = Math.ceil(elvesFiltres.length / PER_PAGE)
   const affichees  = elvesFiltres.slice((page - 1) * PER_PAGE, page * PER_PAGE)
 
-  // ── Supprimer un élève ────────────────────────────────────────────────────
   const handleSupprimer = async (id) => {
     setSuppEnCours(true)
     try {
       if (!modeDefaut) {
         await supprimerEleve(id)
       }
-      // Retirer de la liste locale dans les deux cas
       setEleves(prev => prev.filter(e => e.id !== id))
       setConfirmSuppr(null)
     } catch (err) {
@@ -131,14 +116,12 @@ export default function ElevesGestion() {
     }
   }
 
-  // ── Styles réutilisables ──────────────────────────────────────────────────
   const selectStyle = {
     width:'100%', padding:'9px 14px', fontSize:'0.82rem', color:'#1a1a2e',
     background:'#f8faff', border:'1px solid #e5e9f5', borderRadius:8,
     appearance:'none', cursor:'pointer', fontFamily:'Poppins,sans-serif', outline:'none',
   }
 
-  // ── Rendu ─────────────────────────────────────────────────────────────────
   return (
     <div style={{padding:'32px 36px', fontFamily:'Poppins, sans-serif'}}>
 
@@ -184,7 +167,6 @@ export default function ElevesGestion() {
       <div style={{background:'#fff',borderRadius:14,border:'1px solid #e5e9f5',padding:'18px 24px',marginBottom:20,boxShadow:'0 2px 10px rgba(27,42,107,0.06)',display:'flex',alignItems:'flex-end',gap:14,flexWrap:'wrap'}}>
         <span style={{fontWeight:700,fontSize:'0.9rem',color:'#1a1a2e',flexShrink:0,alignSelf:'center'}}>Filtres</span>
 
-        {/* Nom */}
         <div style={{display:'flex',flexDirection:'column',gap:4,flex:1,minWidth:140}}>
           <label style={{fontSize:'0.72rem',color:'#6b7280',fontWeight:500}}>Nom complet</label>
           <input type="text" placeholder="Toutes les noms" value={filtreNom}
@@ -192,7 +174,6 @@ export default function ElevesGestion() {
             style={{...selectStyle, appearance:'auto'}}/>
         </div>
 
-        {/* Examen */}
         <div style={{display:'flex',flexDirection:'column',gap:4,flex:1,minWidth:130}}>
           <label style={{fontSize:'0.72rem',color:'#6b7280',fontWeight:500}}>Type d'examen</label>
           <div style={{position:'relative'}}>
@@ -205,7 +186,6 @@ export default function ElevesGestion() {
           </div>
         </div>
 
-        {/* Sexe */}
         <div style={{display:'flex',flexDirection:'column',gap:4,flex:1,minWidth:130}}>
           <label style={{fontSize:'0.72rem',color:'#6b7280',fontWeight:500}}>Sexe</label>
           <div style={{position:'relative'}}>
@@ -218,7 +198,6 @@ export default function ElevesGestion() {
           </div>
         </div>
 
-        {/* Date naissance */}
         <div style={{display:'flex',flexDirection:'column',gap:4,flex:1,minWidth:130}}>
           <label style={{fontSize:'0.72rem',color:'#6b7280',fontWeight:500}}>Date de naissance</label>
           <div style={{position:'relative'}}>
@@ -233,7 +212,6 @@ export default function ElevesGestion() {
           </div>
         </div>
 
-        {/* Bouton Actualiser */}
         <button
           onClick={reinitialiser}
           style={{display:'flex',alignItems:'center',gap:7,padding:'10px 18px',border:'1.5px solid #e5e9f5',borderRadius:8,background:'#fff',cursor:'pointer',fontFamily:'Poppins,sans-serif',fontSize:'0.83rem',fontWeight:600,color:'#1a1a2e'}}
@@ -245,14 +223,12 @@ export default function ElevesGestion() {
       {/* TABLEAU */}
       <div style={{background:'#fff',borderRadius:14,border:'1px solid #e5e9f5',overflow:'hidden',boxShadow:'0 2px 10px rgba(27,42,107,0.06)'}}>
 
-        {/* Header */}
         <div style={{display:'grid',gridTemplateColumns:'1.5fr 1fr 1fr 1.2fr 0.5fr',background:'#1E40AF',padding:'14px 20px',gap:10}}>
           {['Nom complet','Examen','Sexe','Date de naissance','Action'].map(h=>(
             <span key={h} style={{fontSize:'0.78rem',fontWeight:600,color:'#fff'}}>{h}</span>
           ))}
         </div>
 
-        {/* Skeleton chargement */}
         {loading ? (
           Array(5).fill(0).map((_, i) => (
             <div key={i} style={{display:'grid',gridTemplateColumns:'1.5fr 1fr 1fr 1.2fr 0.5fr',padding:'14px 20px',gap:10,borderBottom:'1px solid #f0f4ff',alignItems:'center',animation:'pulse 1.5s ease-in-out infinite'}}>
@@ -288,7 +264,6 @@ export default function ElevesGestion() {
           </div>
         ))}
 
-        {/* Pagination */}
         {!loading && elvesFiltres.length > 0 && (
           <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'14px 20px',borderTop:'1px solid #f0f4ff'}}>
             <span style={{fontSize:'0.78rem',color:'#6b7280'}}>

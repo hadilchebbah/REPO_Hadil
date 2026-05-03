@@ -43,8 +43,35 @@ const updateEtablissement = async (id_etab, nom, adresse, wilaya, telephone, typ
   )
 }
 
-const deleteEtablissement = async (id_etab) => {
+// ✅ FIX : supprime via utilisateur_id (ce que le frontend envoie)
+// et supprime aussi de Utilisateur après
+const deleteEtablissement = async (utilisateur_id) => {
+  // 1. Récupérer id_etab pour supprimer les dépendances (FK)
+  const [rows] = await pool.query(
+    `SELECT id_etab FROM Etablissement WHERE utilisateur_id = ?`, [utilisateur_id]
+  )
+  if (rows.length === 0) return 0
+
+  const id_etab = rows[0].id_etab
+
+  // 2. Supprimer les dépendances liées à id_etab (FK constraints)
+  await pool.query(`DELETE FROM Statistique          WHERE id_etab = ?`, [id_etab])
+  await pool.query(`DELETE FROM Rapport              WHERE id_etab = ?`, [id_etab])
+
+  // Pour Dataset : supprimer d'abord PredictionEtablissement qui référence Dataset
+  const [datasets] = await pool.query(`SELECT dataset_id FROM Dataset WHERE id_etab = ?`, [id_etab])
+  for (const ds of datasets) {
+    await pool.query(`DELETE FROM PredictionEtablissement WHERE id_dataset = ?`, [ds.dataset_id])
+  }
+  await pool.query(`DELETE FROM Dataset WHERE id_etab = ?`, [id_etab])
+
+  // 3. Supprimer de Etablissement
   await pool.query(`DELETE FROM Etablissement WHERE id_etab = ?`, [id_etab])
+
+  // 4. Supprimer de Utilisateur
+  await pool.query(`DELETE FROM Utilisateur WHERE utilisateur_id = ?`, [utilisateur_id])
+
+  return 1
 }
 
 module.exports = {
@@ -55,7 +82,7 @@ module.exports = {
   updateEtablissement,
   deleteEtablissement,
   // Backwards-compatible aliases expected by services
-  creerEtablissement: createEtablissement,
+  creerEtablissement:    createEtablissement,
   modifierEtablissement: updateEtablissement,
-  supprimerEtablissement: deleteEtablissement
+  supprimerEtablissement: deleteEtablissement,
 }

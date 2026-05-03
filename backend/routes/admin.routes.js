@@ -6,6 +6,8 @@ const {
   ajouterModeleHandler
 } = require('../controllers/admin.controller')
 const { authMiddleware } = require('../middlewares/auth.middleware')
+const { getUtilisateursRecentsHandler } = require('../controllers/admin.controller')
+
 
 // GET  /api/admin/modeles          → lister tous les modèles
 // POST /api/admin/modeles          → ajouter un nouveau modèle
@@ -14,5 +16,6 @@ const { authMiddleware } = require('../middlewares/auth.middleware')
 router.get('/modeles',              authMiddleware, listerModelesHandler)
 router.post('/modeles',             authMiddleware, ajouterModeleHandler)
 router.put('/modeles/:id/activer',  authMiddleware, choisirModeleHandler)
+router.get('/utilisateurs-recents', authMiddleware, getUtilisateursRecentsHandler)
 
 module.exports = router

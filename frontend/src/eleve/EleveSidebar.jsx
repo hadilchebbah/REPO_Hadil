@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { getProfil } from '../services/user.service'
 
 function EleveSidebar({ activePage, setActivePage, sidebarOpen = false, onCloseSidebar }) {
-  const [showLogout, setShowLogout] = useState(false)
+  const [showLogout,    setShowLogout]    = useState(false)
+  const [currentNiveau, setCurrentNiveau] = useState('BAC')
   const navigate = useNavigate()
 
   const handleDeconnexion = () => {
@@ -10,13 +12,46 @@ function EleveSidebar({ activePage, setActivePage, sidebarOpen = false, onCloseS
     navigate('/')
   }
 
-  // ── Fix : navigation d'abord, fermeture après petit délai
   const handlePageChange = (page) => {
     setActivePage(page)
     setTimeout(() => {
       if (onCloseSidebar) onCloseSidebar()
     }, 10)
   }
+
+  // ── Au montage : appel API profil pour obtenir la vraie classe (BEM ou BAC)
+  // Même logique que EleveProfil.jsx → résultat garanti correct
+  useEffect(() => {
+    const chargerNiveau = async () => {
+      try {
+        const result = await getProfil()
+        const classe = result?.data?.classe || result?.data?.niveau || 'BAC'
+        setCurrentNiveau(classe)
+        // Sync localStorage pour cohérence
+        const u = JSON.parse(localStorage.getItem('user') || '{}')
+        if (u.classe !== classe) {
+          localStorage.setItem('user', JSON.stringify({ ...u, classe }))
+        }
+      } catch {
+        // Fallback localStorage si l'API échoue
+        const u = JSON.parse(localStorage.getItem('user') || '{}')
+        setCurrentNiveau(u.classe || u.niveau || 'BAC')
+      }
+    }
+
+    chargerNiveau()
+
+    // Réagir aux mises à jour de profil dans le même onglet
+    const onStorage = () => {
+      const u = JSON.parse(localStorage.getItem('user') || '{}')
+      if (u.classe) setCurrentNiveau(u.classe)
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
+
+  const orientationPage  = currentNiveau === 'BEM' ? 'orientation-bem' : 'orientation-bac'
+  const orientationLabel = currentNiveau === 'BEM' ? 'Orientation après BEM' : 'Orientation après BAC'
 
   return (
     <>
@@ -113,6 +148,20 @@ function EleveSidebar({ activePage, setActivePage, sidebarOpen = false, onCloseS
               <polyline points="16 7 22 7 22 13"/>
             </svg>
             Nouvelle prédiction
+          </button>
+
+          {/* ===== S'orienter — label dynamique BEM / BAC ===== */}
+          <button
+            type="button"
+            className={`esidebar-item ${activePage === orientationPage ? 'active' : ''}`}
+            onClick={() => handlePageChange(orientationPage)}
+          >
+            <svg className="eico" viewBox="0 0 24 24" fill="none"
+              stroke="#38BDF8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <polygon points="16.24,7.76 14.12,14.12 7.76,16.24 9.88,9.88"/>
+            </svg>
+            {orientationLabel}
           </button>
 
           <button
