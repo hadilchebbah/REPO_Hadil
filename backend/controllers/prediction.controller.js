@@ -1,6 +1,7 @@
+const fs = require('fs')
 const { saisirNotes, consulterNotes, modifierNotes,
         genererPrediction, historiqueEleve,
-        supprimerPrediction }  = require('../services/prediction.service')
+        supprimerPrediction, exporterHistoriquePredictionsPDF }  = require('../services/prediction.service')
 
 const saisirNotesHandler = async (req, res) => {
   const utilisateur_id = req.user.utilisateur_id

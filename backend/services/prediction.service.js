@@ -1,8 +1,9 @@
 const { createNotes, findNotesByEleve, updateNotes }      = require('../models/notes.model')
 const { findEleveByUtilisateurId }                        = require('../models/eleve.model')
 const { findPredictionsByEleve, deletePrediction,
-        findPredictionById, createPrediction }            = require('../models/prediction.model')
+        findPredictionById, createPrediction, getAllPredictionsByEleve } = require('../models/prediction.model')
 const { getModeleActif, appellerML }                      = require('./ml.service')
+const { exporterPDF }                                      = require('../utils/exportFile.utils')
 
 // ─── saisirNotes ─────────────────────────────────────────────────────────────
 const saisirNotes = async ({ utilisateur_id, type_examen, moyenne_t1, moyenne_t2, moyenne_t3 }) => {
