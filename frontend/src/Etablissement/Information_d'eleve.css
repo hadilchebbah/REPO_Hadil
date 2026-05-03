@@ -95,7 +95,6 @@
 	padding: 16px 20px 14px;
 }
 
-
 .student-card--exam {
 	padding: 14px 20px;
 	margin-top: 2px;
@@ -424,6 +423,7 @@
 	flex-shrink: 0;
 }
 
+/* ── DESKTOP breakpoints (unchanged) ── */
 @media (max-width: 1200px) {
 	.student-grid {
 		grid-template-columns: 1fr;
@@ -462,17 +462,20 @@
 	}
 
 	.personal-card__body {
-		grid-template-columns: 1fr;
+		grid-template-columns: 88px 1fr;
+		gap: 12px;
+		align-items: center;
 		justify-items: start;
 	}
 
 	.student-avatar {
-		width: 120px;
-		height: 124px;
+		width: 88px;
+		height: 88px;
+		border-radius: 12px;
 	}
 
 	.personal-details h3 {
-		font-size: 28px;
+		font-size: 20px;
 	}
 
 	.detail-line,
@@ -483,8 +486,7 @@
 	}
 
 	.prediction-score {
-		grid-template-columns: 1fr;
-		justify-items: start;
+		grid-template-columns: 136px minmax(0, 1fr);
 	}
 
 	.result-date {
@@ -500,82 +502,6 @@
 		font-size: 28px;
 	}
 
-
-@media (max-width: 640px) {
-	.student-page {
-		padding: 12px;
-	}
-
-	.student-header {
-		flex-direction: column;
-		gap: 10px;
-	}
-
-	.student-header__text h1 {
-		font-size: 28px;
-	}
-
-	.student-header__text p {
-		font-size: 14px;
-		line-height: 1.4;
-	}
-
-	.student-card--personal,
-	.student-card--exam,
-	.student-card--result {
-		padding: 12px;
-	}
-
-	.personal-card__body {
-		grid-template-columns: 1fr;
-		justify-items: start;
-	}
-
-	.student-avatar {
-		width: 100%;
-		max-width: 180px;
-		height: 180px;
-	}
-
-	.personal-details h3 {
-		font-size: 24px;
-	}
-
-	.detail-line,
-	.exam-row,
-	.result-block,
-	.confidence-card__head,
-	.result-date {
-		font-size: 13px;
-	}
-
-	.exam-row--sub {
-		padding-left: 0;
-	}
-
-	.exam-row {
-		gap: 10px;
-	}
-
-	.result-header {
-		flex-direction: column;
-		align-items: flex-start;
-	}
-
-	.score-ring {
-		width: 96px;
-		height: 96px;
-	}
-
-	.score-ring__inner {
-		font-size: 24px;
-	}
-
-	.success-banner,
-	.prediction-note {
-		padding: 12px;
-	}
-}
 	.exam-row--sub {
 		padding-left: 18px;
 	}
@@ -594,5 +520,218 @@
 
 	.success-banner strong {
 		font-size: 14px;
+	}
+}
+
+@media (max-width: 420px) {
+	.personal-card__body {
+		grid-template-columns: 72px 1fr;
+		gap: 10px;
+	}
+
+	.student-avatar {
+		width: 72px;
+		height: 72px;
+		border-radius: 10px;
+	}
+
+	.personal-details h3 {
+		font-size: 18px;
+	}
+}
+
+/* ══════════════════════════════════════════════
+   MOBILE ≤ 640px  —  fixes only, no desktop touch
+   ══════════════════════════════════════════════ */
+@media (max-width: 640px) {
+	.student-page {
+		padding: 12px;
+	}
+
+	/* ── Header ── */
+	.student-header {
+		flex-direction: row;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.student-header__text h1 {
+		font-size: 20px;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+	}
+
+	.student-header__text p {
+		font-size: 13px;
+		line-height: 1.4;
+		margin-top: 4px;
+	}
+
+	/* ── Cards padding ── */
+	.student-card--personal,
+	.student-card--exam,
+	.student-card--result {
+		padding: 12px;
+	}
+
+	/* ── FIX 1: card title — icon + h2 stay side-by-side, smaller font ── */
+	.student-card-title-row {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		gap: 7px;
+		margin-bottom: 10px;
+	}
+
+	.student-card-title-row h2 {
+		font-size: 15px;
+		font-weight: 600;
+		line-height: 1.1;
+	}
+
+	.student-card-title-icon {
+		width: 18px;
+		height: 18px;
+		flex-shrink: 0;
+	}
+
+	.student-card-title-icon svg {
+		width: 18px;
+		height: 18px;
+	}
+
+	/* ── Personal card body ── */
+	.personal-card__body {
+		grid-template-columns: 72px 1fr;
+		gap: 10px;
+		align-items: center;
+	}
+
+	.student-avatar {
+		width: 72px;
+		height: 72px;
+		border-radius: 12px;
+	}
+
+	.personal-details h3 {
+		font-size: 16px;
+		font-weight: 600;
+		margin-bottom: 3px;
+	}
+
+	.detail-line {
+		font-size: 12px;
+		gap: 4px;
+		line-height: 1.4;
+	}
+
+	/* ── Exam rows ── */
+	.exam-row {
+		font-size: 13px;
+		gap: 8px;
+		padding: 7px 0;
+	}
+
+	.exam-row--sub {
+		padding-left: 0;
+	}
+
+	/* ── Result card header ── */
+	.result-header {
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+	}
+
+	.result-date {
+		font-size: 12px;
+	}
+
+	/* ── FIX 2: score circle + mention/statut side-by-side ── */
+	.prediction-score {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		gap: 16px;
+		padding: 10px 0 10px;
+	}
+
+	.score-ring {
+		width: 88px;
+		height: 88px;
+		flex-shrink: 0;
+	}
+
+	.score-ring__inner {
+		font-size: 22px;
+	}
+
+	.prediction-meta {
+		gap: 10px;
+	}
+
+	.result-block {
+		font-size: 13px;
+		gap: 4px;
+		flex-wrap: nowrap;
+		align-items: baseline;
+	}
+
+	.result-block strong {
+		font-size: 15px;
+	}
+
+	.result-mention {
+		font-size: 15px !important;
+	}
+
+	.result-status--admis,
+	.result-status--ajourne {
+		font-size: 15px !important;
+	}
+
+	/* ── Confidence ── */
+	.confidence-card {
+		padding: 10px 0 6px;
+	}
+
+	.confidence-card__head {
+		font-size: 13px;
+	}
+
+	.confidence-card__head strong {
+		font-size: 14px;
+	}
+
+	.confidence-scale {
+		font-size: 12px;
+	}
+
+	/* ── Banners ── */
+	.success-banner {
+		margin-top: 14px;
+		padding: 10px 12px;
+		gap: 10px;
+	}
+
+	.success-banner strong {
+		font-size: 13px;
+	}
+
+	.success-banner p {
+		font-size: 12px;
+	}
+
+	.success-banner__icon {
+		width: 24px;
+		height: 24px;
+	}
+
+	.prediction-note {
+		margin-top: 12px;
+		padding: 10px 12px;
+		font-size: 12px;
+		gap: 8px;
 	}
 }

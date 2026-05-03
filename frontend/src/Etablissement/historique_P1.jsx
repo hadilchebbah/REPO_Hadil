@@ -32,7 +32,7 @@ const IconFileSmall = () => (
 	</svg>
 );
 
-export default function HistoriqueP1({ onViewDetails }) {
+export default function HistoriqueP1({ onViewDetails, onBack }) {
 	const [rows, setRows] = useState([]);
 	const [filters, setFilters] = useState({
 		fileName: "",
@@ -45,6 +45,9 @@ export default function HistoriqueP1({ onViewDetails }) {
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState("");
 	const [reloadKey, setReloadKey] = useState(0);
+	const [isMobileView, setIsMobileView] = useState(() =>
+		typeof window !== "undefined" ? window.innerWidth <= 640 : false
+	);
 	const tableRef = useRef(null);
 	const filteredRows = rows;
 
@@ -95,6 +98,13 @@ export default function HistoriqueP1({ onViewDetails }) {
 	useEffect(() => {
 		tableRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 	}, [safePage]);
+
+	useEffect(() => {
+		const handleResize = () => setIsMobileView(window.innerWidth <= 640);
+		handleResize();
+		window.addEventListener("resize", handleResize);
+		return () => window.removeEventListener("resize", handleResize);
+	}, []);
 
 	const handleFilterChange = (event) => {
 		const { name, value } = event.target;
@@ -159,12 +169,46 @@ export default function HistoriqueP1({ onViewDetails }) {
 		return "status--pending";
 	};
 
+	const renderStatusIcon = (status) => {
+		if (status === "Complété") {
+			return (
+				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+					<path d="M20 6L9 17l-5-5" />
+				</svg>
+			);
+		}
+
+		if (status === "Erreur") {
+			return (
+				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+					<circle cx="12" cy="12" r="10" />
+					<path d="M15 9l-6 6" />
+					<path d="M9 9l6 6" />
+				</svg>
+			);
+		}
+
+		return (
+			<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+				<circle cx="12" cy="12" r="10" />
+				<path d="M12 6v6l4 2" />
+			</svg>
+		);
+	};
+
 	return (
 		<main className="historique-page">
 			<section className="historique-content">
 				<div className="historique-heading">
-					<h1>Historique des prédictions</h1>
-					<p>Consultez l'historique complet de vos datasets importés et vos prédictions</p>
+					<button type="button" className="historique-back-button" aria-label="Retour" onClick={onBack}>
+						<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+							<polyline points="15 18 9 12 15 6" />
+						</svg>
+					</button>
+					<div className="historique-heading__text">
+						<h1>Historique des prédictions</h1>
+						<p>Consultez l'historique complet de vos datasets importés et vos prédictions</p>
+					</div>
 				</div>
 
 				{/* ── Filters ── */}
@@ -197,6 +241,7 @@ export default function HistoriqueP1({ onViewDetails }) {
 
 				{/* ── Table ── */}
 				<section className="table-card" ref={tableRef}>
+					{!isMobileView && (
 					<div className="table-wrapper">
 						<table className="data-table">
 							<thead>
@@ -249,21 +294,7 @@ export default function HistoriqueP1({ onViewDetails }) {
 										{/* Status */}
 										<td>
 											<span className={`status-badge ${getStatusClass(row.statut)}`}>
-												{formatStatus(row.statut) === "Complété" && (
-													<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-														<path d="M20 6L9 17l-5-5" />
-													</svg>
-												)}
-												{formatStatus(row.statut) === "Erreur" && (
-													<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-														<circle cx="12" cy="12" r="10" /><path d="M15 9l-6 6" /><path d="M9 9l6 6" />
-													</svg>
-												)}
-												{formatStatus(row.statut) === "En cours" && (
-													<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-														<circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" />
-													</svg>
-												)}
+												{renderStatusIcon(formatStatus(row.statut))}
 												{formatStatus(row.statut)}
 											</span>
 										</td>
@@ -303,6 +334,75 @@ export default function HistoriqueP1({ onViewDetails }) {
 							</tbody>
 						</table>
 					</div>
+					)}
+
+					{isMobileView && (
+						<div className="mobile-history-list">
+							{loading && <p className="mobile-history-state">Chargement...</p>}
+							{error && !loading && <p className="mobile-history-state mobile-history-state--error">{error}</p>}
+							{!loading && !error && visibleRows.length === 0 && (
+								<p className="mobile-history-state">Aucun dataset trouvé</p>
+							)}
+
+							{visibleRows.map((row) => {
+								const status = formatStatus(row.statut);
+								return (
+									<div className="mobile-history-item" key={row.dataset_id}>
+										<span className="file-icon mobile-file-icon"><IconFileSmall /></span>
+
+										<div className="mobile-history-body">
+											<p className="mobile-history-name">{row.nom_fichier}</p>
+											<div className="mobile-history-meta">
+												<span className={`format-badge ${String(row.format_fichier || "").toUpperCase() === "CSV" ? "badge--csv" : "badge--excel"}`}>{row.format_fichier}</span>
+												<span>{formatDate(row.date_importation)}</span>
+												<span>{row.nombre_eleves} élèves</span>
+											</div>
+										</div>
+
+										<div className="mobile-history-actions">
+											<span className={`status-badge ${getStatusClass(row.statut)}`}>
+												{renderStatusIcon(status)}
+												{status}
+											</span>
+											<button
+												type="button"
+												className="link-action mobile-link-action"
+												onClick={() => onViewDetails({
+													dataset_id: row.dataset_id,
+													fileName: row.nom_fichier,
+													format: row.format_fichier,
+													importedAt: row.date_importation,
+													students: row.nombre_eleves,
+													status: row.statut,
+												})}
+											>
+												<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+													<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" />
+													<circle cx="12" cy="12" r="3" />
+												</svg>
+												Détails
+											</button>
+										</div>
+
+										<button
+											type="button"
+											className="icon-danger mobile-delete"
+											aria-label="Supprimer"
+											onClick={() => handleDeleteRow(row.dataset_id)}
+										>
+											<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+												<path d="M3 6h18" />
+												<path d="M8 6V4h8v2" />
+												<path d="M19 6l-1 14H6L5 6" />
+												<path d="M10 11v6" />
+												<path d="M14 11v6" />
+											</svg>
+										</button>
+									</div>
+								);
+							})}
+						</div>
+					)}
 
 					<div className="table-footer">
 						<span>
