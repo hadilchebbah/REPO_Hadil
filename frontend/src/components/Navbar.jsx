@@ -73,6 +73,12 @@ function Navbar() {
             onClick={e => handleNavClick(e, 'contact')}
           >Contact</a>
         </li>
+        <li className="mobile-login-item">
+          <a
+            href="/login"
+            onClick={() => setMobileOpen(false)}
+          >Se connecter</a>
+        </li>
       </ul>
 
       <a href="/login" className="btn-login">Se connecter</a>

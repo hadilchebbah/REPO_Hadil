@@ -184,6 +184,10 @@
 	overflow-x: auto;
 }
 
+.mobile-history-list {
+	display: none;
+}
+
 /* ── The actual table ── */
 .data-table {
 	width: 100%;
@@ -393,72 +397,155 @@
 }
 
 @media (max-width: 640px) {
-	.data-table thead { display: none; }
+	.historique-page {
+		padding: 10px;
+	}
 
-	.table-wrapper {
-		overflow-x: visible;
+	.historique-back-button {
+		display: none;
+	}
+
+	.historique-heading {
+		padding: 6px 0 14px;
+	}
+
+	.historique-heading h1 {
+		font-size: 30px;
+		line-height: 1.04;
+		font-weight: 600;
+		white-space: nowrap;
+	}
+
+	.historique-heading p {
+		font-size: 12px;
+		line-height: 1.45;
+	}
+
+	.filters-card {
+		margin-top: 14px;
+		border-radius: 14px;
+	}
+
+	.filters-card__header {
+		padding: 14px 14px 12px;
+	}
+
+	.filters-card__header h2 {
+		font-size: 13px;
+	}
+
+	.filters-card__header span {
+		font-size: 10px;
+	}
+
+	.reset-button {
+		padding: 0;
+		background: transparent;
+		box-shadow: none;
+		font-size: 10px;
+		gap: 4px;
+	}
+
+	.reset-button:hover {
+		transform: none;
+		background: transparent;
+		box-shadow: none;
+	}
+
+	.filters-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 10px;
+		padding: 10px 12px 14px;
+	}
+
+	.filter-field {
+		gap: 4px;
+	}
+
+	.filter-field__label {
+		font-size: 11px;
+	}
+
+	.filter-field input {
+		height: 38px;
+		font-size: 12px;
+		padding: 0 12px;
+	}
+
+	.filter-field:nth-child(3) {
+		grid-column: 1 / span 1;
 	}
 
 	.table-card {
 		border-radius: 14px;
+		margin-top: 14px;
 	}
 
-	.data-table {
-		table-layout: auto;
+	.table-wrapper {
+		display: none;
 	}
 
-	.data-table tbody td {
+	.mobile-history-list {
 		display: block;
-		height: auto;
-		padding: 0;
-		border: none;
 	}
-	.data-table tbody tr {
+
+	.mobile-history-item {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		grid-template-areas:
-			"name date"
-			"format format"
-			"students status"
-			"actions actions";
-		gap: 8px 10px;
-		padding: 14px 14px 12px;
-		margin: 0;
+		grid-template-columns: auto minmax(0, 1fr) auto auto;
+		gap: 10px;
+		padding: 14px 12px;
 		border-bottom: 1px solid #e8edf5;
 		align-items: center;
 	}
 
-	.data-table tbody td:nth-child(1) {
-		grid-area: name;
+	.mobile-history-item:last-child {
+		border-bottom: none;
 	}
 
-	.data-table tbody td:nth-child(2) {
-		grid-area: format;
-		justify-self: start;
+	.mobile-file-icon {
+		width: 36px;
+		height: 36px;
+		border-radius: 10px;
 	}
 
-	.data-table tbody td:nth-child(3) {
-		grid-area: date;
-		justify-self: end;
-		color: #64748b;
-		font-size: 0.8rem;
+	.mobile-history-body {
+		min-width: 0;
+	}
+
+	.mobile-history-name {
+		margin: 0;
+		font-size: 14px;
+		font-weight: 600;
+		color: #1f2d44;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.mobile-history-meta {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin-top: 6px;
+		color: #6b778b;
+		font-size: 11px;
 		white-space: nowrap;
 	}
 
-	.data-table tbody td:nth-child(4) {
-		grid-area: students;
-		color: #475569;
-		font-size: 0.82rem;
+	.mobile-history-actions {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: 8px;
 	}
 
-	.data-table tbody td:nth-child(5) {
-		grid-area: status;
-		justify-self: end;
+	.mobile-link-action {
+		font-size: 11px;
+		gap: 4px;
 	}
 
-	.data-table tbody td:nth-child(6) {
-		grid-area: actions;
-		padding-top: 4px;
+	.mobile-delete {
+		align-self: center;
 	}
 
 	.file-cell {
@@ -483,8 +570,12 @@
 
 	.format-badge,
 	.status-badge {
-		font-size: 0.76rem;
+		font-size: 11px;
 		padding: 4px 9px;
+	}
+
+	.mobile-history-meta .format-badge {
+		padding: 2px 8px;
 	}
 
 	.action-cell {
@@ -505,5 +596,32 @@
 	.link-action svg {
 		width: 15px;
 		height: 15px;
+	}
+
+	.table-footer {
+		align-items: center;
+		text-align: center;
+		padding: 12px;
+	}
+
+	.table-footer > span {
+		font-size: 10px;
+	}
+
+	.pagination {
+		width: 100%;
+		justify-content: center;
+	}
+
+	.page-nav,
+	.page-number {
+		height: 36px;
+		font-size: 11px;
+		border-radius: 10px;
+		min-width: 36px;
+	}
+
+	.page-nav {
+		padding: 0 12px;
 	}
 }
