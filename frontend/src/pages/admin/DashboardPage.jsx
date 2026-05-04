@@ -5,10 +5,10 @@ import RecentUsersTable from '../../components/admin/RecentUsersTable'
 import { getStatsGlobales, getUtilisateursRecents } from '../../services/admin.service'
 
 const STATS_DEFAUT = [
-  { label: 'Élèves inscrits',        value: 1284, trend: '48' },
-  { label: 'Établissements',         value: 42,   trend: '3'  },
-  { label: 'Prédictions admis',      value: 480,  trend: '32' },
-  { label: 'Prédictions ajournés',   value: 760,  trend: '88' },
+  { label: 'Élèves inscrits',        value: 1284 },
+  { label: 'Établissements',         value: 42   },
+  { label: 'Prédictions admis',      value: 480  },
+  { label: 'Prédictions ajournés',   value: 760  },
 ]
 
 const USERS_DEFAUT = [
@@ -32,10 +32,10 @@ export default function DashboardPage() {
     try {
       const data = await getStatsGlobales()
       setStats([
-        { label: 'Élèves inscrits',      value: data.total_eleves        ?? 0, trend: String(data.delta_eleves   ?? 0) },
-        { label: 'Établissements',       value: data.total_etablissements ?? 0, trend: String(data.delta_etab     ?? 0) },
-        { label: 'Prédictions admis',    value: data.admis               ?? 0, trend: String(data.delta_admis    ?? 0) },
-        { label: 'Prédictions ajournés', value: data.ajournes            ?? 0, trend: String(data.delta_ajournes ?? 0) },
+        { label: 'Élèves inscrits',      value: data.total_eleves        ?? 0 },
+        { label: 'Établissements',       value: data.total_etablissements ?? 0 },
+        { label: 'Prédictions admis',    value: data.admis               ?? 0 },
+        { label: 'Prédictions ajournés', value: data.ajournes            ?? 0 },
       ])
       setErreur(null)
     } catch (err) {
@@ -117,7 +117,7 @@ export default function DashboardPage() {
       <div style={{ display: 'flex', gap: 16, marginBottom: 24, flexWrap: 'wrap' }}>
         {loadingStats
           ? Array(4).fill(0).map((_, i) => <SkeletonCard key={i} />)
-          : stats.map((s, i) => <StatCard key={i} label={s.label} value={s.value} trend={s.trend} />)
+          : stats.map((s, i) => <StatCard key={i} label={s.label} value={s.value} />)
         }
       </div>
 

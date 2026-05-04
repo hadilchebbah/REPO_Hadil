@@ -29,37 +29,35 @@ function DonutChart({ percentage, color, trackColor, size = 180, strokeWidth = 1
 }
 
 // ─── Mini Bar Chart ───────────────────────────────────────────────────────────
-const BAR_DATA = [
-  { x: 5,    value: 3,  color: "#F59E0B" },
-  { x: 10,   value: 8,  color: "#F59E0B" },
-  { x: 11.5, value: 14, color: "#22C55E" },
-  { x: 13,   value: 22, color: "#22C55E" },
-  { x: 14.5, value: 18, color: "#22C55E" },
-  { x: 20,   value: 5,  color: "#22C55E" },
-];
-
-function BarChart() {
+function BarChart({ admis = 0, ajournes = 0 }) {
   const [animated, setAnimated] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => setAnimated(true), 300);
     return () => clearTimeout(t);
   }, []);
 
-  const maxVal = 24;
+  const barData = [
+    { x: "Admis",     value: admis,    color: "#22C55E" },
+    { x: "Ajournés",  value: ajournes, color: "#F59E0B" },
+  ];
+
+  const maxVal = Math.max(admis, ajournes, 1);
   const chartH = 100;
   const chartW = 280;
-  const barW = 28;
-  const gap = chartW / BAR_DATA.length;
+  const barW = 60;
+  const gap = chartW / barData.length;
+
+  const yLabels = [maxVal, Math.round(maxVal * 0.75), Math.round(maxVal * 0.5), Math.round(maxVal * 0.25), 0];
 
   return (
     <div style={{ position: "relative", width: "100%" }}>
       <div style={{ position: "absolute", left: 0, top: 0, bottom: 24, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-        {[24, 18, 12, 6, 0].map((v) => (
+        {yLabels.map((v) => (
           <span key={v} style={{ fontSize: 10, color: "#94A3B8" }}>{v}</span>
         ))}
       </div>
       <svg width="100%" viewBox={`0 0 ${chartW} ${chartH + 24}`} style={{ marginLeft: 24 }}>
-        {BAR_DATA.map((bar, i) => {
+        {barData.map((bar, i) => {
           const barH = animated ? (bar.value / maxVal) * chartH : 0;
           const x = i * gap + gap / 2 - barW / 2;
           const y = chartH - barH;
@@ -173,6 +171,8 @@ export default function StatistiquesGlobales() {
   const [exportingPdf,   setExportingPdf]   = useState(false);
   const [exportingExcel, setExportingExcel] = useState(false);
   const [exportError,    setExportError]    = useState(null);
+
+
 
   // ── Chargement des stats
   useEffect(() => {
@@ -336,7 +336,7 @@ export default function StatistiquesGlobales() {
           </ul>
         </div>
         <div style={styles.analysisRight}>
-          <BarChart />
+          <BarChart admis={admis} ajournes={ajournes} />
         </div>
       </div>
 
@@ -359,11 +359,6 @@ export default function StatistiquesGlobales() {
         </button>
       </div>
 
-      {/* ── Annual report button ─────────────────────────────────────── */}
-      <button style={styles.btnAnnual} onClick={() => alert("Rapport annuel 2025 — fonctionnalité à connecter")}>
-        <span style={styles.btnAnnualYear}>2025</span>
-        <span style={styles.btnAnnualText}>Générer rapport annuel</span>
-      </button>
     </div>
   );
 }
@@ -396,7 +391,4 @@ const styles = {
   exportRow: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 16 },
   btnPdf: { display: "flex", alignItems: "center", justifyContent: "center", gap: 12, padding: "16px", background: "#FEF2F2", border: "1.5px solid #FECACA", borderRadius: 12, color: "#EF4444", fontSize: 15, fontWeight: 700, cursor: "pointer", transition: "background 0.15s" },
   btnExcel: { display: "flex", alignItems: "center", justifyContent: "center", gap: 12, padding: "16px", background: "#F0FDF4", border: "1.5px solid #BBF7D0", borderRadius: 12, color: "#16A34A", fontSize: 15, fontWeight: 700, cursor: "pointer", transition: "background 0.15s" },
-  btnAnnual: { width: "100%", display: "flex", alignItems: "center", background: "#1D3CB0", border: "none", borderRadius: 12, cursor: "pointer", overflow: "hidden", padding: 0, transition: "opacity 0.15s" },
-  btnAnnualYear: { background: "#1563E0", color: "#fff", fontSize: 22, fontWeight: 800, padding: "20px 28px", flexShrink: 0 },
-  btnAnnualText: { color: "#fff", fontSize: 18, fontWeight: 600, flex: 1, textAlign: "center" },
 };

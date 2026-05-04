@@ -43,13 +43,12 @@ export default function EtabGestion() {
     const adresse = e.adresse || ''
     const wilaya  = e.wilaya  || ''
     const tel     = e.telephone || e.tel || ''
-    const type    = e.type    || ''
 
     if (filtreNom  && !nom.toLowerCase().includes(filtreNom.toLowerCase()))       return false
     if (filtreAdr  && !adresse.toLowerCase().includes(filtreAdr.toLowerCase()))   return false
     if (filtreWil  && !wilaya.toLowerCase().includes(filtreWil.toLowerCase()))    return false
     if (filtreTel  && !tel.includes(filtreTel))                                   return false
-    if (filtreType !== 'Tous' && !type.toUpperCase().includes(filtreType.toUpperCase())) return false
+    const rawType = (e.type || '').toUpperCase(); const normType = (rawType === 'LYCEE' || rawType === 'LYCÉE') ? 'Lycée' : rawType === 'CEM' ? 'CEM' : e.type || ''; if (filtreType !== 'Tous' && normType !== filtreType) return false
     return true
   })
 

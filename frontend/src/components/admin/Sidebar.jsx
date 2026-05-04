@@ -17,27 +17,17 @@ const menuConfig = [
     section: "GESTION",
     items: [
       {
-        label: "Gestion utilisateurs",
-        icon: Users,
-        key: "users",
+        label: "Élèves",
+        icon: GraduationCap,
+        key: "eleves-chercher",
+      },
+      {
+        label: "Établissement",
+        icon: Building2,
+        key: "etablissement",
         children: [
-          {
-            label: "Élèves",
-            icon: GraduationCap,
-            key: "eleves",
-            children: [
-              { label: "Chercher & Supprimer", icon: UserX, key: "eleves-chercher" },
-            ],
-          },
-          {
-            label: "Établissement",
-            icon: Building2,
-            key: "etablissement",
-            children: [
-              { label: "Chercher & Supprimer",           icon: UserX,   key: "etab-chercher" },
-              { label: "Création de compte",             icon: UserPlus, key: "etab-creation" },
-            ],
-          },
+          { label: "Chercher & Supprimer", icon: UserX,    key: "etab-chercher" },
+          { label: "Création de compte",   icon: UserPlus, key: "etab-creation" },
         ],
       },
     ],
@@ -53,7 +43,7 @@ const menuConfig = [
 
 function MenuItem({ item, activeKey, setActiveKey, depth = 0 }) {
   const [open, setOpen] = useState(
-    item.key === "users" || item.key === "eleves" || item.key === "etablissement"
+    item.key === "etablissement"
   );
   const hasChildren = item.children && item.children.length > 0;
   const isActive = activeKey === item.key;
@@ -125,13 +115,13 @@ export default function Sidebar({ activeKey, setActiveKey, onLogout }) {
         </div>
       )}
 
-      <div style={{ width: 290, minHeight:"100vh", background:"#1E40AF", display:"flex", flexDirection:"column", flexShrink:0, fontFamily:"Poppins, sans-serif" }}>
+      <div style={{ width: 290, height:"100vh", background:"#1E40AF", display:"flex", flexDirection:"column", flexShrink:0, fontFamily:"Poppins, sans-serif", overflow:"hidden" }}>
         <div
           className="sidebar-scroll"
-          style={{ flex:1, overflowY:"auto", padding:"12px 0" }}
+          style={{ padding:"12px 0" }}
         >
-          {menuConfig.map(section => (
-            <div key={section.section} style={{ marginBottom:8 }}>
+          {menuConfig.map((section, idx) => (
+            <div key={idx} style={{ marginBottom:8 }}>
               <div style={{ fontSize:11, color:"rgba(255,255,255,0.5)", padding:"8px 24px 4px", letterSpacing:"0.08em", fontWeight:600 }}>
                 {section.section}
               </div>
@@ -142,7 +132,7 @@ export default function Sidebar({ activeKey, setActiveKey, onLogout }) {
           ))}
         </div>
 
-        <div style={{ padding:"12px 8px", borderTop:"1px solid rgba(255,255,255,0.15)" }}>
+        <div style={{ padding:"12px 8px", borderTop:"1px solid rgba(255,255,255,0.15)", marginTop:24 }}>
           <button onClick={() => setShowModal(true)}
             style={{ width:"100%", display:"flex", alignItems:"center", gap:10, padding:"10px 16px", background:"transparent", border:"none", color:"#f97316", fontSize:14, cursor:"pointer", borderRadius:8, textAlign:"left", fontFamily:"Poppins, sans-serif" }}
             onMouseEnter={e => e.currentTarget.style.background="rgba(249,115,22,0.1)"}

@@ -1,5 +1,3 @@
-import { ArrowUpRight } from "lucide-react";
-
 export default function StatCard({ label, value, trend, icon: Icon, iconBg = "#dbeafe", iconColor = "#1E40AF" }) {
   return (
     <div style={{
@@ -21,10 +19,7 @@ export default function StatCard({ label, value, trend, icon: Icon, iconBg = "#d
         {typeof value === "number" ? value.toLocaleString("fr-FR") : value}
       </div>
       <div style={{ fontSize: 14, color: "#6b7280", marginBottom: 10 }}>{label}</div>
-      <div style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 13, color: "#22c55e", fontWeight: 500 }}>
-        <ArrowUpRight size={14} />
-        <span>+{trend} ce mois</span>
-      </div>
+
     </div>
   );
 }
