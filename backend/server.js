@@ -10,7 +10,7 @@ const adminRoutes      = require('./routes/admin.routes')
 const etablissementRoutes = require('./routes/etablissement.routes')
 const rapportRoutes = require('./routes/rapport.routes')
 const orientationRoutes = require('./routes/orientation.routes')
-
+const eleveRoutes = require('./routes/eleve.routes')  // ← ajouter avec les autres requires
 
 const app = express()
 
@@ -27,6 +27,8 @@ app.use('/api/admin',      adminRoutes)
 app.use('/api/etablissement', etablissementRoutes)
 app.use('/api/rapport', rapportRoutes)
 app.use('/api', orientationRoutes)
+app.use('/api/eleves', eleveRoutes)                    // ← ajouter avec les autres app.use
+
 
 const PORT = process.env.PORT || 3000
 

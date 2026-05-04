@@ -27,7 +27,6 @@ const creerCompteEleve = async ({ full_name, email, mot_de_passe, date_naissance
     conn.release()
   }
 
-  // ✅ En dehors de la transaction — une seule fois
   const code = Math.floor(100000 + Math.random() * 900000).toString()
   await saveCode(utilisateur_id, code)
   await envoyerCodeReinitialisation(email, code)
@@ -43,8 +42,20 @@ const creerCompteEtablissement = async ({ full_name, email, mot_de_passe, nom, a
   const conn = await pool.getConnection()
   try {
     await conn.beginTransaction()
-    const utilisateur_id = await createUtilisateur(full_name, email, hashedPassword)
-    const id_etab = await createEtablissement(utilisateur_id, nom, adresse, wilaya, telephone, type)
+
+    // ✅ FIX : INSERT directement avec est_verifie = 1 via conn (même connexion/transaction)
+    const [result] = await conn.query(
+      `INSERT INTO Utilisateur (full_name, email, mot_de_passe, est_verifie) VALUES (?, ?, ?, 1)`,
+      [full_name, email, hashedPassword]
+    )
+    const utilisateur_id = result.insertId
+
+    const [etabResult] = await conn.query(
+      `INSERT INTO Etablissement (utilisateur_id, nom, adresse, wilaya, telephone, type) VALUES (?, ?, ?, ?, ?, ?)`,
+      [utilisateur_id, nom, adresse || '', wilaya, telephone, type || 'LYCEE']
+    )
+    const id_etab = etabResult.insertId
+
     await conn.commit()
     return { utilisateur_id, id_etab }
   } catch (err) {

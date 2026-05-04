@@ -1,4 +1,4 @@
-const BASE_URL = 'http://localhost:3000/api'   // 👈 corrigé
+const BASE_URL = 'http://localhost:3000/api'
 
 const parseResponsePayload = async (res) => {
   const raw = await res.text()
@@ -49,7 +49,7 @@ export const changerMotDePasse = async (ancienMdp, nouveauMdp) => {
 }
 
 export const getMonEtablissement = async () => {
-  const res = await fetch(`${BASE_URL}/etablissement/me`, {   // 👈 corrigé
+  const res = await fetch(`${BASE_URL}/etablissement/me`, {
     headers: authHeaders()
   })
   const data = await res.json()
@@ -107,10 +107,9 @@ export const getHistoriqueDatasets = async ({
     page: String(page),
     limit: String(limit)
   })
-
-  if (nom_fichier) params.set('nom_fichier', nom_fichier)
+  if (nom_fichier)    params.set('nom_fichier',    nom_fichier)
   if (format_fichier) params.set('format_fichier', format_fichier)
-  if (date) params.set('date', date)
+  if (date)           params.set('date',           date)
 
   const res = await fetch(`${BASE_URL}/dataset/historique?${params.toString()}`, {
     headers: authHeaders()
@@ -132,11 +131,10 @@ export const getPredictionsDataset = async (datasetId, {
     page: String(page),
     limit: String(limit)
   })
-
-  if (full_name) params.set('full_name', full_name)
+  if (full_name)   params.set('full_name',   full_name)
   if (moyenne_min !== undefined && moyenne_min !== null && moyenne_min !== '') params.set('moyenne_min', String(moyenne_min))
   if (moyenne_max !== undefined && moyenne_max !== null && moyenne_max !== '') params.set('moyenne_max', String(moyenne_max))
-  if (statut) params.set('statut', statut)
+  if (statut)      params.set('statut',      statut)
 
   const res = await fetch(`${BASE_URL}/dataset/${datasetId}/predictions?${params.toString()}`, {
     headers: authHeaders()
@@ -191,3 +189,24 @@ const downloadRapport = async (endpoint, fallbackName) => {
 
 export const exporterRapportPdf   = async () => downloadRapport('/rapport/exporter-pdf',   'rapport_etablissement.pdf')
 export const exporterRapportExcel = async () => downloadRapport('/rapport/exporter-excel', 'rapport_etablissement.xlsx')
+
+// ✅ FIX : adresse || '' pour éviter null qui bloque le backend
+export const creerEtablissementCompte = async ({ nom, email, motDePasse, telephone, adresse, wilaya, type }) => {
+  const res = await fetch(`${BASE_URL}/user/creer-etablissement`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      full_name:    nom,
+      email,
+      mot_de_passe: motDePasse,
+      nom,
+      telephone,
+      adresse:      adresse || '',   // ✅ jamais null
+      wilaya,
+      type:         type || 'LYCEE'  // ✅ jamais null
+    })
+  })
+  const data = await parseResponsePayload(res)
+  if (!res.ok) throw new Error(data?.message || 'Erreur création compte établissement')
+  return data
+}

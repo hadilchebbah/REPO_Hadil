@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
 import { Building2, Mail, Lock, Phone, MapPin, CheckCircle, AlertCircle, ChevronDown } from "lucide-react";
+import { creerEtablissementCompte } from "../../services/etablissement.service";
 
 const PHONE_LENGTH = 10;
 
@@ -21,23 +22,26 @@ const initialForm = {
 };
 
 export default function Etabcreation() {
-  const [form, setForm]       = useState(initialForm);
-  const [errors, setErrors]   = useState({});
-  const [success, setSuccess] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [wilayaOpen, setWilayaOpen] = useState(false);
+  const [form, setForm]         = useState(initialForm);
+  const [errors, setErrors]     = useState({});
+  const [success, setSuccess]   = useState(false);
+  const [loading, setLoading]   = useState(false);
+  const [apiError, setApiError] = useState(null);
+  const [wilayaOpen, setWilayaOpen]   = useState(false);
   const [wilayaSearch, setWilayaSearch] = useState("");
 
   const handleChange = useCallback((e) => {
     const { name, value } = e.target;
     setForm(prev => ({ ...prev, [name]: value }));
     setErrors(prev => ({ ...prev, [name]: undefined }));
+    setApiError(null);
   }, []);
 
   const handlePhone = useCallback((e) => {
     const val = e.target.value.replace(/\D/g, "").slice(0, PHONE_LENGTH);
     setForm(prev => ({ ...prev, telephone: val }));
     setErrors(prev => ({ ...prev, telephone: undefined }));
+    setApiError(null);
   }, []);
 
   const selectWilaya = (w) => {
@@ -69,12 +73,28 @@ export default function Etabcreation() {
     ev.preventDefault();
     const errs = validate();
     if (Object.keys(errs).length > 0) { setErrors(errs); return; }
+
     setLoading(true);
-    await new Promise(r => setTimeout(r, 1200));
-    setLoading(false);
-    setSuccess(true);
-    setForm(initialForm);
-    setErrors({});
+    setApiError(null);
+
+    try {
+      await creerEtablissementCompte({
+        nom:       form.nom,
+        email:     form.email,
+        motDePasse: form.motDePasse,
+        telephone: form.telephone,
+        adresse:   form.adresse,
+        wilaya:    form.wilaya,
+        type:      null
+      });
+      setSuccess(true);
+      setForm(initialForm);
+      setErrors({});
+    } catch (err) {
+      setApiError(err.message || "❌ Erreur lors de la création du compte.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const fieldWrap = { display: "flex", flexDirection: "column", gap: 6 };
@@ -118,10 +138,19 @@ export default function Etabcreation() {
       <div style={{ display: "flex", justifyContent: "center" }}>
         <div style={{ width: "100%", maxWidth: 640, background: "#fff", borderRadius: 16, border: "1px solid #dbeafe", padding: "36px 40px", boxShadow: "0 2px 12px rgba(30,64,175,0.07)" }}>
 
+          {/* Succès */}
           {success && (
             <div style={{ background: "#d1fae5", border: "1px solid #6ee7b7", borderRadius: 10, padding: "14px 18px", marginBottom: 24, display: "flex", alignItems: "center", gap: 10, color: "#065f46", fontSize: 14, fontWeight: 500 }}>
               <CheckCircle size={18} color="#059669" />
               Compte établissement créé avec succès !
+            </div>
+          )}
+
+          {/* Erreur API */}
+          {apiError && (
+            <div style={{ background: "#fee2e2", border: "1px solid #fca5a5", borderRadius: 10, padding: "14px 18px", marginBottom: 24, display: "flex", alignItems: "center", gap: 10, color: "#991b1b", fontSize: 14, fontWeight: 500 }}>
+              <AlertCircle size={18} color="#ef4444" />
+              {apiError}
             </div>
           )}
 

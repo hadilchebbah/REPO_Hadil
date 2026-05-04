@@ -1,4 +1,5 @@
 const { listerModeles, choisirModele, ajouterModele } = require('../services/admin.service')
+const { pool } = require('../db')   // ✅ import manquant
 
 const listerModelesHandler = async (req, res) => {
   const demandeur_id = req.user.utilisateur_id
@@ -30,7 +31,7 @@ const choisirModeleHandler = async (req, res) => {
 }
 
 const ajouterModeleHandler = async (req, res) => {
-  const demandeur_id             = req.user.utilisateur_id
+  const demandeur_id                    = req.user.utilisateur_id
   const { version_id, hyperparametres } = req.body
 
   if (!version_id) {
@@ -48,4 +49,32 @@ const ajouterModeleHandler = async (req, res) => {
   }
 }
 
-module.exports = { listerModelesHandler, choisirModeleHandler, ajouterModeleHandler }
+const getUtilisateursRecentsHandler = async (req, res) => {
+  try {
+    const [rows] = await pool.query(`
+      SELECT 
+        u.full_name AS nom,
+        u.email,
+        CASE
+          WHEN a.utilisateur_id IS NOT NULL THEN 'Admin'
+          WHEN e.utilisateur_id IS NOT NULL THEN 'Etablissement'
+          ELSE 'Etudiant'
+        END AS role
+      FROM Utilisateur u
+      LEFT JOIN Administrateur a ON a.utilisateur_id = u.utilisateur_id
+      LEFT JOIN Etablissement  e ON e.utilisateur_id = u.utilisateur_id
+      ORDER BY u.utilisateur_id DESC
+      LIMIT 10
+    `)
+    return res.status(200).json({ message: '✅ OK', data: rows })
+  } catch (err) {
+    return res.status(500).json({ message: err.message || '❌ Erreur serveur.' })
+  }
+}
+// ✅ Un seul module.exports avec tout dedans
+module.exports = {
+  listerModelesHandler,
+  choisirModeleHandler,
+  ajouterModeleHandler,
+  getUtilisateursRecentsHandler,
+}

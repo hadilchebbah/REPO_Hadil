@@ -41,10 +41,34 @@ const listerEleves = async (full_name, classe, sexe, date_naissance, page, limit
 }
 
 const supprimerEleveAdmin = async (id_eleve) => {
-  const [result] = await pool.query(
-    `DELETE FROM Eleve WHERE id_eleve = ?`, [id_eleve]
+  // 1. Récupérer l'utilisateur_id lié à cet élève
+  const [rows] = await pool.query(          // ✅ pool, pas db
+    'SELECT utilisateur_id FROM Eleve WHERE id_eleve = ?',
+    [id_eleve]
   )
-  return result.affectedRows
+  if (rows.length === 0) return 0
+
+  const utilisateur_id = rows[0].utilisateur_id
+  const conn = await pool.getConnection()
+
+  try {
+    await conn.beginTransaction()
+
+    // 2. Supprimer dans l'ordre pour respecter les FK
+    await conn.query('DELETE FROM ReinitialisationMDP WHERE utilisateur_id = ?', [utilisateur_id])
+    await conn.query('DELETE FROM Notes WHERE id_eleve = ?', [id_eleve])
+    await conn.query('DELETE FROM Prediction WHERE id_eleve = ?', [id_eleve])
+    await conn.query('DELETE FROM Eleve WHERE id_eleve = ?', [id_eleve])
+    await conn.query('DELETE FROM Utilisateur WHERE utilisateur_id = ?', [utilisateur_id])
+
+    await conn.commit()
+    return 1
+  } catch (err) {
+    await conn.rollback()
+    throw err
+  } finally {
+    conn.release()
+  }
 }
 
 const deleteEleve = async (id_eleve) => {

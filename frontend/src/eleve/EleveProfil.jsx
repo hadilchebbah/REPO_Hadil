@@ -144,7 +144,7 @@ function EleveProfil({ setActivePage }) {
         sexe:           form.sexe === 'feminin' ? 'F' : 'M',
         classe:         form.niveau
       })
-      const userMaj = { ...userLocal, full_name: form.nom, email: form.email }
+      const userMaj = { ...userLocal, full_name: form.nom, email: form.email, classe: form.niveau }
       localStorage.setItem('user', JSON.stringify(userMaj))
       setEleve({ ...form })
       setEditing(false)
