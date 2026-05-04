@@ -1,5 +1,16 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { getOrientationBAC } from '../services/orientation.service'
+
+// ===== HOOK MOBILE =====
+function useIsMobile() {
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 768)
+  useEffect(() => {
+    const handler = () => setIsMobile(window.innerWidth <= 768)
+    window.addEventListener('resize', handler)
+    return () => window.removeEventListener('resize', handler)
+  }, [])
+  return isMobile
+}
 
 // ===== CLEAN SVG ICONS =====
 const IcoGrad = ({ size = 20, color = '#2347c5' }) => (
@@ -26,13 +37,6 @@ const IcoMapPin = ({ size = 16, color = '#1a1a2e' }) => (
     <circle cx="12" cy="10" r="3"/>
   </svg>
 )
-const IcoLightbulb = ({ size = 16, color = '#92400e' }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <line x1="9" y1="18" x2="15" y2="18"/>
-    <line x1="10" y1="22" x2="14" y2="22"/>
-    <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/>
-  </svg>
-)
 const IcoInfo = ({ size = 16, color = '#2347c5' }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <circle cx="12" cy="12" r="10"/>
@@ -56,26 +60,29 @@ const FILIERES_OPTIONS = [
   { value: 'langues',        label: 'Langues'           },
 ]
 
-function CircleScore({ note, color }) {
-  const r = 54, circ = 2 * Math.PI * r, dash = (note / 20) * circ
+function CircleScore({ note, color, size = 140 }) {
+  const r = size === 140 ? 54 : 42
+  const circ = 2 * Math.PI * r
+  const dash = (note / 20) * circ
+  const sw = size === 140 ? 10 : 8
   return (
-    <div style={{ position:'relative', width:140, height:140, flexShrink:0 }}>
-      <svg width="140" height="140" viewBox="0 0 140 140">
-        <circle cx="70" cy="70" r={r} fill="none" stroke="#e5e9f5" strokeWidth="10"/>
-        <circle cx="70" cy="70" r={r} fill="none" stroke={color} strokeWidth="10"
+    <div style={{ position:'relative', width:size, height:size, flexShrink:0 }}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="#e5e9f5" strokeWidth={sw}/>
+        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={color} strokeWidth={sw}
           strokeDasharray={`${dash} ${circ}`} strokeLinecap="round"
-          transform="rotate(-90 70 70)" style={{ transition:'stroke-dasharray 0.8s ease' }}/>
+          transform={`rotate(-90 ${size/2} ${size/2})`}
+          style={{ transition:'stroke-dasharray 0.8s ease' }}/>
       </svg>
       <div style={{ position:'absolute', inset:0, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center' }}>
-        <IcoGrad size={20} color={color}/>
-        <span style={{ fontSize:'1.4rem', fontWeight:700, color, lineHeight:1, marginTop:4 }}>{note.toFixed(2)}</span>
-        <span style={{ fontSize:'0.72rem', color:'#6b7280' }}>/ 20</span>
+        <IcoGrad size={size === 140 ? 20 : 16} color={color}/>
+        <span style={{ fontSize: size === 140 ? '1.4rem' : '1.1rem', fontWeight:700, color, lineHeight:1, marginTop:3 }}>{note.toFixed(2)}</span>
+        <span style={{ fontSize:'0.68rem', color:'#6b7280' }}>/ 20</span>
       </div>
     </div>
   )
 }
 
-// Spinner
 const Spinner = () => (
   <div style={{ display:'flex', alignItems:'center', justifyContent:'center', padding:'40px 0' }}>
     <div style={{ width:36, height:36, border:'4px solid #e5e9f5', borderTop:'4px solid #2347c5', borderRadius:'50%', animation:'spin 0.8s linear infinite' }}/>
@@ -84,6 +91,7 @@ const Spinner = () => (
 )
 
 function EleveOrientationBAC() {
+  const isMobile = useIsMobile()
   const [note,     setNote]     = useState('')
   const [filiere,  setFiliere]  = useState('scientifique')
   const [resultat, setResultat] = useState(null)
@@ -108,7 +116,6 @@ function EleveOrientationBAC() {
     }
   }
 
-  // Color based on note
   const getNoteColor = (n) => {
     if (n < 10) return '#ef4444'
     if (n < 12) return '#f97316'
@@ -118,33 +125,44 @@ function EleveOrientationBAC() {
   }
 
   return (
-    <div className="eleve-content">
+    <div className="eleve-content" style={{overflowX:'hidden'}}>
 
       {/* HEADER */}
-      <div style={{ marginBottom:28 }}>
-        <div style={{ display:'flex', alignItems:'center', gap:12, marginBottom:6 }}>
-          <IcoGrad size={28} color="#2347c5"/>
-          <h1 style={{ fontSize:'1.8rem', fontWeight:700, color:'#1a1a2e', margin:0 }}>Orientation après BAC</h1>
+      <div style={{ marginBottom: isMobile ? 20 : 28 }}>
+        <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:6 }}>
+          <IcoGrad size={isMobile ? 22 : 28} color="#2347c5"/>
+          <h1 style={{ fontSize: isMobile ? '1.35rem' : '1.8rem', fontWeight:700, color:'#1a1a2e', margin:0 }}>
+            Orientation après BAC
+          </h1>
         </div>
-        <p style={{ color:'#6b7280', fontSize:'0.88rem', margin:0 }}>
+        <p style={{ color:'#6b7280', fontSize: isMobile ? '0.8rem' : '0.88rem', margin:0 }}>
           Entrez votre note obtenue au baccalauréat et votre filière pour découvrir les orientations recommandées.
         </p>
       </div>
 
-      {/* LAYOUT */}
-      <div style={{ display:'grid', gridTemplateColumns: resultat ? '1fr 1fr' : '1fr', gap:24, maxWidth: resultat ? '100%' : 520 }}>
+      {/* LAYOUT — 2 cols desktop, 1 col mobile */}
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: (!isMobile && resultat) ? '1fr 1fr' : '1fr',
+        gap: isMobile ? 14 : 24,
+        maxWidth: (!resultat && !isMobile) ? 520 : '100%',
+      }}>
 
         {/* ===== FORMULAIRE ===== */}
-        <div style={{ background:'#fff', borderRadius:16, padding:'32px 36px', border:'1px solid #e5e9f5', boxShadow:'0 2px 12px rgba(35,71,197,0.06)' }}>
-
+        <div style={{
+          background:'#fff', borderRadius:16,
+          padding: isMobile ? '20px 18px' : '32px 36px',
+          border:'1px solid #e5e9f5',
+          boxShadow:'0 2px 12px rgba(35,71,197,0.06)',
+        }}>
           {/* Étape 1 */}
           <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:18 }}>
-            <span style={{ width:28, height:28, borderRadius:8, background:'#2347c5', color:'#fff', fontSize:'0.85rem', fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center' }}>1</span>
-            <span style={{ fontSize:'1rem', fontWeight:700, color:'#1a1a2e' }}>Vos informations</span>
+            <span style={{ width:28, height:28, borderRadius:8, background:'#2347c5', color:'#fff', fontSize:'0.85rem', fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>1</span>
+            <span style={{ fontSize: isMobile ? '0.92rem' : '1rem', fontWeight:700, color:'#1a1a2e' }}>Vos informations</span>
           </div>
 
           {/* Note */}
-          <div style={{ marginBottom:18 }}>
+          <div style={{ marginBottom:16 }}>
             <label style={{ fontSize:'0.84rem', color:'#4b5563', fontWeight:600, display:'block', marginBottom:7 }}>
               Note obtenue au BAC <span style={{ color:'#ef4444' }}>*</span>
             </label>
@@ -158,7 +176,7 @@ function EleveOrientationBAC() {
           </div>
 
           {/* Filière */}
-          <div style={{ marginBottom:22 }}>
+          <div style={{ marginBottom:20 }}>
             <label style={{ fontSize:'0.84rem', color:'#4b5563', fontWeight:600, display:'block', marginBottom:7 }}>
               Filière du BAC <span style={{ color:'#ef4444' }}>*</span>
             </label>
@@ -173,9 +191,8 @@ function EleveOrientationBAC() {
             </select>
           </div>
 
-          {/* Error */}
           {error && (
-            <div style={{ background:'#fef2f2', border:'1px solid #fecaca', borderRadius:10, padding:'10px 14px', fontSize:'0.82rem', color:'#ef4444', marginBottom:16 }}>
+            <div style={{ background:'#fef2f2', border:'1px solid #fecaca', borderRadius:10, padding:'10px 14px', fontSize:'0.82rem', color:'#ef4444', marginBottom:14 }}>
               {error}
             </div>
           )}
@@ -183,12 +200,10 @@ function EleveOrientationBAC() {
           <button
             onClick={handleOrienter}
             disabled={loading}
-            style={{ width:'100%', padding:'14px', borderRadius:10, border:'none', background:'linear-gradient(135deg, #2347c5, #3b5fe0)', color:'#fff', fontWeight:700, fontSize:'0.95rem', cursor: loading ? 'not-allowed' : 'pointer', fontFamily:'Poppins, sans-serif', display:'flex', alignItems:'center', justifyContent:'center', gap:8, boxShadow:'0 4px 14px rgba(35,71,197,0.3)', opacity: loading ? 0.8 : 1, transition:'transform 0.15s' }}
-            onMouseEnter={e => { if (!loading) e.currentTarget.style.transform='translateY(-1px)' }}
-            onMouseLeave={e => e.currentTarget.style.transform=''}
+            style={{ width:'100%', padding:'13px', borderRadius:10, border:'none', background:'linear-gradient(135deg, #2347c5, #3b5fe0)', color:'#fff', fontWeight:700, fontSize: isMobile ? '0.9rem' : '0.95rem', cursor: loading ? 'not-allowed' : 'pointer', fontFamily:'Poppins, sans-serif', display:'flex', alignItems:'center', justifyContent:'center', gap:8, boxShadow:'0 4px 14px rgba(35,71,197,0.3)', opacity: loading ? 0.8 : 1 }}
           >
             <IcoCompass size={18} color="#fff"/>
-            {loading ? 'Calcul en cours...' : 'S\'orienter'}
+            {loading ? 'Calcul en cours...' : "S'orienter"}
           </button>
         </div>
 
@@ -200,10 +215,17 @@ function EleveOrientationBAC() {
         )}
 
         {resultat && !loading && (
-          <div style={{ background:'#fff', borderRadius:16, padding:'28px', border:'1px solid #e5e9f5', boxShadow:'0 2px 12px rgba(35,71,197,0.06)', animation:'fadeInUp 0.4s ease' }}>
-            <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:20 }}>
-              <span style={{ width:28, height:28, borderRadius:8, background:'#22c55e', color:'#fff', fontSize:'0.85rem', fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center' }}>2</span>
-              <span style={{ fontSize:'1rem', fontWeight:600, color:'#1a1a2e' }}>Résultat de votre orientation</span>
+          <div style={{
+            background:'#fff', borderRadius:16,
+            padding: isMobile ? '20px 18px' : '28px',
+            border:'1px solid #e5e9f5',
+            boxShadow:'0 2px 12px rgba(35,71,197,0.06)',
+            animation:'fadeInUp 0.4s ease',
+          }}>
+            {/* Header étape 2 */}
+            <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:18 }}>
+              <span style={{ width:28, height:28, borderRadius:8, background:'#22c55e', color:'#fff', fontSize:'0.85rem', fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>2</span>
+              <span style={{ fontSize: isMobile ? '0.92rem' : '1rem', fontWeight:600, color:'#1a1a2e' }}>Résultat de votre orientation</span>
             </div>
 
             {/* Non admis */}
@@ -214,28 +236,45 @@ function EleveOrientationBAC() {
               </div>
             ) : (
               <>
-                {/* Circle + admis */}
-                <div style={{ display:'flex', gap:16, alignItems:'center', marginBottom:20 }}>
-                  <CircleScore note={resultat.note} color={getNoteColor(resultat.note)}/>
-                  <div style={{ flex:1, background:'#f0fdf4', border:'1px solid #bbf7d0', borderRadius:12, padding:'15px 16px' }}>
+                {/* Circle + admis badge */}
+                <div style={{
+                  display:'flex',
+                  flexDirection: isMobile ? 'row' : 'row',
+                  gap: isMobile ? 14 : 16,
+                  alignItems:'center',
+                  marginBottom:18,
+                }}>
+                  <CircleScore
+                    note={resultat.note}
+                    color={getNoteColor(resultat.note)}
+                    size={isMobile ? 108 : 140}
+                  />
+                  <div style={{ flex:1, background:'#f0fdf4', border:'1px solid #bbf7d0', borderRadius:12, padding: isMobile ? '12px 13px' : '15px 16px' }}>
                     <div style={{ display:'flex', alignItems:'center', gap:7, marginBottom:5 }}>
                       <IcoAward size={16} color="#22c55e"/>
-                      <span style={{ fontWeight:700, color:'#15803d', fontSize:'0.9rem' }}>Admis ✓</span>
+                      <span style={{ fontWeight:700, color:'#15803d', fontSize: isMobile ? '0.85rem' : '0.9rem' }}>Admis ✓</span>
                     </div>
-                    <p style={{ margin:0, fontSize:'0.8rem', color:'#166534', lineHeight:1.5 }}>{resultat.conseil}</p>
+                    <p style={{ margin:0, fontSize: isMobile ? '0.75rem' : '0.8rem', color:'#166534', lineHeight:1.5 }}>
+                      {resultat.conseil}
+                    </p>
                   </div>
                 </div>
 
                 {/* Spécialités */}
                 {resultat.specialites && resultat.specialites.length > 0 && (
-                  <div style={{ marginBottom:16 }}>
-                    <h4 style={{ fontSize:'0.86rem', fontWeight:700, color:'#1a1a2e', marginBottom:12, display:'flex', alignItems:'center', gap:6 }}>
+                  <div>
+                    <h4 style={{ fontSize: isMobile ? '0.82rem' : '0.86rem', fontWeight:700, color:'#1a1a2e', marginBottom:12, display:'flex', alignItems:'center', gap:6 }}>
                       <IcoMapPin size={14} color="#1a1a2e"/>
                       Orientations recommandées pour votre profil
                     </h4>
-                    <div style={{ display:'grid', gridTemplateColumns:'repeat(2, 1fr)', gap:'6px 8px' }}>
+                    {/* 2 cols on desktop, 1 col on mobile */}
+                    <div style={{
+                      display:'grid',
+                      gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(2, 1fr)',
+                      gap: isMobile ? '8px 10px' : '6px 8px',
+                    }}>
                       {resultat.specialites.map((s, i) => (
-                        <div key={i} style={{ display:'flex', alignItems:'center', gap:6, fontSize:'0.79rem', color:'#374151' }}>
+                        <div key={i} style={{ display:'flex', alignItems:'center', gap:6, fontSize: isMobile ? '0.76rem' : '0.79rem', color:'#374151' }}>
                           <IcoDot color="#22c55e"/> {s}
                         </div>
                       ))}
@@ -248,12 +287,12 @@ function EleveOrientationBAC() {
         )}
       </div>
 
-      {/* FOOTER */}
-      <div style={{ marginTop:24, background:'#eff6ff', borderRadius:12, padding:'13px 18px', display:'flex', alignItems:'flex-start', gap:10, border:'1px solid #dbeafe' }}>
+      {/* FOOTER INFO */}
+      <div style={{ marginTop: isMobile ? 16 : 24, background:'#eff6ff', borderRadius:12, padding: isMobile ? '12px 14px' : '13px 18px', display:'flex', alignItems:'flex-start', gap:10, border:'1px solid #dbeafe' }}>
         <IcoInfo size={15} color="#2347c5"/>
         <div>
-          <p style={{ margin:0, fontWeight:600, color:'#1e40af', fontSize:'0.83rem' }}>À propos des orientations</p>
-          <p style={{ margin:'3px 0 0', fontSize:'0.76rem', color:'#3b82f6' }}>
+          <p style={{ margin:0, fontWeight:600, color:'#1e40af', fontSize: isMobile ? '0.78rem' : '0.83rem' }}>À propos des orientations</p>
+          <p style={{ margin:'3px 0 0', fontSize: isMobile ? '0.72rem' : '0.76rem', color:'#3b82f6' }}>
             Les suggestions sont basées sur les règles d'orientation officielles. Elles ne remplacent pas votre choix personnel.
           </p>
         </div>

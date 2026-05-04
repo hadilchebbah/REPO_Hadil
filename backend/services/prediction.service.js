@@ -3,7 +3,7 @@ const { findEleveByUtilisateurId }                        = require('../models/e
 const { findPredictionsByEleve, deletePrediction,
         findPredictionById, createPrediction, getAllPredictionsByEleve } = require('../models/prediction.model')
 const { getModeleActif, appellerML }                      = require('./ml.service')
-const { exporterPDF }                                      = require('../utils/exportFile.utils')
+const { exporterPDFFromHtml }                              = require('../utils/exportFile.utils')
 
 // ─── saisirNotes ─────────────────────────────────────────────────────────────
 const saisirNotes = async ({ utilisateur_id, type_examen, moyenne_t1, moyenne_t2, moyenne_t3 }) => {
@@ -161,7 +161,7 @@ const exporterHistoriquePredictionsPDF = async ({ utilisateur_id }) => {
   }))
 
   const nomFichier = `historique_predictions_eleve_${eleve.id_eleve}_${Date.now()}`
-  const cheminFichier = await exporterPDF(donneesRapport, nomFichier)
+  const cheminFichier = await exporterPDFFromHtml(donneesRapport, nomFichier)
 
   return cheminFichier
 }

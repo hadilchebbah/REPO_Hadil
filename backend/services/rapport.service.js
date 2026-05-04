@@ -2,7 +2,7 @@ const path = require('path')
 const { findAdminByUtilisateurId } = require('../models/administrateur.model')
 const { findEtabByUtilisateurId } = require('../models/etablissement.model')
 const { systemOverview, calculerTauxAdmin, calculerTauxEtablissement, sauvegarderStatistique, sauvegarderRapport, getStatistiquesParAnnee } = require('../models/rapport.model')
-const { exporterPDF, exporterExcel } = require('../utils/exportFile.utils')
+const { exporterPDF, exporterExcel, exporterPDFFromHtmlStats } = require('../utils/exportFile.utils')
 
 const systemOverviewService = async (utilisateur_id) => {
   const admin = await findAdminByUtilisateurId(utilisateur_id)
@@ -75,7 +75,7 @@ const exporterRapportPDFService = async (utilisateur_id) => {
   }
 
   const nomFichier = 'rapport_' + Date.now()
-  const cheminFichier = await exporterPDF([stats], nomFichier)
+  const cheminFichier = await exporterPDFFromHtmlStats([stats], nomFichier)
   const stats_id = await sauvegarderStatistique(id_etab, stats.taux_reussite, stats.taux_echec, stats.nombre_total_eleves, 0)
   await sauvegarderRapport(id_etab, stats_id, 'PDF', 'rapport_general')
   return cheminFichier

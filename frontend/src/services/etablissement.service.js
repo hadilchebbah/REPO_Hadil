@@ -180,7 +180,10 @@ const downloadRapport = async (endpoint, fallbackName) => {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `${fallbackName}_${Date.now()}`
+  const lastDot = fallbackName.lastIndexOf('.')
+  const baseName = lastDot >= 0 ? fallbackName.slice(0, lastDot) : fallbackName
+  const extension = lastDot >= 0 ? fallbackName.slice(lastDot) : ''
+  a.download = `${baseName}_${Date.now()}${extension}`
   document.body.appendChild(a)
   a.click()
   document.body.removeChild(a)

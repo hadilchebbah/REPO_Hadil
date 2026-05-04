@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { getOrientationBEM } from '../services/orientation.service'
 
 // ===== CLEAN SVG ICONS =====
@@ -68,6 +68,17 @@ const IcoDot = ({ color = '#22c55e' }) => (
   </svg>
 )
 
+// ===== HOOK MOBILE =====
+function useIsMobile() {
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 768)
+  useEffect(() => {
+    const handler = () => setIsMobile(window.innerWidth <= 768)
+    window.addEventListener('resize', handler)
+    return () => window.removeEventListener('resize', handler)
+  }, [])
+  return isMobile
+}
+
 const ICON_MAP = {
   scientifique: IcoFlask,
   lettres:      IcoScroll,
@@ -107,6 +118,7 @@ const Spinner = () => (
 )
 
 function EleveOrientationBEM() {
+  const isMobile = useIsMobile()
   const [notes,    setNotes]    = useState({})
   const [resultat, setResultat] = useState(null)
   const [loading,  setLoading]  = useState(false)
@@ -150,27 +162,27 @@ function EleveOrientationBEM() {
     <div className="eleve-content">
 
       {/* HEADER */}
-      <div style={{ marginBottom:28 }}>
+      <div style={{ marginBottom: isMobile ? 20 : 28 }}>
         <div style={{ display:'flex', alignItems:'center', gap:12, marginBottom:6 }}>
-          <IcoCompass size={28} color="#2347c5"/>
-          <h1 style={{ fontSize:'1.9rem', fontWeight:700, color:'#1a1a2e', margin:0 }}>Orientation après BEM</h1>
+          <IcoCompass size={isMobile ? 22 : 28} color="#2347c5"/>
+          <h1 style={{ fontSize: isMobile ? '1.25rem' : '1.9rem', fontWeight:700, color:'#1a1a2e', margin:0 }}>Orientation après BEM</h1>
         </div>
-        <p style={{ color:'#6b7280', fontSize:'0.88rem', margin:0 }}>
+        <p style={{ color:'#6b7280', fontSize: isMobile ? '0.78rem' : '0.88rem', margin:0 }}>
           Entrez vos notes et découvrez la filière qui correspond le mieux à votre profil
         </p>
       </div>
 
-      <div style={{ display:'grid', gridTemplateColumns: resultat ? '1fr 1fr' : '1fr', gap:24, maxWidth: resultat ? '100%' : 700 }}>
+      <div style={{ display:'grid', gridTemplateColumns: (!isMobile && resultat) ? '1fr 1fr' : '1fr', gap: isMobile ? 14 : 24, maxWidth: (!resultat && !isMobile) ? 700 : '100%' }}>
 
         {/* ===== FORMULAIRE ===== */}
-        <div style={{ background:'#fff', borderRadius:16, padding:'28px', border:'1px solid #e5e9f5', boxShadow:'0 2px 12px rgba(35,71,197,0.06)' }}>
+        <div style={{ background:'#fff', borderRadius:16, padding: isMobile ? '20px' : '28px', border:'1px solid #e5e9f5', boxShadow:'0 2px 12px rgba(35,71,197,0.06)' }}>
 
-          <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:18 }}>
-            <IcoEdit size={18} color="#2347c5"/>
-            <h3 style={{ margin:0, fontSize:'1rem', fontWeight:700, color:'#1a1a2e' }}>Vos notes par matière</h3>
+          <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom: isMobile ? 12 : 18 }}>
+            <IcoEdit size={isMobile ? 16 : 18} color="#2347c5"/>
+            <h3 style={{ margin:0, fontSize: isMobile ? '0.98rem' : '1rem', fontWeight:700, color:'#1a1a2e' }}>Vos notes par matière</h3>
           </div>
 
-          <div style={{ display:'grid', gridTemplateColumns:'repeat(3, 1fr)', gap:14, marginBottom:22 }}>
+          <div style={{ display:'grid', gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(3, 1fr)', gap: isMobile ? 10 : 14, marginBottom:22 }}>
             {MATIERES.map(({ key, label, Icon }) => (
               <div key={key}>
                 <div style={{ display:'flex', alignItems:'center', gap:6, marginBottom:6 }}>
@@ -181,14 +193,14 @@ function EleveOrientationBEM() {
                   type="number" min="0" max="20" step="0.01" placeholder="Ex: 14.00"
                   value={notes[key] || ''}
                   onChange={e => handleChange(key, e.target.value)}
-                  style={{ width:'100%', padding:'9px 10px', borderRadius:8, border:'1px solid #e5e9f5', background:'#f8faff', fontSize:'0.82rem', color:'#1a1a2e', outline:'none', fontFamily:'Poppins, sans-serif', boxSizing:'border-box' }}
+                  style={{ width:'100%', padding: isMobile ? '8px 10px' : '9px 10px', borderRadius:8, border:'1px solid #e5e9f5', background:'#f8faff', fontSize:isMobile ? '0.78rem' : '0.82rem', color:'#1a1a2e', outline:'none', fontFamily:'Poppins, sans-serif', boxSizing:'border-box' }}
                 />
               </div>
             ))}
           </div>
 
           {/* Info */}
-          <div style={{ background:'#eff6ff', border:'1px solid #bfdbfe', borderRadius:10, padding:'10px 14px', display:'flex', gap:8, alignItems:'center', marginBottom:20 }}>
+          <div style={{ background:'#eff6ff', border:'1px solid #bfdbfe', borderRadius:10, padding: isMobile ? '8px 12px' : '10px 14px', display:'flex', gap:8, alignItems:'center', marginBottom:20 }}>
             <div style={{ width:22, height:22, borderRadius:'50%', background:'#2347c5', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
               <IcoInfo size={12} color="#fff"/>
             </div>
@@ -207,18 +219,18 @@ function EleveOrientationBEM() {
           <button
             onClick={handleOrienter}
             disabled={loading}
-            style={{ width:'100%', padding:'14px', borderRadius:10, border:'none', background:'linear-gradient(135deg, #2347c5, #3b5fe0)', color:'#fff', fontWeight:700, fontSize:'0.95rem', cursor: loading ? 'not-allowed' : 'pointer', fontFamily:'Poppins, sans-serif', display:'flex', alignItems:'center', justifyContent:'center', gap:8, boxShadow:'0 4px 14px rgba(35,71,197,0.3)', opacity: loading ? 0.8 : 1, transition:'transform 0.15s' }}
+            style={{ width:'100%', padding: isMobile ? '12px' : '14px', borderRadius:10, border:'none', background:'linear-gradient(135deg, #2347c5, #3b5fe0)', color:'#fff', fontWeight:700, fontSize: isMobile ? '0.88rem' : '0.95rem', cursor: loading ? 'not-allowed' : 'pointer', fontFamily:'Poppins, sans-serif', display:'flex', alignItems:'center', justifyContent:'center', gap:8, boxShadow:'0 4px 14px rgba(35,71,197,0.3)', opacity: loading ? 0.8 : 1, transition:'transform 0.15s' }}
             onMouseEnter={e => { if (!loading) e.currentTarget.style.transform='translateY(-1px)' }}
             onMouseLeave={e => e.currentTarget.style.transform=''}
           >
-            <IcoCompass size={18} color="#fff"/>
+            <IcoCompass size={isMobile ? 16 : 18} color="#fff"/>
             {loading ? 'Calcul en cours...' : "S'orienter"}
           </button>
         </div>
 
         {/* ===== LOADING ===== */}
         {loading && !resultat && (
-          <div style={{ background:'#fff', borderRadius:16, padding:'28px', border:'1px solid #e5e9f5', boxShadow:'0 2px 12px rgba(35,71,197,0.06)', display:'flex', alignItems:'center', justifyContent:'center' }}>
+          <div style={{ background:'#fff', borderRadius:16, padding: isMobile ? '18px' : '28px', border:'1px solid #e5e9f5', boxShadow:'0 2px 12px rgba(35,71,197,0.06)', display:'flex', alignItems:'center', justifyContent:'center' }}>
             <Spinner />
           </div>
         )}
@@ -234,22 +246,22 @@ function EleveOrientationBEM() {
             : 'Filière Lettres'
 
           return (
-            <div style={{ background:'#fff', borderRadius:16, padding:'28px', border:'1px solid #e5e9f5', boxShadow:'0 2px 12px rgba(35,71,197,0.06)', animation:'fadeInUp 0.4s ease' }}>
+            <div style={{ background:'#fff', borderRadius:16, padding: isMobile ? '18px' : '28px', border:'1px solid #e5e9f5', boxShadow:'0 2px 12px rgba(35,71,197,0.06)', animation:'fadeInUp 0.4s ease' }}>
 
-              <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:4 }}>
-                <IcoCompass size={18} color="#2347c5"/>
-                <h3 style={{ margin:0, fontSize:'1rem', fontWeight:700, color:'#1a1a2e' }}>Résultat de l'orientation</h3>
+              <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:6 }}>
+                <IcoCompass size={isMobile ? 16 : 18} color="#2347c5"/>
+                <h3 style={{ margin:0, fontSize: isMobile ? '0.98rem' : '1rem', fontWeight:700, color:'#1a1a2e' }}>Résultat de l'orientation</h3>
               </div>
-              <p style={{ fontSize:'0.77rem', color:'#9ca3af', marginBottom:20 }}>Orientation recommandée</p>
+              <p style={{ fontSize: isMobile ? '0.76rem' : '0.77rem', color:'#9ca3af', marginBottom:16 }}>Orientation recommandée</p>
 
               {/* Filière recommandée */}
-              <div style={{ display:'flex', alignItems:'center', gap:16, marginBottom:20 }}>
-                <div style={{ width:62, height:62, borderRadius:16, background:'#eff6ff', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, border:'2px solid #dbeafe' }}>
-                  <IconComp size={30} color="#2347c5"/>
+              <div style={{ display:'flex', alignItems:'center', gap: isMobile ? 12 : 16, marginBottom:16 }}>
+                <div style={{ width: isMobile ? 52 : 62, height: isMobile ? 52 : 62, borderRadius:12, background:'#eff6ff', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, border:'2px solid #dbeafe' }}>
+                  <IconComp size={isMobile ? 26 : 30} color="#2347c5"/>
                 </div>
                 <div>
-                  <h2 style={{ margin:0, fontSize:'1.3rem', fontWeight:800, color:'#2347c5' }}>{label}</h2>
-                  <span style={{ fontSize:'0.79rem', color:'#22c55e', fontWeight:600 }}>Filière conseillée</span>
+                  <h2 style={{ margin:0, fontSize: isMobile ? '1.05rem' : '1.3rem', fontWeight:800, color:'#2347c5' }}>{label}</h2>
+                  <span style={{ fontSize: isMobile ? '0.78rem' : '0.79rem', color:'#22c55e', fontWeight:600 }}>Filière conseillée</span>
                 </div>
               </div>
 
