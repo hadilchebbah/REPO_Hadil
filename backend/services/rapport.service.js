@@ -66,7 +66,12 @@ const exporterRapportPDFService = async (utilisateur_id) => {
   let id_etab = null
 
   if (admin) {
-    stats = await calculerTauxAdmin()
+    const overview = await systemOverview()
+    stats = {
+      ...await calculerTauxAdmin(),
+      total_eleves: overview.total_eleves,
+      total_etablissements: overview.total_etablissements,
+    }
   } else {
     const etab = await findEtabByUtilisateurId(utilisateur_id)
     if (!etab) throw { status: 403, message: '❌ Accès refusé.' }
@@ -87,7 +92,12 @@ const exporterRapportExcelService = async (utilisateur_id) => {
   let id_etab = null
 
   if (admin) {
-    stats = await calculerTauxAdmin()
+    const overview = await systemOverview()
+    stats = {
+      ...await calculerTauxAdmin(),
+      total_eleves: overview.total_eleves,
+      total_etablissements: overview.total_etablissements,
+    }
   } else {
     const etab = await findEtabByUtilisateurId(utilisateur_id)
     if (!etab) throw { status: 403, message: '❌ Accès refusé.' }
