@@ -10,21 +10,36 @@ function Navbar() {
 
   // Détecte la section visible pendant le scroll
   useEffect(() => {
-    const sections = ['accueil', 'apropos', 'contact']
-    const handleScroll = () => {
-      for (const id of sections) {
-        const el = document.getElementById(id)
-        if (el) {
-          const rect = el.getBoundingClientRect()
-          if (rect.top <= 120 && rect.bottom >= 120) {
-            setActiveLink(id)
-            break
+    const sections = [
+      { id: 'accueil',          nav: 'accueil' },
+      { id: 'apropos',          nav: 'apropos' },
+      { id: 'apropos-probleme', nav: 'apropos' },
+      { id: 'apropos-solution', nav: 'apropos' },
+      { id: 'predire',          nav: 'apropos' },
+      { id: 'contact',          nav: 'contact' },
+    ]
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const found = sections.find(s => s.id === entry.target.id)
+            if (found) setActiveLink(found.nav)
           }
-        }
+        })
+      },
+      {
+        rootMargin: '-40% 0px -40% 0px', // déclenche quand la section est dans les 20% centraux
+        threshold: 0,
       }
-    }
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
+    )
+
+    sections.forEach(s => {
+      const el = document.getElementById(s.id)
+      if (el) observer.observe(el)
+    })
+
+    return () => observer.disconnect()
   }, [])
 
   const handleNavClick = (e, target) => {

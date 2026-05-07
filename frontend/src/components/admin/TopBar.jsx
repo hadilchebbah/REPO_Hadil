@@ -10,8 +10,13 @@ export default function TopBar({ adminName = "Admin", adminEmail = "Administrate
       padding: "0 28px",
       position: "sticky", top: 0, zIndex: 10,
     }}>
-      {/* Logo */}
-      <img src="/logo.png" alt="PrediNajah" style={{ height: 40, objectFit: "contain" }} />
+      {/* Logo — pushed right on mobile to leave room for hamburger */}
+      <img
+        src="/logo.png"
+        alt="PrediNajah"
+        className="topbar-logo"
+        style={{ height: 40, objectFit: "contain" }}
+      />
 
       {/* Admin info */}
       <div style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}>
@@ -23,12 +28,30 @@ export default function TopBar({ adminName = "Admin", adminEmail = "Administrate
         }}>
           <span style={{ color: "#fff", fontWeight: 700, fontSize: 15 }}>A</span>
         </div>
-        <div>
+        <div className="topbar-admin-info">
           <div style={{ fontSize: 14, fontWeight: 700, color: "#111827" }}>{adminName}</div>
           <div style={{ fontSize: 12, color: "#6b7280" }}>{adminEmail}</div>
         </div>
         <ChevronDown size={14} color="#6b7280" />
       </div>
+
+      <style>{`
+        @media (max-width: 768px) {
+          /* Logo shifts right to not overlap the hamburger button */
+          .topbar-logo {
+            margin-left: 48px;
+          }
+          /* Hide email on small screens */
+          .topbar-admin-info div:last-child {
+            display: none;
+          }
+        }
+        @media (max-width: 400px) {
+          .topbar-admin-info {
+            display: none;
+          }
+        }
+      `}</style>
     </div>
   );
 }

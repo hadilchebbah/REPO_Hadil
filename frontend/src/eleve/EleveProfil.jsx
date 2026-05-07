@@ -61,6 +61,15 @@ const IconTrend = () => (
     <polyline points="16 7 22 7 22 13"/>
   </svg>
 )
+// ── NOUVEAU : icône poubelle pour le bouton supprimer
+const IconTrash = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{width:14,height:14}}>
+    <polyline points="3 6 5 6 21 6"/>
+    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+    <path d="M10 11v6M14 11v6"/>
+    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+  </svg>
+)
 
 const inputStyle = {
   width:'100%', padding:'9px 12px', fontSize:'0.83rem', color:'#1a1a2e',
@@ -97,6 +106,10 @@ function EleveProfil({ setActivePage }) {
   const [erreur,   setErreur]   = useState('')
   const [loading,  setLoading]  = useState(false)
   const [activite, setActivite] = useState([])
+
+  // ── NOUVEAU : états pour la modale de suppression
+  const [showDeleteModal,   setShowDeleteModal]   = useState(false)
+  const [deleteConfirmText, setDeleteConfirmText] = useState('')
 
   useEffect(() => {
     const chargerProfil = async () => {
@@ -159,6 +172,20 @@ function EleveProfil({ setActivePage }) {
 
   const handleCancel = () => { setForm({ ...eleve }); setEditing(false); setErreur('') }
 
+  // ── NOUVEAU : fermer la modale et reset le champ
+  const handleCloseDeleteModal = () => {
+    setShowDeleteModal(false)
+    setDeleteConfirmText('')
+  }
+
+  // ── NOUVEAU : logique suppression (backend à brancher plus tard)
+  const handleDeleteAccount = () => {
+    if (deleteConfirmText !== 'SUPPRIMER') return
+    // TODO: appeler supprimerCompte() quand le backend sera prêt
+    localStorage.removeItem('user')
+    navigate('/')
+  }
+
   const formatDate = (dateStr) => {
     if (!dateStr) return '—'
     return new Date(dateStr).toLocaleDateString('fr-FR')
@@ -172,6 +199,81 @@ function EleveProfil({ setActivePage }) {
       {success && (
         <div style={{ background:'#dcfce7', border:'1px solid #bbf7d0', borderRadius:10, padding:'11px 16px', marginBottom:16, fontSize:'0.84rem', color:'#15803d', fontWeight:600 }}>
           ✓ Profil mis à jour avec succès !
+        </div>
+      )}
+
+      {/* ── NOUVEAU : Modale de confirmation suppression ── */}
+      {showDeleteModal && (
+        <div style={{
+          position:'fixed', inset:0, background:'rgba(0,0,0,0.5)',
+          display:'flex', alignItems:'center', justifyContent:'center', zIndex:999
+        }}>
+          <div style={{
+            background:'#fff', borderRadius:18, padding:'36px 38px',
+            maxWidth:420, width:'90%', textAlign:'center',
+            boxShadow:'0 12px 40px rgba(0,0,0,0.18)'
+          }}>
+            <div style={{
+              width:62, height:62, borderRadius:'50%', background:'#fff7ed',
+              display:'flex', alignItems:'center', justifyContent:'center',
+              margin:'0 auto 16px'
+            }}>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#dc2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                <path d="M10 11v6M14 11v6"/>
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+              </svg>
+            </div>
+            <h3 style={{fontSize:'1.08rem', fontWeight:700, color:'#1a1a2e', marginBottom:10}}>
+              Supprimer le compte
+            </h3>
+            <p style={{fontSize:'0.84rem', color:'#6b7280', marginBottom:6, lineHeight:1.6}}>
+              Cette action est <strong style={{color:'#f97316'}}>irréversible</strong>. Toutes vos données seront définitivement supprimées.
+            </p>
+            <p style={{fontSize:'0.83rem', color:'#6b7280', marginBottom:16}}>
+              Tapez <strong>SUPPRIMER</strong> pour confirmer :
+            </p>
+            <input
+              type="text"
+              value={deleteConfirmText}
+              onChange={e => setDeleteConfirmText(e.target.value)}
+              placeholder="SUPPRIMER"
+              style={{
+                width:'100%', padding:'10px 14px', fontSize:'0.88rem',
+                border:`2px solid ${deleteConfirmText === 'SUPPRIMER' ? '#f97316' : '#e5e9f5'}`,
+                borderRadius:8, outline:'none', fontFamily:'Poppins, sans-serif',
+                textAlign:'center', letterSpacing:'0.05em', marginBottom:20,
+                color:'#1a1a2e', transition:'border-color 0.2s'
+              }}
+            />
+            <div style={{display:'flex', gap:12}}>
+              <button
+                onClick={handleCloseDeleteModal}
+                style={{
+                  flex:1, padding:'11px', borderRadius:9,
+                  border:'1.5px solid #e5e9f5', background:'#fff',
+                  color:'#1a1a2e', fontWeight:600, fontSize:'0.85rem',
+                  cursor:'pointer', fontFamily:'Poppins, sans-serif'
+                }}
+              >
+                Annuler
+              </button>
+              <button
+                onClick={handleDeleteAccount}
+                disabled={deleteConfirmText !== 'SUPPRIMER'}
+                style={{
+                  flex:1, padding:'11px', borderRadius:9, border:'none',
+                  background: deleteConfirmText === 'SUPPRIMER' ? '#f97316' : '#fed7aa',
+                  color:'#fff', fontWeight:600, fontSize:'0.85rem',
+                  cursor: deleteConfirmText === 'SUPPRIMER' ? 'pointer' : 'not-allowed',
+                  fontFamily:'Poppins, sans-serif', transition:'background 0.2s'
+                }}
+              >
+                Supprimer
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
@@ -195,7 +297,7 @@ function EleveProfil({ setActivePage }) {
 
       <div className="profil-bottom-grid">
 
-        {/* ── Détails personnels (inchangé) ── */}
+        {/* ── Détails personnels ── */}
         <div className="details-card">
           <h3>Détails personnels</h3>
           {!editing ? (
@@ -209,6 +311,12 @@ function EleveProfil({ setActivePage }) {
               <div className="details-actions" style={{ justifyContent:'space-between' }}>
                 <button className="btn-modifier" onClick={() => { setForm({...eleve}); setEditing(true) }}><IconEdit /> Modifier</button>
                 <button className="btn-mdp" onClick={() => navigate('/modifier-mdp')}><IconLock /> Changer mot de passe</button>
+              </div>
+              {/* ── NOUVEAU : bouton supprimer compte ── */}
+              <div style={{ marginTop:16, paddingTop:16, borderTop:'1px dashed #fecaca' }}>
+                <button className="btn-supprimer-compte" onClick={() => setShowDeleteModal(true)}>
+                  <IconTrash /> Supprimer le compte
+                </button>
               </div>
             </>
           ) : (
@@ -241,7 +349,7 @@ function EleveProfil({ setActivePage }) {
                 <label style={labelStyle}>Date de naissance</label>
                 <input style={inputStyle} type="date" value={form.dateNaissance} onChange={e => handleChange('dateNaissance', e.target.value)} />
               </div>
-              {erreur && <p style={{ color:'#dc2626', fontSize:'0.82rem', textAlign:'center' }}>{erreur}</p>}
+              {erreur && <p style={{ color:'#f97316', fontSize:'0.82rem', textAlign:'center' }}>{erreur}</p>}
               <div style={{ display:'flex', gap:10, marginTop:4 }}>
                 <button onClick={handleSave} disabled={loading} style={{ flex:1, padding:'10px', borderRadius:8, border:'none', background:'#2347c5', color:'#fff', fontWeight:600, fontSize:'0.85rem', cursor:'pointer', fontFamily:'Poppins, sans-serif' }}>
                   {loading ? 'Enregistrement...' : '✓ Enregistrer'}

@@ -123,7 +123,7 @@ export default function ElevesGestion() {
   }
 
   return (
-    <div style={{padding:'32px 36px', fontFamily:'Poppins, sans-serif'}}>
+    <div className="eg-page">
 
       {/* Modal suppression */}
       {confirmSuppr && (
@@ -133,18 +133,12 @@ export default function ElevesGestion() {
             <h3 style={{fontSize:'1rem',fontWeight:700,color:'#1a1a2e',marginBottom:8}}>Supprimer cet élève ?</h3>
             <p style={{fontSize:'0.83rem',color:'#6b7280',marginBottom:24}}>Cette action est irréversible.</p>
             <div style={{display:'flex',gap:12,justifyContent:'center'}}>
-              <button
-                onClick={() => setConfirmSuppr(null)}
-                disabled={suppressionEnCours}
-                style={{padding:'10px 24px',borderRadius:8,border:'1.5px solid #e5e9f5',background:'#fff',cursor:'pointer',fontFamily:'Poppins,sans-serif',fontSize:'0.85rem',fontWeight:600}}
-              >
+              <button onClick={() => setConfirmSuppr(null)} disabled={suppressionEnCours}
+                style={{padding:'10px 24px',borderRadius:8,border:'1.5px solid #e5e9f5',background:'#fff',cursor:'pointer',fontFamily:'Poppins,sans-serif',fontSize:'0.85rem',fontWeight:600}}>
                 Annuler
               </button>
-              <button
-                onClick={() => handleSupprimer(confirmSuppr)}
-                disabled={suppressionEnCours}
-                style={{padding:'10px 24px',borderRadius:8,border:'none',background:'#ef4444',color:'#fff',cursor:'pointer',fontFamily:'Poppins,sans-serif',fontSize:'0.85rem',fontWeight:600,opacity:suppressionEnCours?0.6:1}}
-              >
+              <button onClick={() => handleSupprimer(confirmSuppr)} disabled={suppressionEnCours}
+                style={{padding:'10px 24px',borderRadius:8,border:'none',background:'#ef4444',color:'#fff',cursor:'pointer',fontFamily:'Poppins,sans-serif',fontSize:'0.85rem',fontWeight:600,opacity:suppressionEnCours?0.6:1}}>
                 {suppressionEnCours ? 'Suppression…' : 'Supprimer'}
               </button>
             </div>
@@ -153,8 +147,8 @@ export default function ElevesGestion() {
       )}
 
       {/* Titre */}
-      <h1 style={{fontSize:'1.6rem',fontWeight:700,color:'#1a1a2e',marginBottom:4}}>Recherche+Suppression d'élèves</h1>
-      <p style={{fontSize:'0.9rem',color:'#6b7280',marginBottom:24}}>Saisissez les informations de l'élève pour lancer la recherche</p>
+      <h1 className="eg-title">Recherche+Suppression d'élèves</h1>
+      <p className="eg-subtitle">Saisissez les informations de l'élève pour lancer la recherche</p>
 
       {/* Bandeau erreur */}
       {erreur && (
@@ -163,22 +157,22 @@ export default function ElevesGestion() {
         </div>
       )}
 
-      {/* FILTRES */}
-      <div style={{background:'#fff',borderRadius:14,border:'1px solid #e5e9f5',padding:'18px 24px',marginBottom:20,boxShadow:'0 2px 10px rgba(27,42,107,0.06)',display:'flex',alignItems:'flex-end',gap:14,flexWrap:'wrap'}}>
-        <span style={{fontWeight:700,fontSize:'0.9rem',color:'#1a1a2e',flexShrink:0,alignSelf:'center'}}>Filtres</span>
+      {/* ── FILTRES ── */}
+      <div className="eg-filters">
+        <span className="eg-filters-label">Filtres</span>
 
-        <div style={{display:'flex',flexDirection:'column',gap:4,flex:1,minWidth:140}}>
-          <label style={{fontSize:'0.72rem',color:'#6b7280',fontWeight:500}}>Nom complet</label>
+        <div className="eg-filter-field">
+          <label className="eg-filter-lbl">Nom complet</label>
           <input type="text" placeholder="Toutes les noms" value={filtreNom}
             onChange={e=>{setFiltreNom(e.target.value);setPage(1)}}
             style={{...selectStyle, appearance:'auto'}}/>
         </div>
 
-        <div style={{display:'flex',flexDirection:'column',gap:4,flex:1,minWidth:130}}>
-          <label style={{fontSize:'0.72rem',color:'#6b7280',fontWeight:500}}>Type d'examen</label>
+        <div className="eg-filter-field">
+          <label className="eg-filter-lbl">Type d'examen</label>
           <div style={{position:'relative'}}>
             <select value={filtreExam} onChange={e=>{setFiltreExam(e.target.value);setPage(1)}} style={selectStyle}>
-              <option value="tous">Tous les examer</option>
+              <option value="tous">Tous les examen</option>
               <option value="BAC">BAC</option>
               <option value="BEM">BEM</option>
             </select>
@@ -186,11 +180,11 @@ export default function ElevesGestion() {
           </div>
         </div>
 
-        <div style={{display:'flex',flexDirection:'column',gap:4,flex:1,minWidth:130}}>
-          <label style={{fontSize:'0.72rem',color:'#6b7280',fontWeight:500}}>Sexe</label>
+        <div className="eg-filter-field">
+          <label className="eg-filter-lbl">Sexe</label>
           <div style={{position:'relative'}}>
             <select value={filtreSexe} onChange={e=>{setFiltreSexe(e.target.value);setPage(1)}} style={selectStyle}>
-              <option value="tous">Tous les sexs</option>
+              <option value="tous">Tous les sexes</option>
               <option value="Masculin">Masculin</option>
               <option value="Feminin">Feminin</option>
             </select>
@@ -198,8 +192,8 @@ export default function ElevesGestion() {
           </div>
         </div>
 
-        <div style={{display:'flex',flexDirection:'column',gap:4,flex:1,minWidth:130}}>
-          <label style={{fontSize:'0.72rem',color:'#6b7280',fontWeight:500}}>Date de naissance</label>
+        <div className="eg-filter-field">
+          <label className="eg-filter-lbl">Date de naissance</label>
           <div style={{position:'relative'}}>
             <select value={filtreDate} onChange={e=>{setFiltreDate(e.target.value);setPage(1)}} style={selectStyle}>
               <option value="toutes">Toutes les dates</option>
@@ -212,18 +206,14 @@ export default function ElevesGestion() {
           </div>
         </div>
 
-        <button
-          onClick={reinitialiser}
-          style={{display:'flex',alignItems:'center',gap:7,padding:'10px 18px',border:'1.5px solid #e5e9f5',borderRadius:8,background:'#fff',cursor:'pointer',fontFamily:'Poppins,sans-serif',fontSize:'0.83rem',fontWeight:600,color:'#1a1a2e'}}
-        >
+        <button onClick={reinitialiser} className="eg-refresh-btn">
           <ListRestart size={15} /> Actualiser
         </button>
       </div>
 
-      {/* TABLEAU */}
-      <div style={{background:'#fff',borderRadius:14,border:'1px solid #e5e9f5',overflow:'hidden',boxShadow:'0 2px 10px rgba(27,42,107,0.06)'}}>
-
-        <div style={{display:'grid',gridTemplateColumns:'1.5fr 1fr 1fr 1.2fr 0.5fr',background:'#1E40AF',padding:'14px 20px',gap:10}}>
+      {/* ── TABLEAU desktop ── */}
+      <div className="eg-table-wrapper">
+        <div className="eg-table-head">
           {['Nom complet','Examen','Sexe','Date de naissance','Action'].map(h=>(
             <span key={h} style={{fontSize:'0.78rem',fontWeight:600,color:'#fff'}}>{h}</span>
           ))}
@@ -231,7 +221,7 @@ export default function ElevesGestion() {
 
         {loading ? (
           Array(5).fill(0).map((_, i) => (
-            <div key={i} style={{display:'grid',gridTemplateColumns:'1.5fr 1fr 1fr 1.2fr 0.5fr',padding:'14px 20px',gap:10,borderBottom:'1px solid #f0f4ff',alignItems:'center',animation:'pulse 1.5s ease-in-out infinite'}}>
+            <div key={i} className="eg-table-row eg-skeleton">
               <div style={{height:14,borderRadius:4,background:'#e5e7eb'}}/>
               <div style={{height:14,borderRadius:4,background:'#e5e7eb',width:'60%'}}/>
               <div style={{height:24,borderRadius:20,background:'#e5e7eb',width:70}}/>
@@ -242,8 +232,7 @@ export default function ElevesGestion() {
         ) : affichees.length === 0 ? (
           <div style={{padding:40,textAlign:'center',color:'#6b7280',fontSize:'0.85rem'}}>Aucun élève trouvé.</div>
         ) : affichees.map(e => (
-          <div key={e.id}
-            style={{display:'grid',gridTemplateColumns:'1.5fr 1fr 1fr 1.2fr 0.5fr',padding:'14px 20px',gap:10,borderBottom:'1px solid #f0f4ff',alignItems:'center'}}
+          <div key={e.id} className="eg-table-row"
             onMouseEnter={el=>el.currentTarget.style.background='#fafbff'}
             onMouseLeave={el=>el.currentTarget.style.background=''}
           >
@@ -265,11 +254,11 @@ export default function ElevesGestion() {
         ))}
 
         {!loading && elvesFiltres.length > 0 && (
-          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'14px 20px',borderTop:'1px solid #f0f4ff'}}>
+          <div className="eg-pagination">
             <span style={{fontSize:'0.78rem',color:'#6b7280'}}>
               Affichage de {Math.min((page-1)*PER_PAGE+1, elvesFiltres.length)} à {Math.min(page*PER_PAGE, elvesFiltres.length)} sur {elvesFiltres.length} élèves
             </span>
-            <div style={{display:'flex',alignItems:'center',gap:6}}>
+            <div style={{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap'}}>
               <button onClick={()=>setPage(p=>Math.max(1,p-1))} disabled={page===1}
                 style={{background:'transparent',border:'none',cursor:page===1?'not-allowed':'pointer',fontFamily:'Poppins,sans-serif',fontSize:'0.8rem',fontWeight:600,padding:'4px 8px',color:page===1?'#c0c0c0':'#1a1a2e'}}>
                 ← Précédent
@@ -289,7 +278,212 @@ export default function ElevesGestion() {
         )}
       </div>
 
-      <style>{`@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }`}</style>
+      {/* ── CARTES mobile ── */}
+      <div className="eg-cards">
+        {loading ? (
+          Array(5).fill(0).map((_,i) => (
+            <div key={i} className="eg-card eg-skeleton">
+              <div style={{height:14,borderRadius:4,background:'#e5e7eb',width:'55%',marginBottom:8}}/>
+              <div style={{height:13,borderRadius:4,background:'#e5e7eb',width:'40%',marginBottom:8}}/>
+              <div style={{height:24,borderRadius:20,background:'#e5e7eb',width:70}}/>
+            </div>
+          ))
+        ) : affichees.length === 0 ? (
+          <div style={{padding:24,textAlign:'center',color:'#6b7280',fontSize:'0.85rem'}}>Aucun élève trouvé.</div>
+        ) : affichees.map(e => (
+          <div key={e.id} className="eg-card">
+            <div className="eg-card-row">
+              <span className="eg-card-lbl">Nom</span>
+              <span className="eg-card-val eg-card-nom">{e.nom}</span>
+            </div>
+            <div className="eg-card-row">
+              <span className="eg-card-lbl">Examen</span>
+              <div style={{display:'flex',alignItems:'center',gap:6}}>
+                {e.examen==='BAC' ? <IconBac/> : <IconBem/>}
+                <span style={{fontSize:'0.85rem',fontWeight:600,color:'#1a1a2e'}}>{e.examen}</span>
+              </div>
+            </div>
+            <div className="eg-card-row">
+              <span className="eg-card-lbl">Sexe</span>
+              <span style={{
+                display:'inline-block',padding:'3px 10px',borderRadius:20,fontSize:'0.75rem',fontWeight:600,
+                background:e.sexe==='Masculin'?'#dcfce7':'#fff7ed',
+                color:e.sexe==='Masculin'?'#15803d':'#c2410c'
+              }}>{e.sexe}</span>
+            </div>
+            <div className="eg-card-row">
+              <span className="eg-card-lbl">Date naiss.</span>
+              <span className="eg-card-val">{e.dateNaissance}</span>
+            </div>
+            <div className="eg-card-row" style={{justifyContent:'flex-end',borderBottom:'none',paddingTop:8}}>
+              <button onClick={()=>setConfirmSuppr(e.id)}
+                style={{display:'flex',alignItems:'center',gap:6,background:'#fff1f2',border:'1px solid #fecaca',borderRadius:8,padding:'6px 14px',cursor:'pointer',fontFamily:'Poppins,sans-serif',fontSize:'0.8rem',fontWeight:600,color:'#ef4444'}}>
+                <Trash2 size={14}/> Supprimer
+              </button>
+            </div>
+          </div>
+        ))}
+
+        {!loading && elvesFiltres.length > 0 && (
+          <div className="eg-pagination eg-pagination-mobile">
+            <span style={{fontSize:'0.75rem',color:'#6b7280',textAlign:'center'}}>
+              {Math.min((page-1)*PER_PAGE+1, elvesFiltres.length)}–{Math.min(page*PER_PAGE, elvesFiltres.length)} / {elvesFiltres.length} élèves
+            </span>
+            <div style={{display:'flex',alignItems:'center',gap:6}}>
+              <button onClick={()=>setPage(p=>Math.max(1,p-1))} disabled={page===1}
+                style={{background:'transparent',border:'none',cursor:page===1?'not-allowed':'pointer',fontFamily:'Poppins,sans-serif',fontSize:'0.8rem',fontWeight:600,padding:'4px 8px',color:page===1?'#c0c0c0':'#1a1a2e'}}>
+                ← Préc.
+              </button>
+              {Array.from({length:totalPages},(_,i)=>i+1).map(n=>(
+                <button key={n} onClick={()=>setPage(n)}
+                  style={{background:page===n?'#1E40AF':'transparent',color:page===n?'#fff':'#1a1a2e',border:'none',cursor:'pointer',fontFamily:'Poppins,sans-serif',fontSize:'0.8rem',fontWeight:600,borderRadius:8,width:32,height:32,padding:0}}>
+                  {n}
+                </button>
+              ))}
+              <button onClick={()=>setPage(p=>Math.min(totalPages,p+1))} disabled={page===totalPages}
+                style={{background:'transparent',border:'none',cursor:page===totalPages?'not-allowed':'pointer',fontFamily:'Poppins,sans-serif',fontSize:'0.8rem',fontWeight:600,padding:'4px 8px',color:page===totalPages?'#c0c0c0':'#1a1a2e'}}>
+                Suiv. →
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <style>{`
+        .eg-page {
+          padding: 32px 36px;
+          font-family: Poppins, sans-serif;
+        }
+        .eg-title    { font-size: 1.6rem; font-weight: 700; color: #1a1a2e; margin-bottom: 4px; }
+        .eg-subtitle { font-size: 0.9rem; color: #6b7280; margin-bottom: 24px; }
+
+        /* ── Filtres ── */
+        .eg-filters {
+          background: #fff;
+          border-radius: 14px;
+          border: 1px solid #e5e9f5;
+          padding: 18px 24px;
+          margin-bottom: 20px;
+          box-shadow: 0 2px 10px rgba(27,42,107,0.06);
+          display: flex;
+          align-items: flex-end;
+          gap: 14px;
+          flex-wrap: wrap;
+        }
+        .eg-filters-label {
+          font-weight: 700; font-size: 0.9rem; color: #1a1a2e;
+          flex-shrink: 0; align-self: center;
+        }
+        .eg-filter-field {
+          display: flex; flex-direction: column; gap: 4px;
+          flex: 1; min-width: 130px;
+        }
+        .eg-filter-lbl { font-size: 0.72rem; color: #6b7280; font-weight: 500; }
+        .eg-refresh-btn {
+          display: flex; align-items: center; gap: 7px;
+          padding: 10px 18px;
+          border: 1.5px solid #e5e9f5; border-radius: 8px;
+          background: #fff; cursor: pointer;
+          font-family: Poppins, sans-serif; font-size: 0.83rem; font-weight: 600; color: #1a1a2e;
+          white-space: nowrap;
+        }
+
+        /* ── Tableau desktop ── */
+        .eg-table-wrapper {
+          background: #fff;
+          border-radius: 14px;
+          border: 1px solid #e5e9f5;
+          overflow: hidden;
+          box-shadow: 0 2px 10px rgba(27,42,107,0.06);
+        }
+        .eg-table-head {
+          display: grid;
+          grid-template-columns: 1.5fr 1fr 1fr 1.2fr 0.5fr;
+          background: #1E40AF;
+          padding: 14px 20px;
+          gap: 10px;
+        }
+        .eg-table-row {
+          display: grid;
+          grid-template-columns: 1.5fr 1fr 1fr 1.2fr 0.5fr;
+          padding: 14px 20px;
+          gap: 10px;
+          border-bottom: 1px solid #f0f4ff;
+          align-items: center;
+        }
+        .eg-skeleton { animation: pulse 1.5s ease-in-out infinite; }
+        .eg-pagination {
+          display: flex; align-items: center;
+          justify-content: space-between;
+          padding: 14px 20px;
+          border-top: 1px solid #f0f4ff;
+          flex-wrap: wrap; gap: 8px;
+        }
+
+        /* ── Cartes mobile (cachées par défaut) ── */
+        .eg-cards { display: none; }
+
+        /* ══════════════════════════════
+           Tablette (≤ 900px)
+        ══════════════════════════════ */
+        @media (max-width: 900px) {
+          .eg-page { padding: 24px 20px; }
+          .eg-filter-field { min-width: 110px; }
+        }
+
+        /* ══════════════════════════════
+           Mobile (≤ 640px)
+        ══════════════════════════════ */
+        @media (max-width: 640px) {
+          .eg-page     { padding: 16px 12px; }
+          .eg-title    { font-size: 1.2rem; }
+          .eg-subtitle { font-size: 0.8rem; margin-bottom: 16px; }
+
+          /* Filtres : 2 colonnes */
+          .eg-filters {
+            padding: 14px 14px;
+            gap: 10px;
+          }
+          .eg-filters-label { width: 100%; }
+          .eg-filter-field  { min-width: calc(50% - 10px); flex: none; width: calc(50% - 10px); }
+          .eg-refresh-btn   { width: 100%; justify-content: center; }
+
+          /* Tableau → cartes */
+          .eg-table-wrapper { display: none; }
+          .eg-cards         { display: block; }
+
+          .eg-card {
+            background: #fff;
+            border-radius: 12px;
+            border: 1px solid #e5e9f5;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 4px rgba(27,42,107,0.06);
+          }
+          .eg-card-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 0;
+            border-bottom: 1px solid #f3f4f6;
+          }
+          .eg-card-lbl {
+            font-size: 11px; font-weight: 600; color: #9ca3af;
+            min-width: 70px; flex-shrink: 0;
+          }
+          .eg-card-val  { font-size: 0.84rem; color: #6b7280; text-align: right; }
+          .eg-card-nom  { font-weight: 600; color: #1a1a2e; }
+
+          .eg-pagination-mobile {
+            flex-direction: column;
+            align-items: center;
+            padding: 12px 0 0;
+          }
+        }
+
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+      `}</style>
     </div>
   )
 }

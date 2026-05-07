@@ -263,7 +263,7 @@ export default function StatistiquesGlobales() {
   );
 
   return (
-    <div style={styles.page}>
+    <div className="stats-page" style={styles.page}>
       {/* Title */}
       <h1 style={{
         ...styles.pageTitle,
@@ -275,7 +275,7 @@ export default function StatistiquesGlobales() {
       </h1>
 
       {/* ── Top donut card ───────────────────────────────────────────── */}
-      <div style={styles.donutCard}>
+      <div className="stats-donut-card" style={styles.donutCard}>
         <div style={styles.performanceLabel}>
           <span>{performanceLabel}</span>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style={{ marginLeft: 6 }}>
@@ -284,7 +284,7 @@ export default function StatistiquesGlobales() {
           </svg>
         </div>
 
-        <div style={styles.donutRow}>
+        <div className="stats-donut-row" style={styles.donutRow}>
           {/* Réussite */}
           <div style={styles.donutItem}>
             <div style={styles.donutWrapper}>
@@ -296,7 +296,7 @@ export default function StatistiquesGlobales() {
             <span style={{ ...styles.donutLabel, color: "#1563E0" }}>Taux de réussite estimé</span>
           </div>
 
-          <div style={styles.donutDivider} />
+          <div className="stats-donut-divider" style={styles.donutDivider} />
 
           {/* Échec */}
           <div style={styles.donutItem}>
@@ -312,7 +312,7 @@ export default function StatistiquesGlobales() {
       </div>
 
       {/* ── Stats grid 2x2 ───────────────────────────────────────────── */}
-      <div style={styles.statsGrid}>
+      <div className="stats-grid" style={styles.statsGrid}>
         <StatCard icon="building"      value={`${totalEtablissements} établissement${totalEtablissements > 1 ? "s" : ""}`} label="Enregistrés" iconBg="#6366F120" iconColor="#6366F1" delay={100}/>
         <StatCard icon="graduate"      value={`${totalEleves} élève${totalEleves > 1 ? "s" : ""}`}                         label="Analysés"    iconBg="#D97706"     iconColor="#fff"    delay={200}/>
         <StatCard icon="trending-up"   value={`${admis} élève${admis > 1 ? "s" : ""}`}                                     label="Admis"       iconBg="#22C55E"     iconColor="#fff"    delay={300}/>
@@ -320,7 +320,7 @@ export default function StatistiquesGlobales() {
       </div>
 
       {/* ── Analysis + Chart ─────────────────────────────────────────── */}
-      <div style={styles.analysisCard}>
+      <div className="stats-analysis-card" style={styles.analysisCard}>
         <div style={styles.analysisLeft}>
           <div style={styles.analysisTitle}>
             <IconSVG name="search" color="#1563E0" size={18} />
@@ -348,7 +348,7 @@ export default function StatistiquesGlobales() {
       )}
 
       {/* ── Export buttons ───────────────────────────────────────────── */}
-      <div style={styles.exportRow}>
+      <div className="stats-export-row" style={styles.exportRow}>
         <button style={{ ...styles.btnPdf, opacity: exportingPdf ? 0.6 : 1 }} onClick={handleExportPdf} disabled={exportingPdf}>
           <IconSVG name="pdf" color="#EF4444" size={22} />
           <span>{exportingPdf ? "Export en cours…" : "Exporter PDF"}</span>
@@ -359,6 +359,38 @@ export default function StatistiquesGlobales() {
         </button>
       </div>
 
+      <style>{`
+        @media (max-width: 900px) {
+          .stats-page { padding: 24px 20px !important; }
+          .stats-donut-row { gap: 20px !important; }
+        }
+        @media (max-width: 640px) {
+          .stats-page { padding: 16px 12px !important; }
+          .stats-donut-row {
+            flex-direction: column !important;
+            gap: 24px !important;
+            align-items: center !important;
+          }
+          .stats-donut-divider {
+            width: 80% !important;
+            height: 1px !important;
+          }
+          .stats-grid {
+            grid-template-columns: 1fr 1fr !important;
+            gap: 10px !important;
+          }
+          .stats-analysis-card {
+            flex-direction: column !important;
+            gap: 16px !important;
+          }
+          .stats-export-row {
+            grid-template-columns: 1fr !important;
+          }
+        }
+        @media (max-width: 380px) {
+          .stats-grid { grid-template-columns: 1fr !important; }
+        }
+      `}</style>
     </div>
   );
 }

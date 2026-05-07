@@ -104,7 +104,7 @@ export default function EtabGestion() {
   }
 
   return (
-    <div style={{ padding: '32px 36px', fontFamily: 'Poppins, sans-serif' }}>
+    <div className="etab-page" style={{ padding: '32px 36px', fontFamily: 'Poppins, sans-serif' }}>
 
       {/* ── Modal suppression ─────────────────────────────────────────────── */}
       {confirmSuppr && (
@@ -160,7 +160,7 @@ export default function EtabGestion() {
         </div>
 
         {showFiltres && (
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr auto', gap: 14, alignItems: 'end' }}>
+          <div className="etab-filters-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr auto', gap: 14, alignItems: 'end' }}>
             <div>
               <label style={labelStyle}><Building2 size={12} color="#6b7280" /> Nom de l'établissement</label>
               <input type="text" placeholder="Rechercher par nom..." value={filtreNom}
@@ -204,10 +204,10 @@ export default function EtabGestion() {
       </div>
 
       {/* ── TABLEAU ───────────────────────────────────────────────────────── */}
-      <div style={{ background: '#fff', borderRadius: 14, border: '1px solid #e5e9f5', overflow: 'hidden', boxShadow: '0 1px 6px rgba(27,42,107,0.05)' }}>
+      <div className="etab-table-container" style={{ background: '#fff', borderRadius: 14, border: '1px solid #e5e9f5', overflow: 'hidden', boxShadow: '0 1px 6px rgba(27,42,107,0.05)' }}>
 
         {/* Header */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1.8fr 1.8fr 1fr 1.2fr 0.8fr 0.4fr', padding: '12px 20px', gap: 10, borderBottom: '1px solid #e5e9f5', background: '#f8faff' }}>
+        <div className="etab-table-head" style={{ display: 'grid', gridTemplateColumns: '1.8fr 1.8fr 1fr 1.2fr 0.8fr 0.4fr', padding: '12px 20px', gap: 10, borderBottom: '1px solid #e5e9f5', background: '#f8faff' }}>
           {['NOM', 'ADRESSE', 'WILAYA', 'TÉLÉPHONE', 'TYPE', ''].map(h => (
             <span key={h} style={{ fontSize: '0.71rem', fontWeight: 700, color: '#9ca3af', letterSpacing: '0.07em' }}>{h}</span>
           ))}
@@ -234,6 +234,7 @@ export default function EtabGestion() {
           const type = getType(e)
           return (
             <div key={e.utilisateur_id || e.id_etab}
+              className="etab-table-row"
               style={{ display: 'grid', gridTemplateColumns: '1.8fr 1.8fr 1fr 1.2fr 0.8fr 0.4fr', padding: '14px 20px', gap: 10, borderBottom: '1px solid #f4f6fb', alignItems: 'center' }}
               onMouseEnter={el => el.currentTarget.style.background = '#fafbff'}
               onMouseLeave={el => el.currentTarget.style.background = ''}
@@ -304,6 +305,103 @@ export default function EtabGestion() {
           </div>
         )}
       </div>
+
+      {/* ── VUE MOBILE : Cartes (cachées sur desktop) ─────────────────────────── */}
+      <div className="etab-cards">
+        {loading ? (
+          <div style={{ padding: '24px 0', textAlign: 'center', color: '#6b7280', fontSize: '0.85rem' }}>Chargement...</div>
+        ) : error ? (
+          <div style={{ padding: '24px 0', textAlign: 'center', color: '#ef4444', fontSize: '0.85rem' }}>{error}</div>
+        ) : affichees.length === 0 ? (
+          <div style={{ padding: '24px 0', textAlign: 'center', color: '#6b7280', fontSize: '0.85rem' }}>Aucun établissement trouvé.</div>
+        ) : (
+          <>
+            {affichees.map(e => {
+              const type = getType(e)
+              return (
+                <div key={e.utilisateur_id || e.id_etab} className="etab-card">
+                  <div className="etab-card-header">
+                    <div style={{ width: 36, height: 36, borderRadius: 8, background: type === 'Lycée' ? '#1E40AF' : '#0f766e', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      <Building2 size={16} color="white" />
+                    </div>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#1a1a2e' }}>{getNom(e)}</div>
+                      <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 6, fontSize: '0.72rem', fontWeight: 600, background: type === 'Lycée' ? '#eff6ff' : '#f0fdf9', color: type === 'Lycée' ? '#1E40AF' : '#0f766e', marginTop: 3 }}>{type}</span>
+                    </div>
+                    <button onClick={() => setConfirmSuppr(e.utilisateur_id)}
+                      style={{ background: '#fff1f2', border: '1px solid #fecaca', borderRadius: 8, padding: '6px 10px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.78rem', fontWeight: 600, color: '#ef4444', fontFamily: 'Poppins,sans-serif' }}>
+                      <Trash2 size={13} /> Suppr.
+                    </button>
+                  </div>
+                  <div className="etab-card-row">
+                    <span className="etab-card-lbl"><MapPin size={11} style={{ marginRight: 3 }} />Adresse</span>
+                    <span className="etab-card-val">{getAdresse(e)}</span>
+                  </div>
+                  <div className="etab-card-row">
+                    <span className="etab-card-lbl"><MapPin size={11} style={{ marginRight: 3 }} />Wilaya</span>
+                    <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 6, background: '#f0f4ff', color: '#1E40AF', fontSize: '0.75rem', fontWeight: 600 }}>{getWilaya(e)}</span>
+                  </div>
+                  <div className="etab-card-row" style={{ borderBottom: 'none' }}>
+                    <span className="etab-card-lbl"><Phone size={11} style={{ marginRight: 3 }} />Téléphone</span>
+                    <span className="etab-card-val">{getTel(e)}</span>
+                  </div>
+                </div>
+              )
+            })}
+            {filtres.length > 0 && (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '8px 0 4px', flexWrap: 'wrap' }}>
+                <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
+                  style={{ background: 'transparent', border: 'none', cursor: page === 1 ? 'not-allowed' : 'pointer', fontFamily: 'Poppins,sans-serif', fontSize: '0.8rem', fontWeight: 600, padding: '4px 8px', color: page === 1 ? '#c0c0c0' : '#1a1a2e' }}>← Préc.</button>
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map(n => (
+                  <button key={n} onClick={() => setPage(n)}
+                    style={{ background: page === n ? '#1E40AF' : 'transparent', color: page === n ? '#fff' : '#1a1a2e', border: 'none', cursor: 'pointer', fontFamily: 'Poppins,sans-serif', fontSize: '0.8rem', fontWeight: 600, borderRadius: 8, width: 32, height: 32, padding: 0 }}>
+                    {n}
+                  </button>
+                ))}
+                <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}
+                  style={{ background: 'transparent', border: 'none', cursor: page === totalPages ? 'not-allowed' : 'pointer', fontFamily: 'Poppins,sans-serif', fontSize: '0.8rem', fontWeight: 600, padding: '4px 8px', color: page === totalPages ? '#c0c0c0' : '#1a1a2e' }}>Suiv. →</button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+
+      <style>{`
+        @media (max-width: 900px) {
+          .etab-page { padding: 24px 20px !important; }
+          .etab-filters-grid { grid-template-columns: 1fr 1fr !important; }
+        }
+        @media (max-width: 640px) {
+          .etab-page { padding: 16px 12px !important; }
+          .etab-filters-grid { grid-template-columns: 1fr !important; }
+          .etab-table-container { display: none !important; }
+          .etab-cards { display: block !important; }
+        }
+        .etab-cards { display: none; }
+        .etab-card {
+          background: #fff;
+          border-radius: 12px;
+          border: 1px solid #e5e9f5;
+          padding: 14px 16px;
+          margin-bottom: 12px;
+          box-shadow: 0 1px 4px rgba(27,42,107,0.06);
+        }
+        .etab-card-header {
+          display: flex; align-items: center; gap: 10;
+          margin-bottom: 10px;
+        }
+        .etab-card-row {
+          display: flex; justify-content: space-between; align-items: center;
+          gap: 8px; padding: 7px 0; border-bottom: 1px solid #f3f4f6;
+          font-family: Poppins, sans-serif;
+        }
+        .etab-card-lbl {
+          display: flex; align-items: center;
+          font-size: 11px; font-weight: 600; color: #9ca3af;
+          min-width: 70px; flex-shrink: 0;
+        }
+        .etab-card-val { font-size: 0.82rem; color: #6b7280; text-align: right; }
+      `}</style>
     </div>
   )
 }

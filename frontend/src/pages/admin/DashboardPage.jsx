@@ -73,29 +73,25 @@ export default function DashboardPage() {
   }, [])
 
   return (
-    <div style={{ padding: 28, background: '#E0ECFD', minHeight: '100%' }}>
+    <div className="dashboard-page">
 
       {/* En-tête */}
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 24 }}>
+      <div className="dashboard-header">
         <div>
-          <h1 style={{ fontSize: 26, fontWeight: 800, color: '#111827', margin: '0 0 4px' }}>
+          <h1 className="dashboard-title">
             Tableau de bord
           </h1>
-          <p style={{ fontSize: 14, color: '#6b7280', margin: 0 }}>
+          <p className="dashboard-subtitle">
             Bienvenue, voici un aperçu global de la plateforme
           </p>
         </div>
         <button
           onClick={actualiser}
           disabled={loadingStats}
+          className="dashboard-refresh-btn"
           style={{
-            display: 'flex', alignItems: 'center', gap: 6,
-            padding: '8px 16px', borderRadius: 8,
-            border: '1.5px solid #dbeafe', background: '#fff',
-            color: '#1E40AF', fontSize: 13, fontWeight: 600,
-            cursor: loadingStats ? 'not-allowed' : 'pointer',
             opacity: loadingStats ? 0.6 : 1,
-            fontFamily: 'Poppins, sans-serif',
+            cursor: loadingStats ? 'not-allowed' : 'pointer',
           }}
         >
           <RefreshCw size={14} style={{ animation: loadingStats ? 'spin 1s linear infinite' : 'none' }} />
@@ -105,16 +101,13 @@ export default function DashboardPage() {
 
       {/* Bandeau erreur */}
       {erreur && (
-        <div style={{
-          background: '#fffbeb', border: '1px solid #fcd34d', borderRadius: 10,
-          padding: '10px 16px', marginBottom: 20, fontSize: 13, color: '#92400e',
-        }}>
+        <div className="dashboard-erreur">
           {erreur}
         </div>
       )}
 
       {/* Cartes statistiques */}
-      <div style={{ display: 'flex', gap: 16, marginBottom: 24, flexWrap: 'wrap' }}>
+      <div className="dashboard-stats-grid">
         {loadingStats
           ? Array(4).fill(0).map((_, i) => <SkeletonCard key={i} />)
           : stats.map((s, i) => <StatCard key={i} label={s.label} value={s.value} />)
@@ -125,13 +118,133 @@ export default function DashboardPage() {
       <RecentUsersTable users={users} loading={loadingUsers} />
 
       {/* Dernière mise à jour */}
-      <p style={{ fontSize: 11, color: '#9ca3af', marginTop: 12, textAlign: 'right' }}>
+      <p className="dashboard-last-update">
         Dernière mise à jour : {derniereMaj.toLocaleTimeString('fr-FR')}
       </p>
 
       <style>{`
+        /* ── Base ── */
+        .dashboard-page {
+          padding: 28px;
+          background: #E0ECFD;
+          min-height: 100%;
+          box-sizing: border-box;
+        }
+
+        /* ── En-tête ── */
+        .dashboard-header {
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          margin-bottom: 24px;
+          gap: 12px;
+          flex-wrap: wrap;
+        }
+        .dashboard-title {
+          font-size: 26px;
+          font-weight: 800;
+          color: #111827;
+          margin: 0 0 4px;
+        }
+        .dashboard-subtitle {
+          font-size: 14px;
+          color: #6b7280;
+          margin: 0;
+        }
+
+        /* ── Bouton Actualiser ── */
+        .dashboard-refresh-btn {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          padding: 8px 16px;
+          border-radius: 8px;
+          border: 1.5px solid #dbeafe;
+          background: #fff;
+          color: #1E40AF;
+          font-size: 13px;
+          font-weight: 600;
+          font-family: Poppins, sans-serif;
+          white-space: nowrap;
+          flex-shrink: 0;
+        }
+
+        /* ── Bandeau erreur ── */
+        .dashboard-erreur {
+          background: #fffbeb;
+          border: 1px solid #fcd34d;
+          border-radius: 10px;
+          padding: 10px 16px;
+          margin-bottom: 20px;
+          font-size: 13px;
+          color: #92400e;
+        }
+
+        /* ── Grille stats ── */
+        .dashboard-stats-grid {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 16px;
+          margin-bottom: 24px;
+        }
+
+        /* ── Dernière MAJ ── */
+        .dashboard-last-update {
+          font-size: 11px;
+          color: #9ca3af;
+          margin-top: 12px;
+          text-align: right;
+        }
+
+        /* ── Animations ── */
         @keyframes spin  { to { transform: rotate(360deg); } }
         @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+
+        /* ══════════════════════════════
+           Tablette  (≤ 1024px)
+        ══════════════════════════════ */
+        @media (max-width: 1024px) {
+          .dashboard-stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+          }
+        }
+
+        /* ══════════════════════════════
+           Mobile  (≤ 640px)
+        ══════════════════════════════ */
+        @media (max-width: 640px) {
+          .dashboard-page {
+            padding: 16px;
+          }
+          .dashboard-title {
+            font-size: 20px;
+          }
+          .dashboard-subtitle {
+            font-size: 12px;
+          }
+          .dashboard-stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+          }
+          .dashboard-header {
+            flex-direction: row;
+            align-items: center;
+          }
+          .dashboard-refresh-btn {
+            padding: 7px 12px;
+            font-size: 12px;
+          }
+        }
+
+        /* ══════════════════════════════
+           Très petit mobile  (≤ 380px)
+        ══════════════════════════════ */
+        @media (max-width: 380px) {
+          .dashboard-stats-grid {
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+          }
+        }
       `}</style>
     </div>
   )
@@ -140,8 +253,10 @@ export default function DashboardPage() {
 function SkeletonCard() {
   return (
     <div style={{
-      background: '#fff', borderRadius: 14, padding: '22px 26px',
-      border: '1px solid #dbeafe', flex: 1, minWidth: 0,
+      background: '#fff',
+      borderRadius: 14,
+      padding: '22px 26px',
+      border: '1px solid #dbeafe',
       animation: 'pulse 1.5s ease-in-out infinite',
     }}>
       <div style={{ width: '60%', height: 32, borderRadius: 6, background: '#e5e7eb', marginBottom: 8 }} />

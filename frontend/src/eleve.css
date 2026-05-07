@@ -251,6 +251,20 @@ body { font-family: 'Poppins', sans-serif; }
 }
 .voir-historique-btn:hover { color: var(--teal); }
 
+/* ===== BOUTON SUPPRIMER COMPTE ===== */
+.btn-supprimer-compte {
+  display: flex; align-items: center; gap: 7px;
+  background: none; color: #f97316;
+  border: 1.5px solid #fed7aa; padding: 9px 18px; border-radius: 8px;
+  font-size: 0.82rem; font-weight: 600; cursor: pointer;
+  font-family: 'Poppins', sans-serif;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+  width: 100%; justify-content: center;
+}
+.btn-supprimer-compte:hover {
+  background: #fff7ed; border-color: #f97316; color: #ea580c;
+}
+
 /* ===== PAGE PREDICTION ELEVE ===== */
 .eleve-pred-title {
   font-size: 2rem;

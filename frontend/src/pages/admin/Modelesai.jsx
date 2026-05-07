@@ -157,7 +157,7 @@ export default function ModelesAI() {
   );
 
   return (
-    <div style={styles.page}>
+    <div className="ai-page" style={styles.page}>
       {/* ── Header ──────────────────────────────────────────────────────── */}
       <div style={styles.header}>
         <h1 style={styles.pageTitle}>Gestion des Modèles AI</h1>
@@ -166,7 +166,7 @@ export default function ModelesAI() {
 
       {/* ── Modèle Actuel ───────────────────────────────────────────────── */}
       {currentMeta && (
-        <div style={styles.currentModelCard}>
+        <div className="ai-current-card" style={styles.currentModelCard}>
           <div style={styles.currentModelLeft}>
             <span style={styles.currentModelLabel}>Modèle actuel</span>
             <div style={styles.currentModelNameRow}>
@@ -198,13 +198,13 @@ export default function ModelesAI() {
         <h2 style={styles.sectionTitle}>Liste des modèles disponibles</h2>
         <p style={styles.sectionSubtitle}>Comparer les performances entre différents modèles pour sélectionner le meilleur choix.</p>
 
-        <div style={styles.modelsGridTop}>
+        <div className="ai-models-grid-top" style={styles.modelsGridTop}>
           {topRow.map(model => (
             <ModelCard key={model.id} model={model} isActive={model.id === activeModelId}
               onActivate={handleActivate} activating={activating === model.id}/>
           ))}
         </div>
-        <div style={styles.modelsGridBottom}>
+        <div className="ai-models-grid-bottom" style={styles.modelsGridBottom}>
           {bottomRow.map(model => (
             <div key={model.id} style={styles.modelsGridBottomItem}>
               <ModelCard model={model} isActive={model.id === activeModelId}
@@ -231,7 +231,7 @@ export default function ModelesAI() {
           ))}
         </div>
         {currentComparison && (
-          <div style={{ ...styles.comparisonPanel, flexDirection: currentComparison.chartLeft ? "row" : "row-reverse" }}>
+          <div className="ai-comparison-panel" style={{ ...styles.comparisonPanel, flexDirection: currentComparison.chartLeft ? "row" : "row-reverse" }}>
             <div style={styles.comparisonChart}>
               <img src={currentComparison.image} alt={currentComparison.title} style={styles.compareChartImg}/>
             </div>
@@ -253,6 +253,42 @@ export default function ModelesAI() {
           <strong>Conseil !</strong> Le modèle CatBoost donne souvent les meilleurs résultats sur les données éducatives qui contiennent beaucoup de catégories
         </span>
       </div>
+
+      <style>{`
+        @media (max-width: 900px) {
+          .ai-page { padding: 24px 20px !important; }
+          .ai-models-grid-top {
+            grid-template-columns: repeat(2, 1fr) !important;
+          }
+          .ai-models-grid-bottom {
+            flex-wrap: wrap !important;
+          }
+          .ai-models-grid-bottom > div {
+            width: calc(50% - 8px) !important;
+          }
+        }
+        @media (max-width: 640px) {
+          .ai-page { padding: 16px 12px !important; }
+          .ai-current-card {
+            flex-direction: column !important;
+            gap: 16px !important;
+            padding: 18px !important;
+          }
+          .ai-models-grid-top {
+            grid-template-columns: 1fr !important;
+          }
+          .ai-models-grid-bottom {
+            flex-direction: column !important;
+          }
+          .ai-models-grid-bottom > div {
+            width: 100% !important;
+          }
+          .ai-comparison-panel {
+            flex-direction: column !important;
+            gap: 16px !important;
+          }
+        }
+      `}</style>
     </div>
   );
 }
