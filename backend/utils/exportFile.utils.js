@@ -66,6 +66,30 @@ function drawStatCard(doc, x, y, w, h, label, value, unit, accentColor) {
     .text(label, x + 18, y + 44, { width: w - 24, align: 'left' })
 }
 
+function drawMiniBarChart(doc, x, y, w, h, admis, ajournes) {
+  const maxVal = Math.max(admis, ajournes, 1)
+  const barWidth = 52
+  const gap = 28
+  const chartBaseY = y + h - 30
+  const chartTopY = y + 18
+  const usableHeight = chartBaseY - chartTopY
+  const bars = [
+    { label: 'Admis', value: admis, color: '#22C55E' },
+    { label: 'Ajournés', value: ajournes, color: '#F59E0B' },
+  ]
+
+  doc.font('Helvetica').fontSize(9).fillColor('#94A3B8')
+  bars.forEach((bar, index) => {
+    const barHeight = Math.max(6, (bar.value / maxVal) * usableHeight)
+    const barX = x + 26 + index * (barWidth + gap)
+    const barY = chartBaseY - barHeight
+
+    doc.roundedRect(barX, barY, barWidth, barHeight, 5).fill(bar.color)
+    doc.fillColor('#64748B').text(String(bar.value), barX, barY - 14, { width: barWidth, align: 'center' })
+    doc.text(bar.label, barX - 10, chartBaseY + 2, { width: barWidth + 20, align: 'center' })
+  })
+}
+
 // ─── Excel Export ─────────────────────────────────────────────────────────────
 
 const exporterExcel = (donnees, nomFichier) => {
@@ -179,11 +203,16 @@ const exporterPDFFromHtmlStats = async (donnees, nomFichier) => {
 
     const stats = Array.isArray(donnees) ? donnees[0] : donnees
 
-    const tauxReussite   = stats.taux_reussite        ?? 0
-    const tauxEchec      = stats.taux_echec            ?? 0
-    const admis          = stats.admis                 ?? 0
-    const ajournes       = stats.ajournes              ?? 0
-    const totalEleves    = stats.nombre_total_eleves   ?? 0
+    const totalEleves = stats.total_eleves ?? stats.nombre_total_eleves ?? 0
+    const totalEtablissements = stats.total_etablissements ?? 0
+    const admis = stats.admis ?? 0
+    const ajournes = stats.ajournes ?? 0
+    const tauxReussite = totalEleves > 0
+      ? Math.round((admis / totalEleves) * 100)
+      : Math.round(stats.taux_reussite ?? 0)
+    const tauxEchec = totalEleves > 0
+      ? Math.round((ajournes / totalEleves) * 100)
+      : Math.round(stats.taux_echec ?? 0)
 
     // ── 1. Header bar ──────────────────────────────────────────────────────────
     doc.rect(0, 0, PAGE_W, 72).fill('#1D3CB0')
@@ -234,15 +263,15 @@ const exporterPDFFromHtmlStats = async (donnees, nomFichier) => {
     curY += 28
 
     // ── 3. Stat cards (2 x 2 grid) ─────────────────────────────────────────────
-    const CARD_W = (PAGE_W - MARGIN * 2 - 16) / 2  // ~255 pts
+    const CARD_W = (PAGE_W - MARGIN * 2 - 16) / 2
     const CARD_H = 72
-    const GAP    = 16
+    const GAP = 16
 
     const cards = [
-      { label: 'Taux de Réussite', value: tauxReussite, unit: '%', color: '#22C55E' },
-      { label: 'Taux d\'Échec',    value: tauxEchec,    unit: '%', color: '#EF4444' },
-      { label: 'Élèves Admis',    value: admis,         unit: '',  color: '#3B82F6' },
-      { label: 'Élèves Ajournés', value: ajournes,      unit: '',  color: '#F59E0B' },
+      { label: 'Établissements enregistrés', value: totalEtablissements, unit: '', color: '#6366F1' },
+      { label: 'Élèves analysés', value: totalEleves, unit: '', color: '#D97706' },
+      { label: 'Élèves admis', value: admis, unit: '', color: '#22C55E' },
+      { label: 'Élèves ajournés', value: ajournes, unit: '', color: '#EF4444' },
     ]
 
     cards.forEach((card, i) => {
@@ -255,83 +284,62 @@ const exporterPDFFromHtmlStats = async (donnees, nomFichier) => {
 
     curY += 2 * (CARD_H + GAP) + 8
 
-    // ── 4. Total élèves wide card ──────────────────────────────────────────────
-    roundedRect(doc, MARGIN, curY, PAGE_W - MARGIN * 2, 52, 8, '#F8FAFF', '#C7D7FD')
+    // ── 4. Highlight total card ───────────────────────────────────────────────
+    roundedRect(doc, MARGIN, curY, PAGE_W - MARGIN * 2, 54, 8, '#F8FAFF', '#C7D7FD')
 
     doc
       .font('Helvetica-Bold')
       .fontSize(13)
       .fillColor('#1563E0')
-      .text('Total élèves analysés', MARGIN + 16, curY + 10, { width: 200 })
+      .text('Total élèves analysés', MARGIN + 16, curY + 10, { width: 220 })
 
     doc
       .font('Helvetica-Bold')
       .fontSize(28)
       .fillColor('#1D3CB0')
-      .text(String(totalEleves), PAGE_W - MARGIN - 80, curY + 8, { width: 70, align: 'right' })
+      .text(String(totalEleves), PAGE_W - MARGIN - 90, curY + 8, { width: 80, align: 'right' })
 
-    curY += 68
+    curY += 70
 
-    // ── 5. Analyse Détaillée section ───────────────────────────────────────────
+    // ── 5. Analyse section (matching statistics page) ──────────────────────────
+    // Analysis box
+    const ANALYSIS_H = 140
+    roundedRect(doc, MARGIN, curY, PAGE_W - MARGIN * 2, ANALYSIS_H, 8, '#FAFBFF', '#E2E8F0')
+
+    // Title with search icon representation
     doc
       .font('Helvetica-Bold')
       .fontSize(13)
-      .fillColor('#0F172A')
-      .text('Analyse Détaillée', MARGIN, curY)
+      .fillColor('#1563E0')
+      .text('Analyse', MARGIN + 14, curY + 10, { width: 250 })
 
-    doc
-      .moveTo(MARGIN, curY + 18)
-      .lineTo(PAGE_W - MARGIN, curY + 18)
-      .lineWidth(1)
-      .strokeColor('#E2E8F0')
-      .stroke()
-
-    curY += 28
-
-    // Analysis box
-    const ANALYSIS_H = 160
-    roundedRect(doc, MARGIN, curY, PAGE_W - MARGIN * 2, ANALYSIS_H, 8, '#FAFBFF', '#E2E8F0')
-
-    const analysisItems = [
-      { label: 'Nombre total d\'élèves analysés', value: `${totalEleves}` },
-      { label: 'Taux de réussite',                value: `${tauxReussite}%` },
-      { label: 'Taux d\'échec',                   value: `${tauxEchec}%` },
-      { label: 'Élèves admis',                    value: `${admis}` },
-      { label: 'Élèves ajournés',                 value: `${ajournes}` },
+    // Build analysis items matching statistics page logic
+    const analyseItems = [
+      admis > ajournes
+        ? 'La majorité des élèves analysés sont admis'
+        : 'Plus d\'élèves ajournés qu\'admis — attention requise',
+      tauxReussite >= 75 ? 'Taux de réussite élevé' : 'Taux de réussite à améliorer',
+      tauxReussite >= 50 ? 'Tendance globale : positive' : 'Tendance globale : à surveiller',
     ]
 
-    const itemColors = ['#3B82F6', '#22C55E', '#EF4444', '#3B82F6', '#F59E0B']
+    const analysisDotColor = '#1563E0'
 
-    analysisItems.forEach((item, idx) => {
-      const itemY = curY + 14 + idx * 28
+    analyseItems.forEach((item, idx) => {
+      const itemY = curY + 32 + idx * 32
 
       // Bullet dot
-      doc.circle(MARGIN + 18, itemY + 7, 4).fill(itemColors[idx])
+      doc.circle(MARGIN + 14, itemY + 4, 3.5).fill(analysisDotColor)
 
-      // Label
+      // Analysis text
       doc
         .font('Helvetica')
-        .fontSize(11)
-        .fillColor('#374151')
-        .text(item.label, MARGIN + 30, itemY, { width: 280 })
-
-      // Value (right-aligned)
-      doc
-        .font('Helvetica-Bold')
-        .fontSize(11)
-        .fillColor('#0F172A')
-        .text(item.value, PAGE_W - MARGIN - 80, itemY, { width: 70, align: 'right' })
-
-      // Separator line (except last)
-      if (idx < analysisItems.length - 1) {
-        doc
-          .moveTo(MARGIN + 30, itemY + 20)
-          .lineTo(PAGE_W - MARGIN - 10, itemY + 20)
-          .lineWidth(0.5)
-          .strokeColor('#EEF2FF')
-          .stroke()
-      }
+        .fontSize(10)
+        .fillColor('#334155')
+        .text(item, MARGIN + 26, itemY, { width: 320 })
     })
+
+    // Bar chart on the right
+    drawMiniBarChart(doc, PAGE_W - MARGIN - 160, curY + 12, 150, 115, admis, ajournes)
 
     curY += ANALYSIS_H + 20
 
@@ -339,7 +347,7 @@ const exporterPDFFromHtmlStats = async (donnees, nomFichier) => {
     const perfColor = tauxReussite >= 75 ? '#22C55E' : tauxReussite >= 50 ? '#F59E0B' : '#EF4444'
     const perfBg    = tauxReussite >= 75 ? '#F0FDF4' : tauxReussite >= 50 ? '#FFFBEB' : '#FEF2F2'
     const perfBorder= tauxReussite >= 75 ? '#BBF7D0' : tauxReussite >= 50 ? '#FDE68A' : '#FECACA'
-    const perfLabel = tauxReussite >= 75 ? 'Performance globale : Très bonne ✓'
+    const perfLabel = tauxReussite >= 75 ? 'Performance globale : Très bonne'
                     : tauxReussite >= 50 ? 'Performance globale : Correcte'
                     :                     'Performance globale : À améliorer'
 
