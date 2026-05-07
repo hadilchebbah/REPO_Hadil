@@ -5,6 +5,8 @@ const authHeaders = () => ({
   'Authorization': `Bearer ${localStorage.getItem('token')}`
 })
 
+const getSelectedLanguage = () => localStorage.getItem('predinajah_language') || 'fr'
+
 export const saisirNotes = async ({ type_examen, moyenne_t1, moyenne_t2, moyenne_t3 }) => {
   const response = await fetch(`${API_URL}/prediction/saisir-notes`, {
     method: 'POST',
@@ -41,7 +43,7 @@ export const genererPrediction = async ({ type_examen }) => {
   const response = await fetch(`${API_URL}/prediction/generer-prediction`, {
     method: 'POST',
     headers: authHeaders(),
-    body: JSON.stringify({ type_examen })
+    body: JSON.stringify({ type_examen, language: getSelectedLanguage() })
   })
   const data = await response.json()
   if (!response.ok) throw new Error(data.message)
@@ -76,7 +78,13 @@ export const predirePublic = async ({ type_examen, moyenne_t1, moyenne_t2, moyen
   const response = await fetch(`${API_URL}/prediction/predire-public`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },   // 👈 pas de token
-    body: JSON.stringify({ type_examen, moyenne_t1, moyenne_t2, moyenne_t3 })
+    body: JSON.stringify({
+      type_examen,
+      moyenne_t1,
+      moyenne_t2,
+      moyenne_t3,
+      language: getSelectedLanguage()
+    })
   })
   const data = await response.json()
   if (!response.ok) throw new Error(data.message)

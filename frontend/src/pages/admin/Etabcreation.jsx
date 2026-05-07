@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
 import { Building2, Mail, Lock, Phone, MapPin, CheckCircle, AlertCircle, ChevronDown } from "lucide-react";
+import { useLanguage } from "../../i18n/LanguageContext";
 import { creerEtablissementCompte } from "../../services/etablissement.service";
 
 const PHONE_LENGTH = 10;
@@ -22,6 +23,7 @@ const initialForm = {
 };
 
 export default function Etabcreation() {
+  const { language } = useLanguage()
   const [form, setForm]         = useState(initialForm);
   const [errors, setErrors]     = useState({});
   const [success, setSuccess]   = useState(false);

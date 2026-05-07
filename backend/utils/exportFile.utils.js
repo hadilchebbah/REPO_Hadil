@@ -90,6 +90,37 @@ function drawMiniBarChart(doc, x, y, w, h, admis, ajournes) {
   })
 }
 
+function sanitizePdfText(value) {
+  if (value === null || value === undefined) return ''
+
+  let text = String(value)
+
+  try {
+    text = text.normalize('NFKC')
+  } catch (error) {}
+
+  return text
+    .replace(/[\u200B-\u200D\uFEFF]/g, '')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
+    .trim()
+}
+
+function formatPdfDate(value) {
+  if (!value) return '—'
+
+  const date = value instanceof Date ? value : new Date(value)
+  if (Number.isNaN(date.getTime())) return sanitizePdfText(value) || '—'
+
+  const day = String(date.getDate()).padStart(2, '0')
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const year = date.getFullYear()
+  const hours = String(date.getHours()).padStart(2, '0')
+  const minutes = String(date.getMinutes()).padStart(2, '0')
+
+  return `${day}/${month}/${year} ${hours}:${minutes}`
+}
+
 // ─── Excel Export ─────────────────────────────────────────────────────────────
 
 const exporterExcel = (donnees, nomFichier) => {
@@ -139,8 +170,8 @@ const exporterPDF = (donnees, nomFichier) => {
 
     const colonnes = Object.keys(donnees[0])
     const largeurs = {
-      numero: 40, date_prediction: 80, type_examen: 60,
-      moyenne_finale_predite: 80, mention: 80, statut: 60, message_motivant: 130
+      numero: 40, date_prediction: 95, type_examen: 60,
+      moyenne_finale_predite: 80, mention: 80, statut: 60, message_motivant: 115
     }
 
     const posX = 30
@@ -166,8 +197,7 @@ const exporterPDF = (donnees, nomFichier) => {
         const x = posX + colonnes.slice(0, i).reduce((sum, c) => sum + (largeurs[c] || 70), 0)
         const width = largeurs[col] || 70
         doc.rect(x, posY, width, hauteurLigne).fill(alternateColor).stroke()
-        let cellValue = row[col] || '—'
-        try { cellValue = String(cellValue).normalize('NFKC') } catch (e) { cellValue = String(cellValue) }
+        let cellValue = col === 'date_prediction' ? formatPdfDate(row[col]) : sanitizePdfText(row[col]) || '—'
         if (col === 'message_motivant' && cellValue.length > 30) cellValue = cellValue.substring(0, 30) + '...'
         doc.fill('#000000').text(String(cellValue), x + 5, posY + 3, { width: width - 10, fontSize: 7, align: 'left' })
       })
@@ -410,8 +440,8 @@ const exporterPDFFromHtml = async (donnees, nomFichier) => {
 
     const colonnes = Object.keys(donnees[0])
     const largeurs = {
-      numero: 40, date_prediction: 80, type_examen: 60,
-      moyenne_finale_predite: 80, mention: 80, statut: 60, message_motivant: 130
+      numero: 40, date_prediction: 95, type_examen: 60,
+      moyenne_finale_predite: 80, mention: 80, statut: 60, message_motivant: 115
     }
 
     const posX = 30
@@ -436,8 +466,7 @@ const exporterPDFFromHtml = async (donnees, nomFichier) => {
         const x = posX + colonnes.slice(0, i).reduce((sum, c) => sum + (largeurs[c] || 70), 0)
         const width = largeurs[col] || 70
         doc.rect(x, posY, width, hauteurLigne).fill(alternateColor).stroke()
-        let cellValue = row[col] || '—'
-        if (typeof cellValue === 'string') { try { cellValue = cellValue.normalize('NFKC') } catch (e) {} } else { cellValue = String(cellValue) }
+        let cellValue = col === 'date_prediction' ? formatPdfDate(row[col]) : sanitizePdfText(row[col]) || '—'
         if (col === 'message_motivant' && cellValue.length > 30) cellValue = cellValue.substring(0, 30) + '...'
         doc.fill('#000000').text(String(cellValue), x + 5, posY + 3, { width: width - 10, fontSize: 7, align: 'left' })
       })

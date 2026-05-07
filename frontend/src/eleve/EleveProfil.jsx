@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { mettreAJourProfil, getProfil } from '../services/user.service'
 import { getHistorique } from '../services/prediction.service'
+import { useLanguage } from '../i18n/LanguageContext'
 
 // ===== HOOK MOBILE =====
 function useIsMobile() {
@@ -94,6 +95,7 @@ function StatutBadge({ statut }) {
 function EleveProfil({ setActivePage }) {
   const isMobile  = useIsMobile()
   const navigate  = useNavigate()
+  const { t, language } = useLanguage()
   const userLocal = JSON.parse(localStorage.getItem('user') || '{}')
 
   const [eleve,   setEleve]   = useState({
@@ -188,17 +190,17 @@ function EleveProfil({ setActivePage }) {
 
   const formatDate = (dateStr) => {
     if (!dateStr) return '—'
-    return new Date(dateStr).toLocaleDateString('fr-FR')
+    return new Date(dateStr).toLocaleDateString(language === 'en' ? 'en-GB' : 'fr-FR')
   }
 
   return (
     <div className="eleve-content">
-      <h1 className="epage-title">Profil</h1>
-      <p className="epage-welcome">Bienvenue sur ton espace personnel</p>
+      <h1 className="epage-title">{t('eleve.profileTitle')}</h1>
+      <p className="epage-welcome">{t('eleve.welcome')}</p>
 
       {success && (
         <div style={{ background:'#dcfce7', border:'1px solid #bbf7d0', borderRadius:10, padding:'11px 16px', marginBottom:16, fontSize:'0.84rem', color:'#15803d', fontWeight:600 }}>
-          ✓ Profil mis à jour avec succès !
+          ✓ {t('eleve.saved')}
         </div>
       )}
 
@@ -226,19 +228,19 @@ function EleveProfil({ setActivePage }) {
               </svg>
             </div>
             <h3 style={{fontSize:'1.08rem', fontWeight:700, color:'#1a1a2e', marginBottom:10}}>
-              Supprimer le compte
+              {t('eleve.deleteAccount')}
             </h3>
             <p style={{fontSize:'0.84rem', color:'#6b7280', marginBottom:6, lineHeight:1.6}}>
-              Cette action est <strong style={{color:'#f97316'}}>irréversible</strong>. Toutes vos données seront définitivement supprimées.
+              {t('eleve.deleteWarning')}
             </p>
             <p style={{fontSize:'0.83rem', color:'#6b7280', marginBottom:16}}>
-              Tapez <strong>SUPPRIMER</strong> pour confirmer :
+              {t('eleve.deletePrompt')}
             </p>
             <input
               type="text"
               value={deleteConfirmText}
               onChange={e => setDeleteConfirmText(e.target.value)}
-              placeholder="SUPPRIMER"
+              placeholder={language === 'en' ? 'DELETE' : 'SUPPRIMER'}
               style={{
                 width:'100%', padding:'10px 14px', fontSize:'0.88rem',
                 border:`2px solid ${deleteConfirmText === 'SUPPRIMER' ? '#f97316' : '#e5e9f5'}`,
@@ -257,7 +259,7 @@ function EleveProfil({ setActivePage }) {
                   cursor:'pointer', fontFamily:'Poppins, sans-serif'
                 }}
               >
-                Annuler
+                {t('eleve.cancel')}
               </button>
               <button
                 onClick={handleDeleteAccount}
@@ -270,7 +272,7 @@ function EleveProfil({ setActivePage }) {
                   fontFamily:'Poppins, sans-serif', transition:'background 0.2s'
                 }}
               >
-                Supprimer
+                {t('eleve.confirmDelete')}
               </button>
             </div>
           </div>
@@ -299,23 +301,23 @@ function EleveProfil({ setActivePage }) {
 
         {/* ── Détails personnels ── */}
         <div className="details-card">
-          <h3>Détails personnels</h3>
+          <h3>{language === 'en' ? 'Personal details' : 'Détails personnels'}</h3>
           {!editing ? (
             <>
-              <div className="detail-row"><span className="detail-label"><IconUser /> Full name</span><span className="detail-value">{eleve.nom}</span></div>
-              <div className="detail-row"><span className="detail-label"><IconMail /> Adresse E-mail</span><span className="detail-value">{eleve.email}</span></div>
-              <div className="detail-row"><span className="detail-label"><IconBook /> Sexe</span><span className="detail-value">{eleve.sexe === 'feminin' ? 'Féminin' : 'Masculin'}</span></div>
-              <div className="detail-row"><span className="detail-label"><IconGrad /> Niveau</span><span className="detail-value">{eleve.niveau}</span></div>
-              <div className="detail-row"><span className="detail-label"><IconCal /> Date de naissance</span><span className="detail-value">{formatDate(eleve.dateNaissance)}</span></div>
-              <div className="detail-row"><span className="detail-label"><IconCal /> Date de création de compte</span><span className="detail-value">{formatDate(eleve.dateCreation)}</span></div>
+              <div className="detail-row"><span className="detail-label"><IconUser /> {language === 'en' ? 'Full name' : 'Nom complet'}</span><span className="detail-value">{eleve.nom}</span></div>
+              <div className="detail-row"><span className="detail-label"><IconMail /> {language === 'en' ? 'Email address' : 'Adresse E-mail'}</span><span className="detail-value">{eleve.email}</span></div>
+              <div className="detail-row"><span className="detail-label"><IconBook /> {language === 'en' ? 'Gender' : 'Sexe'}</span><span className="detail-value">{eleve.sexe === 'feminin' ? (language === 'en' ? 'Female' : 'Féminin') : (language === 'en' ? 'Male' : 'Masculin')}</span></div>
+              <div className="detail-row"><span className="detail-label"><IconGrad /> {language === 'en' ? 'Level' : 'Niveau'}</span><span className="detail-value">{eleve.niveau}</span></div>
+              <div className="detail-row"><span className="detail-label"><IconCal /> {language === 'en' ? 'Birth date' : 'Date de naissance'}</span><span className="detail-value">{formatDate(eleve.dateNaissance)}</span></div>
+              <div className="detail-row"><span className="detail-label"><IconCal /> {language === 'en' ? 'Account creation date' : 'Date de création de compte'}</span><span className="detail-value">{formatDate(eleve.dateCreation)}</span></div>
               <div className="details-actions" style={{ justifyContent:'space-between' }}>
-                <button className="btn-modifier" onClick={() => { setForm({...eleve}); setEditing(true) }}><IconEdit /> Modifier</button>
-                <button className="btn-mdp" onClick={() => navigate('/modifier-mdp')}><IconLock /> Changer mot de passe</button>
+                <button className="btn-modifier" onClick={() => { setForm({...eleve}); setEditing(true) }}><IconEdit /> {language === 'en' ? 'Edit' : 'Modifier'}</button>
+                <button className="btn-mdp" onClick={() => navigate('/modifier-mdp')}><IconLock /> {language === 'en' ? 'Change password' : 'Changer mot de passe'}</button>
               </div>
               {/* ── NOUVEAU : bouton supprimer compte ── */}
               <div style={{ marginTop:16, paddingTop:16, borderTop:'1px dashed #fecaca' }}>
                 <button className="btn-supprimer-compte" onClick={() => setShowDeleteModal(true)}>
-                  <IconTrash /> Supprimer le compte
+                  <IconTrash /> {t('eleve.deleteAccount')}
                 </button>
               </div>
             </>
@@ -323,39 +325,39 @@ function EleveProfil({ setActivePage }) {
             <div style={{ display:'flex', flexDirection:'column', gap:12 }}>
               <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10 }}>
                 <div>
-                  <label style={labelStyle}>Nom complet</label>
+                  <label style={labelStyle}>{language === 'en' ? 'Full name' : 'Nom complet'}</label>
                   <input style={inputStyle} value={form.nom} onChange={e => handleChange('nom', e.target.value)} />
                 </div>
                 <div>
-                  <label style={labelStyle}>E-mail</label>
+                  <label style={labelStyle}>{language === 'en' ? 'Email' : 'E-mail'}</label>
                   <input style={inputStyle} type="email" value={form.email} onChange={e => handleChange('email', e.target.value)} />
                 </div>
               </div>
               <div>
-                <label style={labelStyle}>Sexe</label>
+                <label style={labelStyle}>{language === 'en' ? 'Gender' : 'Sexe'}</label>
                 <select style={{...inputStyle, appearance:'none', cursor:'pointer'}} value={form.sexe} onChange={e => handleChange('sexe', e.target.value)}>
-                  <option value="feminin">Féminin</option>
-                  <option value="masculin">Masculin</option>
+                  <option value="feminin">{language === 'en' ? 'Female' : 'Féminin'}</option>
+                  <option value="masculin">{language === 'en' ? 'Male' : 'Masculin'}</option>
                 </select>
               </div>
               <div>
-                <label style={labelStyle}>Niveau</label>
+                <label style={labelStyle}>{language === 'en' ? 'Level' : 'Niveau'}</label>
                 <select style={{...inputStyle, appearance:'none', cursor:'pointer'}} value={form.niveau} onChange={e => handleChange('niveau', e.target.value)}>
                   <option value="BAC">BAC</option>
                   <option value="BEM">BEM</option>
                 </select>
               </div>
               <div>
-                <label style={labelStyle}>Date de naissance</label>
+                <label style={labelStyle}>{language === 'en' ? 'Birth date' : 'Date de naissance'}</label>
                 <input style={inputStyle} type="date" value={form.dateNaissance} onChange={e => handleChange('dateNaissance', e.target.value)} />
               </div>
               {erreur && <p style={{ color:'#f97316', fontSize:'0.82rem', textAlign:'center' }}>{erreur}</p>}
               <div style={{ display:'flex', gap:10, marginTop:4 }}>
                 <button onClick={handleSave} disabled={loading} style={{ flex:1, padding:'10px', borderRadius:8, border:'none', background:'#2347c5', color:'#fff', fontWeight:600, fontSize:'0.85rem', cursor:'pointer', fontFamily:'Poppins, sans-serif' }}>
-                  {loading ? 'Enregistrement...' : '✓ Enregistrer'}
+                  {loading ? (language === 'en' ? 'Saving...' : 'Enregistrement...') : (language === 'en' ? '✓ Save' : '✓ Enregistrer')}
                 </button>
                 <button onClick={handleCancel} style={{ flex:1, padding:'10px', borderRadius:8, border:'1.5px solid #e5e9f5', background:'#fff', color:'#1a1a2e', fontWeight:600, fontSize:'0.85rem', cursor:'pointer', fontFamily:'Poppins, sans-serif' }}>
-                  ✕ Annuler
+                  ✕ {language === 'en' ? 'Cancel' : 'Annuler'}
                 </button>
               </div>
             </div>
@@ -364,11 +366,11 @@ function EleveProfil({ setActivePage }) {
 
         {/* ── Activité récente ── */}
         <div className="activite-card">
-          <h3>Activité récente</h3>
+          <h3>{language === 'en' ? 'Recent activity' : 'Activité récente'}</h3>
 
           {activite.length === 0 ? (
             <p style={{textAlign:'center', color:'#9ca3af', padding:'20px 0', fontSize:'0.82rem'}}>
-              Aucune prédiction encore
+              {language === 'en' ? 'No predictions yet' : 'Aucune prédiction encore'}
             </p>
           ) : isMobile ? (
             /* ── MOBILE: mini-table with header ── */
@@ -381,7 +383,7 @@ function EleveProfil({ setActivePage }) {
                 padding:'10px 12px',
                 gap:6,
               }}>
-                {['Date','Examen','Résultat','Statut'].map((h) => (
+                {(language === 'en' ? ['Date','Exam','Result','Status'] : ['Date','Examen','Résultat','Statut']).map((h) => (
                   <span key={h} style={{fontSize:'0.68rem', fontWeight:600, color:'#fff', lineHeight:1.2}}>{h}</span>
                 ))}
               </div>
@@ -416,10 +418,10 @@ function EleveProfil({ setActivePage }) {
             <table className="activite-table">
               <thead>
                 <tr>
-                  <th>Date de prédiction</th>
-                  <th>Examen</th>
-                  <th className="bold-col">Résultat prédit</th>
-                  <th>Statut</th>
+                  <th>{language === 'en' ? 'Prediction date' : 'Date de prédiction'}</th>
+                  <th>{language === 'en' ? 'Exam' : 'Examen'}</th>
+                  <th className="bold-col">{language === 'en' ? 'Predicted result' : 'Résultat prédit'}</th>
+                  <th>{language === 'en' ? 'Status' : 'Statut'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -436,7 +438,7 @@ function EleveProfil({ setActivePage }) {
           )}
 
           <button className="voir-historique-btn" onClick={() => setActivePage('historique')}>
-            Voir l'historique complet &nbsp;›
+            {language === 'en' ? 'View full history' : "Voir l'historique complet"} &nbsp;›
           </button>
         </div>
 

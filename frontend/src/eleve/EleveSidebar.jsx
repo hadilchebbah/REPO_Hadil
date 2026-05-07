@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getProfil } from '../services/user.service'
+import { useLanguage } from '../i18n/LanguageContext'
 
 function EleveSidebar({ activePage, setActivePage, sidebarOpen = false, onCloseSidebar }) {
   const [showLogout,    setShowLogout]    = useState(false)
   const [currentNiveau, setCurrentNiveau] = useState('BAC')
+  const { t, language } = useLanguage()
   const navigate = useNavigate()
 
   const handleDeconnexion = () => {
@@ -51,7 +53,6 @@ function EleveSidebar({ activePage, setActivePage, sidebarOpen = false, onCloseS
   }, [])
 
   const orientationPage  = currentNiveau === 'BEM' ? 'orientation-bem' : 'orientation-bac'
-  const orientationLabel = currentNiveau === 'BEM' ? 'Orientation après BEM' : 'Orientation après BAC'
 
   return (
     <>
@@ -80,10 +81,10 @@ function EleveSidebar({ activePage, setActivePage, sidebarOpen = false, onCloseS
               </svg>
             </div>
             <h3 style={{ fontSize:'1.05rem', fontWeight:700, color:'#1a1a2e', marginBottom:8 }}>
-              Déconnexion
+              {t('eleve.logout')}
             </h3>
             <p style={{ fontSize:'0.85rem', color:'#6b7280', marginBottom:26 }}>
-              Êtes-vous sûr(e) de vouloir vous déconnecter ?
+              {language === 'en' ? 'Are you sure you want to log out?' : 'Êtes-vous sûr(e) de vouloir vous déconnecter ?'}
             </p>
             <div style={{ display:'flex', gap:12, justifyContent:'center' }}>
               <button
@@ -96,7 +97,7 @@ function EleveSidebar({ activePage, setActivePage, sidebarOpen = false, onCloseS
                   fontSize:'0.85rem', fontWeight:600, color:'#1a1a2e',
                 }}
               >
-                Annuler
+                {t('eleve.cancel')}
               </button>
               <button
                 type="button"
@@ -109,7 +110,7 @@ function EleveSidebar({ activePage, setActivePage, sidebarOpen = false, onCloseS
                   fontSize:'0.85rem', fontWeight:600,
                 }}
               >
-                Se déconnecter
+                {t('eleve.logout')}
               </button>
             </div>
           </div>
@@ -122,7 +123,7 @@ function EleveSidebar({ activePage, setActivePage, sidebarOpen = false, onCloseS
         onClick={e => e.stopPropagation()}
       >
         <nav className="eleve-sidebar-nav">
-          <p className="esidebar-label">Mon espace</p>
+          <p className="esidebar-label">{t('eleve.space')}</p>
 
           <button
             type="button"
@@ -134,7 +135,7 @@ function EleveSidebar({ activePage, setActivePage, sidebarOpen = false, onCloseS
               <circle cx="12" cy="8" r="4"/>
               <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
             </svg>
-            Profil
+            {t('eleve.profile')}
           </button>
 
           <button
@@ -147,7 +148,7 @@ function EleveSidebar({ activePage, setActivePage, sidebarOpen = false, onCloseS
               <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
               <polyline points="16 7 22 7 22 13"/>
             </svg>
-            Nouvelle prédiction
+            {t('eleve.newPrediction')}
           </button>
 
           {/* ===== S'orienter — label dynamique BEM / BAC ===== */}
@@ -161,7 +162,7 @@ function EleveSidebar({ activePage, setActivePage, sidebarOpen = false, onCloseS
               <circle cx="12" cy="12" r="10"/>
               <polygon points="16.24,7.76 14.12,14.12 7.76,16.24 9.88,9.88"/>
             </svg>
-            {orientationLabel}
+            {currentNiveau === 'BEM' ? t('eleve.orientationBem') : t('eleve.orientationBac')}
           </button>
 
           <button
@@ -174,7 +175,7 @@ function EleveSidebar({ activePage, setActivePage, sidebarOpen = false, onCloseS
               <circle cx="12" cy="12" r="10"/>
               <polyline points="12 6 12 12 16 14"/>
             </svg>
-            Historique
+            {t('eleve.history')}
           </button>
 
           <button
@@ -189,7 +190,7 @@ function EleveSidebar({ activePage, setActivePage, sidebarOpen = false, onCloseS
               <line x1="16" y1="13" x2="8" y2="13"/>
               <line x1="16" y1="17" x2="8" y2="17"/>
             </svg>
-            Exporter rapport
+            {t('eleve.report')}
           </button>
         </nav>
 
@@ -206,7 +207,7 @@ function EleveSidebar({ activePage, setActivePage, sidebarOpen = false, onCloseS
               <polyline points="16 17 21 12 16 7"/>
               <line x1="21" y1="12" x2="9" y2="12"/>
             </svg>
-            Déconnexion
+            {t('eleve.logout')}
           </button>
         </div>
       </aside>

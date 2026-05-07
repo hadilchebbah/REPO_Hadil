@@ -3,10 +3,12 @@ import background from '../assets/background_img.jpg'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import AuthNavbar from './AuthNavbar'
+import { useLanguage } from '../i18n/LanguageContext'
 import './MDP_oub.css'
 
 function MDPoubliee() {
   const navigate = useNavigate()
+  const { t } = useLanguage()
   const [email, setEmail]   = useState('')
   const [erreur, setErreur] = useState('')
   const [loading, setLoading] = useState(false)
@@ -35,11 +37,11 @@ function MDPoubliee() {
       <AuthNavbar />
       <img src={background} alt="background" className="background" />
       <div className='inside_page'>
-        <h1>Mot de passe oublié ?</h1>
-        <h2 className="subtitle">Pas de souci, on s'en occupe.<br /> Vous recevrez un code.</h2>
+        <h1>{t('auth.forgotTitle')}</h1>
+        <h2 className="subtitle">{t('auth.forgotSubtitle')}</h2>
         <form onSubmit={handleSubmit}>
           <div className="field">
-            <label htmlFor="email">E-mail</label>
+            <label htmlFor="email">{t('auth.email')}</label>
             <div className="input_wrapper">
               <span className="mail_icon">✉</span>
               <input id="email" type="email" placeholder="example@gmail.com"
@@ -56,9 +58,9 @@ function MDPoubliee() {
           )}
 
           <button className="send_btn" type="submit" disabled={loading}>
-            {loading ? 'Envoi...' : 'Envoyer code'}
+            {loading ? t('auth.loading') : t('auth.sendCode')}
           </button>
-          <a href="/login" className="retour_vers_cnx">← Retour vers connexion</a>
+          <a href="/login" className="retour_vers_cnx">{t('auth.backToLogin')}</a>
         </form>
       </div>
     </div>

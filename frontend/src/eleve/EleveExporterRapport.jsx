@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { getHistorique, exporterHistoriquePDF } from '../services/prediction.service'
+import { useLanguage } from '../i18n/LanguageContext'
 
 // ─── Hook mobile ─────────────────────────────────────────────────────────────
 function useIsMobile() {
@@ -48,6 +49,7 @@ const todayStr = new Date().toLocaleDateString('fr-FR')
 // ─── Component ────────────────────────────────────────────────────────────────
 function EleveExporterRapport() {
   const isMobile  = useIsMobile()
+  const { language } = useLanguage()
   const [predictions, setPredictions] = useState([])
   const [loading,     setLoading]     = useState(true)
   const [generating,  setGenerating]  = useState(false)
@@ -59,7 +61,7 @@ function EleveExporterRapport() {
         const result = await getHistorique({ page: 1 })
         setPredictions(result.data.predictions || [])
       } catch (err) {
-        console.error('Erreur chargement historique:', err.message)
+        console.error(language === 'en' ? 'History load error:' : 'Erreur chargement historique:', err.message)
       } finally {
         setLoading(false)
       }
@@ -74,8 +76,8 @@ function EleveExporterRapport() {
       await exporterHistoriquePDF()
       setDone(true)
     } catch (err) {
-      console.error('Erreur export PDF:', err.message)
-      alert('❌ ' + err.message)
+      console.error(language === 'en' ? 'PDF export error:' : 'Erreur export PDF:', err.message)
+      alert((language === 'en' ? '❌ ' : '❌ ') + err.message)
     } finally {
       setGenerating(false)
     }
@@ -93,10 +95,12 @@ function EleveExporterRapport() {
     <div className="eleve-content" style={{overflowX:'hidden'}}>
       {/* ── En-tête ── */}
       <h1 className="epage-title" style={{fontSize: isMobile ? '1.4rem' : undefined}}>
-        Exporter l'historique des prédictions
+        {language === 'en' ? 'Export prediction history' : "Exporter l'historique des prédictions"}
       </h1>
       <p className="epage-welcome">
-        Générez un rapport PDF contenant toutes vos prédictions enregistrées
+        {language === 'en'
+          ? 'Generate a PDF report containing all your saved predictions'
+          : 'Générez un rapport PDF contenant toutes vos prédictions enregistrées'}
       </p>
 
       {/* ── Carte principale ── */}
@@ -133,10 +137,12 @@ function EleveExporterRapport() {
           </div>
 
           <h2 style={{fontSize:18,fontWeight:700,color:'#0f172a',margin:'0 0 10px'}}>
-            Contenu du rapport
+            {language === 'en' ? 'Report content' : 'Contenu du rapport'}
           </h2>
           <p style={{fontSize:14,color:'#64748b',lineHeight:1.6,margin:'0 0 28px'}}>
-            Le rapport PDF contiendra toutes<br/>vos prédictions enregistrées
+            {language === 'en'
+              ? 'The PDF report will contain all\nyour saved predictions'
+              : 'Le rapport PDF contiendra toutes<br/>vos prédictions enregistrées'}
           </p>
 
           <button
@@ -154,16 +160,16 @@ function EleveExporterRapport() {
             }}
           >
             {generating ? (
-              <><span style={{width:15,height:15,border:'2px solid rgba(255,255,255,.4)',borderTop:'2px solid white',borderRadius:'50%',display:'inline-block',animation:'spin 0.7s linear infinite',marginRight:8}}/>Génération en cours…</>
+              <><span style={{width:15,height:15,border:'2px solid rgba(255,255,255,.4)',borderTop:'2px solid white',borderRadius:'50%',display:'inline-block',animation:'spin 0.7s linear infinite',marginRight:8}}/>{language === 'en' ? 'Generating…' : 'Génération en cours…'}</>
             ) : done ? (
-              <>✓ &nbsp;PDF généré avec succès</>
+              <>{language === 'en' ? '✓ PDF generated successfully' : '✓ PDF généré avec succès'}</>
             ) : (
               <>
                 <svg width="16" height="16" fill="none" viewBox="0 0 24 24" style={{marginRight:6}}>
                   <path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9l-7-7z" stroke="white" strokeWidth="2"/>
                   <path d="M13 2v7h7M12 18v-6M9 15l3 3 3-3" stroke="white" strokeWidth="2" strokeLinecap="round"/>
                 </svg>
-                Générer le PDF
+                {language === 'en' ? 'Generate PDF' : 'Générer le PDF'}
               </>
             )}
           </button>
@@ -173,7 +179,9 @@ function EleveExporterRapport() {
               <rect x="3" y="11" width="18" height="11" rx="2" stroke="#64748b" strokeWidth="2"/>
               <path d="M7 11V7a5 5 0 0110 0v4" stroke="#64748b" strokeWidth="2"/>
             </svg>
-            le fichier sera généré avec les informations actuellement disponibles
+            {language === 'en'
+              ? 'The file will be generated with the information currently available'
+              : 'le fichier sera généré avec les informations actuellement disponibles'}
           </div>
         </div>
 
@@ -187,19 +195,19 @@ function EleveExporterRapport() {
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="#2563EB" strokeWidth="2"/>
               <circle cx="12" cy="12" r="3" stroke="#2563EB" strokeWidth="2"/>
             </svg>
-            <span style={{fontSize:15,fontWeight:700,color:'#0f172a'}}>Aperçu du rapport</span>
+            <span style={{fontSize:15,fontWeight:700,color:'#0f172a'}}>{language === 'en' ? 'Report preview' : 'Aperçu du rapport'}</span>
           </div>
-          <p style={{fontSize:13,color:'#64748b',marginBottom:16}}>Voici un aperçu du contenu qui sera exporté.</p>
+          <p style={{fontSize:13,color:'#64748b',marginBottom:16}}>{language === 'en' ? 'Here is a preview of the content to be exported.' : 'Voici un aperçu du contenu qui sera exporté.'}</p>
 
           {/* Mockup PDF */}
           <div style={{border:'1.5px solid #e2e8f0',borderRadius:10,padding: isMobile ? '14px 12px' : '18px 20px',background:'#fafbff',marginBottom:12,overflowX:'auto'}}>
             <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12,flexWrap:'wrap',gap:6}}>
               <img src="/logo.png" alt="PrediNajah" style={{height:24,objectFit:'contain'}}/>
-              <span style={{fontSize:11,color:'#94a3b8'}}>Généré le : {todayStr}</span>
+              <span style={{fontSize:11,color:'#94a3b8'}}>{language === 'en' ? 'Generated on:' : 'Généré le :'} {todayStr}</span>
             </div>
 
             <h3 style={{fontSize: isMobile ? 14 : 16,fontWeight:700,color:'#0f172a',margin:'0 0 10px'}}>
-              Historique des prédictions
+              {language === 'en' ? 'Prediction history' : 'Historique des prédictions'}
             </h3>
 
             <div style={{display:'flex',alignItems:'center',marginBottom:10}}>
@@ -208,19 +216,19 @@ function EleveExporterRapport() {
                 <circle cx="9" cy="7" r="4" stroke="#64748b" strokeWidth="2"/>
               </svg>
               <span style={{color:'#475569',fontSize:13}}>
-                Nombre total de prédictions :&nbsp;
+                {language === 'en' ? 'Total predictions:' : 'Nombre total de prédictions :'}&nbsp;
                 <span style={{color:'#2563EB',fontWeight:700}}>{loading ? '…' : rows.length}</span>
               </span>
             </div>
 
             {loading ? (
-              <p style={{textAlign:'center',color:'#94a3b8',fontSize:13,padding:'16px 0'}}>Chargement…</p>
+              <p style={{textAlign:'center',color:'#94a3b8',fontSize:13,padding:'16px 0'}}>{language === 'en' ? 'Loading…' : 'Chargement…'}</p>
             ) : (
               <div style={{overflowX:'auto'}}>
                 <table style={{width:'100%',borderCollapse:'collapse',fontSize: isMobile ? 11 : 12,minWidth: isMobile ? 320 : undefined}}>
                   <thead>
                     <tr>
-                      {['Date','Examen','Moyenne','Mention','Statut'].map(h => (
+                      {(language === 'en' ? ['Date','Exam','Average','Mention','Status'] : ['Date','Examen','Moyenne','Mention','Statut']).map(h => (
                         <th key={h} style={{background:'#f1f5f9',color:'#334155',fontWeight:600,padding: isMobile ? '6px 6px' : '7px 8px',textAlign:'left',borderBottom:'1px solid #e2e8f0',whiteSpace:'nowrap'}}>{h}</th>
                       ))}
                     </tr>
@@ -236,7 +244,7 @@ function EleveExporterRapport() {
                       </tr>
                     ))}
                     {rows.length === 0 && (
-                      <tr><td colSpan={5} style={{textAlign:'center',color:'#9ca3af',padding:'16px',fontSize:13}}>Aucune prédiction enregistrée</td></tr>
+                      <tr><td colSpan={5} style={{textAlign:'center',color:'#9ca3af',padding:'16px',fontSize:13}}>{language === 'en' ? 'No saved predictions' : 'Aucune prédiction enregistrée'}</td></tr>
                     )}
                   </tbody>
                 </table>
@@ -244,8 +252,8 @@ function EleveExporterRapport() {
             )}
 
             <div style={{display:'flex',justifyContent:'space-between',marginTop:12,paddingTop:10,borderTop:'1px solid #e2e8f0',flexWrap:'wrap',gap:4}}>
-              <span style={{color:'#94a3b8',fontSize:11}}>📄 Rapport généré par <span style={{color:'#2563EB',fontWeight:600}}>PrediNajah</span></span>
-              <span style={{color:'#94a3b8',fontSize:11}}>Page 1 / 1</span>
+              <span style={{color:'#94a3b8',fontSize:11}}>📄 {language === 'en' ? 'Report generated by' : 'Rapport généré par'} <span style={{color:'#2563EB',fontWeight:600}}>PrediNajah</span></span>
+              <span style={{color:'#94a3b8',fontSize:11}}>{language === 'en' ? 'Page 1 / 1' : 'Page 1 / 1'}</span>
             </div>
           </div>
 
@@ -256,8 +264,17 @@ function EleveExporterRapport() {
               <path d="M12 16v-4M12 8h.01" stroke="#2563EB" strokeWidth="2" strokeLinecap="round"/>
             </svg>
             <span>
-              L'aperçu affiche les 3 premières prédictions.<br/>
-              Le rapport PDF contiendra toutes les prédictions ({loading ? '…' : rows.length} au total).
+              {language === 'en' ? (
+                <>
+                  The preview shows the first 3 predictions.<br />
+                  The PDF report will contain all predictions ({loading ? '…' : rows.length} total).
+                </>
+              ) : (
+                <>
+                  L'aperçu affiche les 3 premières prédictions.<br />
+                  Le rapport PDF contiendra toutes les prédictions ({loading ? '…' : rows.length} au total).
+                </>
+              )}
             </span>
           </div>
         </div>
@@ -278,8 +295,8 @@ function EleveExporterRapport() {
             </svg>
           </div>
           <div>
-            <p style={{fontSize:14,fontWeight:700,color:'#2563EB',margin:'0 0 3px'}}>Vos données sont sécurisées</p>
-            <p style={{fontSize:12,color:'#475569',margin:0}}>Aucune donnée n'est partagée. Le rapport est généré uniquement pour vous.</p>
+            <p style={{fontSize:14,fontWeight:700,color:'#2563EB',margin:'0 0 3px'}}>{language === 'en' ? 'Your data is secure' : 'Vos données sont sécurisées'}</p>
+            <p style={{fontSize:12,color:'#475569',margin:0}}>{language === 'en' ? 'No data is shared. The report is generated only for you.' : 'Aucune donnée n\'est partagée. Le rapport est généré uniquement pour vous.'}</p>
           </div>
         </div>
         {/* Hide decorative SVG on mobile to save space */}

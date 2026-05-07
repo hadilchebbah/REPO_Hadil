@@ -1,9 +1,11 @@
 import background from '../assets/background_img.jpg';
 import { useState } from 'react';
+import { useLanguage } from '../i18n/LanguageContext';
 import './Modifier_MDP.css';
 import { changerMotDePasse } from '../services/etablissement.service'
 
 function ModifierMDP() {
+  const { language } = useLanguage();
   const [formValues, setFormValues] = useState({
     oldPassword: '',
     newPassword: '',
@@ -48,24 +50,24 @@ const handleSubmit = async (event) => {
   const confirmPwd = formValues.confirmPassword.trim()
 
   if (!oldPwd || !newPwd || !confirmPwd) {
-    setSubmitMessage('Veuillez remplir tous les champs.')
+    setSubmitMessage(language === 'en' ? 'Please fill in all fields.' : 'Veuillez remplir tous les champs.')
     setSubmitMessageType('error')
     return
   }
   if (newPwd.length < 8) {
-    setSubmitMessage('Le mot de passe doit contenir au moins 8 caractères.')
+    setSubmitMessage(language === 'en' ? 'Password must be at least 8 characters.' : 'Le mot de passe doit contenir au moins 8 caractères.')
     setSubmitMessageType('error')
     return
   }
   if (newPwd !== confirmPwd) {
-    setSubmitMessage('Les mots de passe ne correspondent pas.')
+    setSubmitMessage(language === 'en' ? 'Passwords do not match.' : 'Les mots de passe ne correspondent pas.')
     setSubmitMessageType('error')
     return
   }
 
   try {
     await changerMotDePasse(oldPwd, newPwd)
-    setSubmitMessage('Mot de passe modifié avec succès ✓')
+    setSubmitMessage(language === 'en' ? 'Password changed successfully ✓' : 'Mot de passe modifié avec succès ✓')
     setSubmitMessageType('success')
     setFormValues({ oldPassword: '', newPassword: '', confirmPassword: '' })
   } catch (err) {
@@ -78,10 +80,10 @@ const handleSubmit = async (event) => {
     <div className="page">
       <img src={background} alt="background" className="background" />
       <form className="inside_page" onSubmit={handleSubmit}>
-        <h1>Modifier le mot de<br />passe</h1>
+        <h1>{language === 'en' ? 'Change Password' : 'Modifier le mot de'}<br />{language === 'en' ? '' : 'passe'}</h1>
 
         <div className="field">
-          <label htmlFor="oldPassword">Ancien mot de passe</label>
+          <label htmlFor="oldPassword">{language === 'en' ? 'Old Password' : 'Ancien mot de passe'}</label>
           <div className="input_wrapper">
             <span className="lock_icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -103,7 +105,7 @@ const handleSubmit = async (event) => {
               className="right_icon"
               onClick={() => togglePasswordVisibility('oldPassword')}
               onMouseDown={(event) => event.preventDefault()}
-              aria-label={showPassword.oldPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+              aria-label={showPassword.oldPassword ? (language === 'en' ? 'Hide password' : 'Masquer le mot de passe') : (language === 'en' ? 'Show password' : 'Afficher le mot de passe')}
             >
               {showPassword.oldPassword ? (
                 <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -122,7 +124,7 @@ const handleSubmit = async (event) => {
         </div>
 
         <div className="field">
-          <label htmlFor="newPassword">Nouveau mot de passe</label>
+          <label htmlFor="newPassword">{language === 'en' ? 'New Password' : 'Nouveau mot de passe'}</label>
           <div className="input_wrapper">
             <span className="lock_icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -134,7 +136,7 @@ const handleSubmit = async (event) => {
             <input
               id="newPassword"
               type={showPassword.newPassword ? 'text' : 'password'}
-              placeholder="Creer un nouveau mot de passe"
+              placeholder={language === 'en' ? 'Create a new password' : 'Creer un nouveau mot de passe'}
               value={formValues.newPassword}
               onChange={handleInputChange}
               autoComplete="new-password"
@@ -144,7 +146,7 @@ const handleSubmit = async (event) => {
               className="right_icon"
               onClick={() => togglePasswordVisibility('newPassword')}
               onMouseDown={(event) => event.preventDefault()}
-              aria-label={showPassword.newPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+              aria-label={showPassword.newPassword ? (language === 'en' ? 'Hide password' : 'Masquer le mot de passe') : (language === 'en' ? 'Show password' : 'Afficher le mot de passe')}
             >
               {showPassword.newPassword ? (
                 <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -163,7 +165,7 @@ const handleSubmit = async (event) => {
         </div>
 
         <div className="field">
-          <label htmlFor="confirmPassword">Confirmer mot de passe</label>
+          <label htmlFor="confirmPassword">{language === 'en' ? 'Confirm Password' : 'Confirmer mot de passe'}</label>
           <div className="input_wrapper">
             <span className="lock_icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -175,7 +177,7 @@ const handleSubmit = async (event) => {
             <input
               id="confirmPassword"
               type={showPassword.confirmPassword ? 'text' : 'password'}
-              placeholder="Entrez a nouveau le mot de passe"
+              placeholder={language === 'en' ? 'Re-enter the password' : 'Entrez a nouveau le mot de passe'}
               value={formValues.confirmPassword}
               onChange={handleInputChange}
               autoComplete="new-password"
@@ -185,7 +187,7 @@ const handleSubmit = async (event) => {
               className="right_icon"
               onClick={() => togglePasswordVisibility('confirmPassword')}
               onMouseDown={(event) => event.preventDefault()}
-              aria-label={showPassword.confirmPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+              aria-label={showPassword.confirmPassword ? (language === 'en' ? 'Hide password' : 'Masquer le mot de passe') : (language === 'en' ? 'Show password' : 'Afficher le mot de passe')}
             >
               {showPassword.confirmPassword ? (
                 <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -209,7 +211,7 @@ const handleSubmit = async (event) => {
           </p>
         )}
 
-        <button className="modifier_btn" type="submit">Modifier</button>
+        <button className="modifier_btn" type="submit">{language === 'en' ? 'Change' : 'Modifier'}</button>
       </form>
     </div>
   );

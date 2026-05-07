@@ -3,12 +3,14 @@ import { useNavigate } from 'react-router-dom'
 import { verifierCompte, demanderReinitialisation } from '../services/auth.service'
 import background from '../assets/background_img.jpg'
 import AuthNavbar from './AuthNavbar'
+import { useLanguage } from '../i18n/LanguageContext'
 import './Verf.css'
 
 const TIMER_DURATION = 45
 
 function Verf() {
   const navigate  = useNavigate()
+  const { t } = useLanguage()
   const [code,      setCode]      = useState(['', '', '', '', '', ''])
   const [seconds,   setSeconds]   = useState(TIMER_DURATION)
   const [isRunning, setIsRunning] = useState(true)
@@ -88,7 +90,7 @@ const handleContinue = async () => {
   const codeComplet = code.join('')
 
   if (codeComplet.length < 6) {
-    setErreur('Veuillez entrer le code complet à 6 chiffres.')
+    setErreur(t('auth.enterCode') || 'Veuillez entrer le code complet à 6 chiffres.')
     return
   }
 
@@ -137,7 +139,7 @@ const handleContinue = async () => {
       }
       setCode(['', '', '', '', '', ''])
       inputRefs.current[0]?.focus()
-      showToast('✉ Un nouveau code a été envoyé à votre email')
+      showToast(t('auth.codeSent') || 'Un nouveau code a été envoyé à votre email')
       startTimer(TIMER_DURATION)
     } catch (err) {
       setErreur(err.message)
@@ -151,9 +153,9 @@ const handleContinue = async () => {
       <AuthNavbar />
       <img src={background} alt="background" className="verf-background" />
       <div className="verf-card">
-        <h1 className="verf-title">Verification</h1>
+        <h1 className="verf-title">{t('auth.verifyTitle')}</h1>
         <p className="verf-subtitle">
-          le code a ete envoye a<br />
+          {t('auth.verifySubtitle')}<br />
           <strong>{email}</strong>
         </p>
 
@@ -191,7 +193,7 @@ const handleContinue = async () => {
           onClick={handleResend}
           disabled={isRunning || loading}
         >
-          {loading ? 'Envoi...' : 'Renvoyer'}
+          {loading ? t('auth.loading') : t('auth.resend')}
         </button>
 
         {toast && <p className="verf-toast">{toast}</p>}
@@ -202,7 +204,7 @@ const handleContinue = async () => {
           onClick={handleContinue}
           disabled={loading}
         >
-          {loading ? 'Vérification...' : 'Continuer'}
+          {loading ? t('auth.verifying') : t('auth.continue')}
         </button>
       </div>
     </div>

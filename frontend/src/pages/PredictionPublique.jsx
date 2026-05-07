@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { predirePublic } from '../services/prediction.service'  // 👈 ajout en haut
+import { useLanguage } from '../i18n/LanguageContext'
 
 const IconExamen = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="#2347c5" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{width:20,height:20}}>
@@ -56,6 +57,7 @@ function getConfiance(note) {
 
 function PredictionPublique() {
   const navigate  = useNavigate()
+  const { t, language } = useLanguage()
   const [typeExamen, setTypeExamen] = useState('BAC')
   const [t1, setT1] = useState('')
   const [t2, setT2] = useState('')
@@ -106,6 +108,15 @@ const handleSubmit = async () => {
   const mentionData = resultat !== null ? getMention(resultat) : null
   const confiance   = resultat !== null ? getConfiance(resultat) : null
   const admis       = resultat !== null && resultat >= 10
+  const admittedLabel = language === 'fr' ? '✓ Réussite probable' : '✓ Likely success'
+  const riskLabel = language === 'fr' ? '✕ Risque probable' : '✕ Likely risk'
+  const confidenceLow = language === 'fr' ? 'Faible' : 'Low'
+  const confidenceHigh = language === 'fr' ? 'Élevé' : 'High'
+  const genericSuccess = language === 'fr' ? 'Excellentes chances de réussite !' : 'Excellent chance of success!'
+  const genericEffort = language === 'fr' ? 'Des efforts supplémentaires sont nécessaires !' : 'Additional effort is needed!'
+  const genericAdviceSuccess = language === 'fr' ? 'Continuez sur cette voie pour atteindre votre objectif.' : 'Keep going on this path to reach your goal.'
+  const genericAdviceEffort = language === 'fr' ? 'Travaillez vos points faibles pour améliorer vos chances.' : 'Work on your weak points to improve your chances.'
+  const similarProfile = language === 'fr' ? 'Prédiction basée sur 12400+ élèves ayant eu un profil similaire' : 'Prediction based on 12,400+ students with a similar profile'
 
   return (
     <div style={{ minHeight:'100vh', background:'#E0ECFD', fontFamily:'Poppins, sans-serif' }}>
@@ -128,7 +139,7 @@ const handleSubmit = async () => {
             border:'1.5px solid #e5e9f5', background:'#fff',
             cursor:'pointer', fontFamily:'Poppins, sans-serif',
             fontSize:'0.85rem', fontWeight:600, color:'#1a1a2e',
-          }}>← Retour</button>
+          }}>{t('predictionPublic.back')}</button>
 
           {/* Se connecter — ACTIF */}
           <button onClick={() => navigate('/login')} style={{
@@ -137,7 +148,7 @@ const handleSubmit = async () => {
             color:'#2347c5', cursor:'pointer',
             fontFamily:'Poppins, sans-serif',
             fontSize:'0.85rem', fontWeight:600,
-          }}>Se connecter</button>
+          }}>{t('predictionPublic.login')}</button>
 
           {/* S'inscrire — ACTIF */}
           <button onClick={() => navigate('/inscription')} style={{
@@ -146,17 +157,17 @@ const handleSubmit = async () => {
             color:'#fff', cursor:'pointer',
             fontFamily:'Poppins, sans-serif',
             fontSize:'0.85rem', fontWeight:600,
-          }}>S'inscrire</button>
+          }}>{t('predictionPublic.signup')}</button>
         </div>
       </header>
 
       {/* CONTENU */}
       <div style={{ maxWidth:1000, margin:'0 auto', padding:'36px 24px' }}>
         <h1 style={{ fontSize:'2rem', fontWeight:800, color:'#1a1a2e', marginBottom:6 }}>
-          Nouvelle prédiction
+          {t('predictionPublic.title')}
         </h1>
         <p style={{ fontSize:'0.95rem', color:'#6b7280', marginBottom:28 }}>
-          Saisissez vos informations scolaires pour obtenir une prédiction de résultat
+          {t('predictionPublic.subtitle')}
         </p>
 
         <div style={{ display:'grid', gridTemplateColumns: resultat !== null ? '1fr 1fr' : '1fr', gap:20 }}>
@@ -170,7 +181,7 @@ const handleSubmit = async () => {
             <div style={{ marginBottom:28 }}>
               <div style={{ display:'flex', alignItems:'center', gap:9, marginBottom:12 }}>
                 <IconExamen />
-                <span style={{ fontSize:'0.97rem', fontWeight:700, color:'#1a1a2e' }}>Type d'examen</span>
+                <span style={{ fontSize:'0.97rem', fontWeight:700, color:'#1a1a2e' }}>{t('predictionPublic.examType')}</span>
               </div>
               <div style={{ position:'relative' }}>
                 <select value={typeExamen} onChange={e => setTypeExamen(e.target.value)} style={{
@@ -178,8 +189,8 @@ const handleSubmit = async () => {
                   background:'#f8faff', border:'1px solid #e5e9f5', borderRadius:10,
                   appearance:'none', cursor:'pointer', fontFamily:'Poppins, sans-serif', outline:'none',
                 }}>
-                  <option value="BAC">Baccalauréat (BAC)</option>
-                  <option value="BEM">Brevet (BEM)</option>
+                  <option value="BAC">BAC</option>
+                  <option value="BEM">BEM</option>
                 </select>
                 <span style={{ position:'absolute', right:14, top:'50%', transform:'translateY(-50%)', color:'#6b7280', fontSize:'0.72rem', pointerEvents:'none' }}>▼</span>
               </div>
@@ -189,10 +200,10 @@ const handleSubmit = async () => {
             <div style={{ marginBottom:24 }}>
               <div style={{ display:'flex', alignItems:'center', gap:9, marginBottom:18 }}>
                 <IconChart />
-                <span style={{ fontSize:'0.97rem', fontWeight:700, color:'#1a1a2e' }}>Moyennes trimestrielles</span>
+                <span style={{ fontSize:'0.97rem', fontWeight:700, color:'#1a1a2e' }}>{t('predictionPublic.averages')}</span>
               </div>
               <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:14, marginBottom:14 }}>
-                {[['Trimestre 1','14.00 / 20',t1,setT1],['Trimestre 2','13.56 / 20',t2,setT2]].map(([label,ph,val,set]) => (
+                {[[t('predictionPublic.trimester1'),'14.00 / 20',t1,setT1],[t('predictionPublic.trimester2'),'13.56 / 20',t2,setT2]].map(([label,ph,val,set]) => (
                   <div key={label}>
                     <label style={{ fontSize:'0.82rem', color:'#6b7280', marginBottom:6, display:'block' }}>{label}</label>
                     <input type="number" min="0" max="20" step="0.01" placeholder={`Ex: ${ph}`}
@@ -206,7 +217,7 @@ const handleSubmit = async () => {
               </div>
               <div style={{ display:'flex', justifyContent:'center' }}>
                 <div style={{ width:'48%' }}>
-                  <label style={{ fontSize:'0.82rem', color:'#6b7280', marginBottom:6, display:'block' }}>Trimestre 3</label>
+                  <label style={{ fontSize:'0.82rem', color:'#6b7280', marginBottom:6, display:'block' }}>{t('predictionPublic.trimester3')}</label>
                   <input type="number" min="0" max="20" step="0.01" placeholder="Ex: 15.08 / 20"
                     value={t3} onChange={e => setT3(e.target.value)} style={{
                       width:'100%', padding:'11px 14px', fontSize:'0.86rem', color:'#1a1a2e',
@@ -226,7 +237,7 @@ const handleSubmit = async () => {
             <div style={{ display:'flex', alignItems:'center', gap:8, background:'#eff6ff', border:'1px solid #bfdbfe', borderRadius:10, padding:'11px 14px', marginBottom:20 }}>
               <IconInfo />
               <span style={{ fontSize:'0.8rem', color:'#2347c5' }}>
-                Ces moyennes seront utilisées par notre modèle d'IA pour prédire votre résultat final
+                {t('predictionPublic.info')}
               </span>
             </div>
 
@@ -239,15 +250,15 @@ const handleSubmit = async () => {
               onMouseEnter={e => !loading && (e.currentTarget.style.background='#1a3aaa')}
               onMouseLeave={e => !loading && (e.currentTarget.style.background='#2347c5')}
             >
-              {loading ? 'Calcul en cours...' : <><IconFlash /> Lancer la prédiction <IconFlash /></>}
+              {loading ? t('predictionPublic.loading') : <><IconFlash /> {t('predictionPublic.launch')} <IconFlash /></>}
             </button>
 
             {/* S'inscrire — ACTIF */}
             <div style={{ marginTop:18, textAlign:'center', fontSize:'0.8rem', color:'#6b7280' }}>
-              Créez un compte pour sauvegarder vos prédictions !{' '}
+              {t('predictionPublic.signupHint')}{' '}
               <span onClick={() => navigate('/inscription')}
                 style={{ color:'#2347c5', fontWeight:600, cursor:'pointer', textDecoration:'underline' }}>
-                S'inscrire gratuitement
+                {t('predictionPublic.signupNow')}
               </span>
             </div>
           </div>
@@ -257,7 +268,7 @@ const handleSubmit = async () => {
             <div style={{ background:'#fff', borderRadius:16, border:'1px solid #e5e9f5', padding:'28px 30px', boxShadow:'0 2px 12px rgba(27,42,107,0.07)' }}>
               <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:22 }}>
                 <IconTrend />
-                <span style={{ fontSize:'0.97rem', fontWeight:700, color:'#1a1a2e' }}>Résultat prédit</span>
+                <span style={{ fontSize:'0.97rem', fontWeight:700, color:'#1a1a2e' }}>{t('predictionPublic.resultTitle')}</span>
               </div>
 
               <div style={{ display:'flex', alignItems:'center', gap:24, marginBottom:22 }}>
@@ -277,18 +288,18 @@ const handleSubmit = async () => {
                     background: admis ? '#dcfce7' : '#fee2e2', color: admis ? '#15803d' : '#b91c1c',
                     fontSize:'0.62rem', fontWeight:600, padding:'2px 8px', borderRadius:20, whiteSpace:'nowrap',
                   }}>
-                    {admis ? '✓ Réussite probable' : '✕ Risque probable'}
+                    {admis ? admittedLabel : riskLabel}
                   </div>
                 </div>
                 <div>
                   <div style={{ marginBottom:10 }}>
-                    <div style={{ fontSize:'0.78rem', color:'#6b7280', marginBottom:2 }}>Mention:</div>
+                    <div style={{ fontSize:'0.78rem', color:'#6b7280', marginBottom:2 }}>{t('predictionPublic.mention')}:</div>
                     <div style={{ fontSize:'1.35rem', fontWeight:800, color: mentionData ? '#16a34a' : '#6b7280' }}>{mentionData ? mentionData.label : '-'}</div>
                   </div>
                   <div>
-                    <span style={{ fontSize:'0.84rem', fontWeight:600, color:'#1a1a2e' }}>Statut: </span>
+                    <span style={{ fontSize:'0.84rem', fontWeight:600, color:'#1a1a2e' }}>{t('predictionPublic.status')}: </span>
                     <span style={{ fontSize:'0.9rem', fontWeight:800, color:'#1a1a2e' }}>
-                      {statut || (admis ? 'admis(e)' : 'ajourné(e)')}
+                      {statut || (admis ? t('predictionPublic.admission') : t('predictionPublic.failure'))}
                     </span>
                   </div>
                 </div>
@@ -296,15 +307,15 @@ const handleSubmit = async () => {
 
               <div style={{ marginBottom:18 }}>
                 <div style={{ display:'flex', justifyContent:'space-between', marginBottom:6 }}>
-                  <span style={{ fontSize:'0.81rem', color:'#1a1a2e', fontWeight:500 }}>Niveau de confiance</span>
+                  <span style={{ fontSize:'0.81rem', color:'#1a1a2e', fontWeight:500 }}>{t('predictionPublic.confidence')}</span>
                   <span style={{ fontSize:'0.81rem', fontWeight:700 }}>{confiance}%</span>
                 </div>
                 <div style={{ background:'#e5e9f5', borderRadius:10, height:8, overflow:'hidden' }}>
                   <div style={{ width:`${confiance}%`, height:'100%', background: admis ? '#22c55e' : '#ef4444', borderRadius:10, transition:'width 0.6s ease' }}/>
                 </div>
                 <div style={{ display:'flex', justifyContent:'space-between', marginTop:4 }}>
-                  <span style={{ fontSize:'0.67rem', color:'#6b7280' }}>Faible</span>
-                  <span style={{ fontSize:'0.67rem', color:'#6b7280' }}>Élevé</span>
+                  <span style={{ fontSize:'0.67rem', color:'#6b7280' }}>{confidenceLow}</span>
+                  <span style={{ fontSize:'0.67rem', color:'#6b7280' }}>{confidenceHigh}</span>
                 </div>
               </div>
 
@@ -317,10 +328,10 @@ const handleSubmit = async () => {
                 <IconCheck />
                 <div>
                   <div style={{ fontSize:'0.82rem', fontWeight:700, color: admis ? '#15803d' : '#c2410c', marginBottom:3 }}>
-                    {message || (admis ? 'Excellentes chances de réussite !' : 'Des efforts supplémentaires sont nécessaires !')}
+                    {message || (admis ? genericSuccess : genericEffort)}
                   </div>
                   <div style={{ fontSize:'0.75rem', color: admis ? '#16a34a' : '#ea580c' }}>
-                    {admis ? 'Continuez sur cette voie pour atteindre votre objectif.' : 'Travaillez vos points faibles pour améliorer vos chances.'}
+                    {admis ? genericAdviceSuccess : genericAdviceEffort}
                   </div>
                 </div>
               </div>
@@ -328,21 +339,21 @@ const handleSubmit = async () => {
               <div style={{ background:'#f8faff', border:'1px solid #e5e9f5', borderRadius:10, padding:'10px 14px', marginBottom:18, display:'flex', alignItems:'center', gap:8 }}>
                 <IconInfo />
                 <span style={{ fontSize:'0.75rem', color:'#2347c5' }}>
-                  Prédiction basée sur 12400+ élèves ayant eu un profil similaire
+                  {similarProfile}
                 </span>
               </div>
 
               {/* CTA — ACTIF */}
               <div style={{ background:'linear-gradient(135deg, #2347c5 0%, #1E40AF 100%)', borderRadius:12, padding:'18px 20px', textAlign:'center' }}>
                 <p style={{ fontSize:'0.82rem', color:'rgba(255,255,255,0.85)', marginBottom:10 }}>
-                  Créez un compte pour sauvegarder et suivre toutes vos prédictions !
+                  {t('predictionPublic.signupHint')}
                 </p>
                 <button onClick={() => navigate('/inscription')} style={{
                   background:'#fff', color:'#2347c5', border:'none', borderRadius:8,
                   padding:'9px 22px', fontSize:'0.85rem', fontWeight:700,
                   cursor:'pointer', fontFamily:'Poppins, sans-serif',
                 }}>
-                  S'inscrire gratuitement →
+                  {t('predictionPublic.signupNow')} →
                 </button>
               </div>
             </div>

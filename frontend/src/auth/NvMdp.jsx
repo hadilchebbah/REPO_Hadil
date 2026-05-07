@@ -3,10 +3,12 @@ import background from '../assets/background_img.jpg'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import AuthNavbar from './AuthNavbar'
+import { useLanguage } from '../i18n/LanguageContext'
 import './Nv_MDP.css'
 
 function NvMdp() {
   const navigate = useNavigate()
+  const { t } = useLanguage()
   const [newPassword,     setNewPassword]     = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showNew,         setShowNew]         = useState(false)
@@ -19,15 +21,15 @@ function NvMdp() {
 
     // Validations frontend
     if (!newPassword || !confirmPassword) {
-      setErreur('Veuillez remplir tous les champs.')
+      setErreur(t('auth.fillAllFields') || 'Veuillez remplir tous les champs.')
       return
     }
     if (newPassword.length < 6) {
-      setErreur('Le mot de passe doit contenir au moins 6 caractères.')
+      setErreur(t('auth.passwordTooShort') || 'Le mot de passe doit contenir au moins 6 caractères.')
       return
     }
     if (newPassword !== confirmPassword) {
-      setErreur('Les mots de passe ne correspondent pas.')
+      setErreur(t('auth.passwordMismatch') || 'Les mots de passe ne correspondent pas.')
       return
     }
 
@@ -36,7 +38,7 @@ function NvMdp() {
     const code  = localStorage.getItem('reset_code')
 
     if (!email || !code) {
-      setErreur('Session expirée. Recommencez depuis le début.')
+      setErreur(t('auth.sessionExpired') || 'Session expirée. Recommencez depuis le début.')
       navigate('/forgot-password')
       return
     }
@@ -90,11 +92,11 @@ function NvMdp() {
       <AuthNavbar />
       <img src={background} alt="background" className="nv-background" />
       <div className="nv-card">
-        <h1 className="nv-title">Creer un nouveau<br />mot de passe</h1>
+        <h1 className="nv-title">{t('auth.newPasswordTitle')}<br />{''}</h1>
 
         {/* Nouveau mot de passe */}
         <div className="nv-field">
-          <label htmlFor="newPassword">Nouveau mot de passe</label>
+          <label htmlFor="newPassword">{t('auth.newPassword')}</label>
           <div className="nv-input-wrapper">
             <span className="nv-lock-icon" aria-hidden="true"><LockIcon /></span>
             <input
@@ -115,13 +117,13 @@ function NvMdp() {
 
         {/* Confirmer mot de passe */}
         <div className="nv-field">
-          <label htmlFor="confirmPassword">Confirmer mot de passe</label>
+          <label htmlFor="confirmPassword">{t('auth.confirmPassword')}</label>
           <div className="nv-input-wrapper">
             <span className="nv-lock-icon" aria-hidden="true"><LockIcon /></span>
             <input
               id="confirmPassword"
               type={showConfirm ? 'text' : 'password'}
-              placeholder="Entrez a nouveau le mot de passe"
+              placeholder={t('auth.confirmPlaceholder')}
               value={confirmPassword}
               onChange={e => setConfirmPassword(e.target.value)}
             />
@@ -143,7 +145,7 @@ function NvMdp() {
         )}
 
         <button className="nv-reset-btn" onClick={handleSubmit} disabled={loading}>
-          {loading ? 'Chargement...' : 'Reinitialiser'}
+          {loading ? t('auth.loading') : t('auth.resetPassword')}
         </button>
       </div>
     </div>

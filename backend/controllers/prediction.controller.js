@@ -48,13 +48,13 @@ const modifierNotesHandler = async (req, res) => {
 // ─── genererPredictionHandler (NOUVEAU) ──────────────────────────────────────
 const genererPredictionHandler = async (req, res) => {
   const utilisateur_id = req.user.utilisateur_id
-  const { type_examen } = req.body
+  const { type_examen, language } = req.body
 
   if (!type_examen || !['BEM', 'BAC'].includes(type_examen))
     return res.status(400).json({ message: '❌ type_examen doit être BEM ou BAC.' })
 
   try {
-    const result = await genererPrediction({ utilisateur_id, type_examen })
+    const result = await genererPrediction({ utilisateur_id, type_examen, language })
     return res.status(200).json({ message: '✅ Prédiction générée avec succès !', data: result })
   } catch (err) {
     return res.status(err.status || 500).json({ message: err.message || '❌ Erreur serveur.' })
@@ -85,7 +85,7 @@ const supprimerPredictionHandler = async (req, res) => {
   }
 }
 const predirePublicHandler = async (req, res) => {
-  const { type_examen, moyenne_t1, moyenne_t2, moyenne_t3 } = req.body
+  const { type_examen, moyenne_t1, moyenne_t2, moyenne_t3, language } = req.body
 
   if (!type_examen || moyenne_t1 === undefined || moyenne_t2 === undefined || moyenne_t3 === undefined)
     return res.status(400).json({ message: '❌ Tous les champs sont obligatoires.' })
@@ -104,7 +104,8 @@ const predirePublicHandler = async (req, res) => {
       parseFloat(moyenne_t2),
       parseFloat(moyenne_t3),
       modele.version_id,   // ✅ colonne correcte
-      type_examen
+      type_examen,
+      language || 'fr'
     )
 
     return res.status(200).json({ message: '✅ Prédiction générée !', data: prediction })

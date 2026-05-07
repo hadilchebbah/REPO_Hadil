@@ -47,7 +47,7 @@ const modifierNotes = async ({ utilisateur_id, type_examen, moyenne_t1, moyenne_
 }
 
 // ─── genererPrediction (NOUVEAU) ──────────────────────────────────────────────
-const genererPrediction = async ({ utilisateur_id, type_examen }) => {
+const genererPrediction = async ({ utilisateur_id, type_examen, language = 'fr' }) => {
 
   // 1. Récupérer l'élève
   const eleve = await findEleveByUtilisateurId(utilisateur_id)
@@ -67,7 +67,8 @@ const genererPrediction = async ({ utilisateur_id, type_examen }) => {
     noteExamen.moyenne_t2,
     noteExamen.moyenne_t3,
     modele.version_id,
-    type_examen
+    type_examen,
+    language
   )
 
   // 5. Sauvegarder la prédiction en base

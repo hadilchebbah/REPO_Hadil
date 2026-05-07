@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { getHistorique, supprimerPrediction } from '../services/prediction.service'
+import { useLanguage } from '../i18n/LanguageContext'
 
 // ===== ICONES (inchangées) =====
 const IconOeil = () => (
@@ -60,23 +61,24 @@ function useIsMobile() {
 // ===== PAGE DETAIL =====
 function DetailPrediction({ pred, onBack }) {
   const isMobile  = useIsMobile()
+  const { language } = useLanguage()
   const mention   = getMention(pred.moyenne_finale_predite)
   const admis     = pred.statut === 'Admis'
   const confiance = admis ? 82 : 35
 
   const formatDate = (dateStr) => {
     if (!dateStr) return '—'
-    return new Date(dateStr).toLocaleDateString('fr-FR')
+    return new Date(dateStr).toLocaleDateString(language === 'en' ? 'en-US' : 'fr-FR')
   }
 
   return (
     <div className="eleve-content" style={{overflowX:'hidden'}}>
       <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:6}}>
         <button onClick={onBack} style={{background:'none',border:'none',cursor:'pointer',color:'#2347c5',fontSize:'0.85rem',fontWeight:600,display:'flex',alignItems:'center',gap:5,fontFamily:'Poppins,sans-serif'}}>
-          ← Retour à l'historique
+          ← {language === 'en' ? 'Back to history' : "Retour à l'historique"}
         </button>
       </div>
-      <h1 className="epage-title" style={{fontSize: isMobile ? '1.5rem' : '1.8rem', marginBottom:4}}>Détail de la prédiction</h1>
+      <h1 className="epage-title" style={{fontSize: isMobile ? '1.5rem' : '1.8rem', marginBottom:4}}>{language === 'en' ? 'Prediction details' : 'Détail de la prédiction'}</h1>
       <p style={{fontSize:'0.9rem',color:'#6b7280',marginBottom:22}}>
         {formatDate(pred.date_prediction)} — {pred.type_examen}
       </p>
@@ -91,7 +93,7 @@ function DetailPrediction({ pred, onBack }) {
         {/* Résultat */}
         <div style={{background:'#fff',borderRadius:14,border:'1px solid #e5e9f5',padding: isMobile ? '18px 16px' : '22px 24px',boxShadow:'0 2px 10px rgba(27,42,107,0.06)'}}>
           <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:18}}>
-            <span style={{fontWeight:700,fontSize:'0.95rem',color:'#1a1a2e'}}>Résultat prédit</span>
+            <span style={{fontWeight:700,fontSize:'0.95rem',color:'#1a1a2e'}}>{language === 'en' ? 'Predicted result' : 'Résultat prédit'}</span>
           </div>
           <div style={{display:'flex',alignItems:'center',gap:20,marginBottom:18}}>
             <svg width="90" height="90" viewBox="0 0 100 100" style={{flexShrink:0}}>
@@ -104,18 +106,18 @@ function DetailPrediction({ pred, onBack }) {
             </svg>
             <div style={{minWidth:0}}>
               <div style={{marginBottom:10}}>
-                <div style={{fontSize:'0.78rem',color:'#6b7280',marginBottom:1}}>Mention:</div>
+                <div style={{fontSize:'0.78rem',color:'#6b7280',marginBottom:1}}>{language === 'en' ? 'Mention:' : 'Mention:'}</div>
                 <div style={{fontSize:'1.2rem',fontWeight:800,color:mention.color}}>{mention.label}</div>
               </div>
               <div>
-                <span style={{fontSize:'0.82rem',color:'#1a1a2e',fontWeight:600}}>Statut: </span>
+                <span style={{fontSize:'0.82rem',color:'#1a1a2e',fontWeight:600}}>{language === 'en' ? 'Status: ' : 'Statut: '}</span>
                 <span style={{fontSize:'0.88rem',fontWeight:800,color:'#1a1a2e'}}>{pred.statut}</span>
               </div>
             </div>
           </div>
           <div style={{marginBottom:14}}>
             <div style={{display:'flex',justifyContent:'space-between',marginBottom:5}}>
-              <span style={{fontSize:'0.78rem',color:'#1a1a2e',fontWeight:500}}>Niveau de confiance</span>
+              <span style={{fontSize:'0.78rem',color:'#1a1a2e',fontWeight:500}}>{language === 'en' ? 'Confidence level' : 'Niveau de confiance'}</span>
               <span style={{fontSize:'0.78rem',fontWeight:700}}>{confiance}%</span>
             </div>
             <div style={{background:'#e5e9f5',borderRadius:10,height:7}}>
@@ -131,18 +133,18 @@ function DetailPrediction({ pred, onBack }) {
 
         {/* Infos */}
         <div style={{background:'#fff',borderRadius:14,border:'1px solid #e5e9f5',padding: isMobile ? '18px 16px' : '22px 24px',boxShadow:'0 2px 10px rgba(27,42,107,0.06)'}}>
-          <span style={{fontWeight:700,fontSize:'0.95rem',color:'#1a1a2e'}}>Informations</span>
+          <span style={{fontWeight:700,fontSize:'0.95rem',color:'#1a1a2e'}}>{language === 'en' ? 'Information' : 'Informations'}</span>
           <div style={{marginTop:16,display:'flex',flexDirection:'column',gap:14}}>
             <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',borderBottom:'1px solid #f0f4ff',paddingBottom:12}}>
-              <span style={{fontSize:'0.83rem',color:'#6b7280'}}>Type d'examen</span>
+              <span style={{fontSize:'0.83rem',color:'#6b7280'}}>{language === 'en' ? 'Exam type' : "Type d'examen"}</span>
               <span style={{fontSize:'0.83rem',fontWeight:600,color:'#1a1a2e'}}>{pred.type_examen}</span>
             </div>
             <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',borderBottom:'1px solid #f0f4ff',paddingBottom:12}}>
-              <span style={{fontSize:'0.83rem',color:'#6b7280'}}>Date</span>
+              <span style={{fontSize:'0.83rem',color:'#6b7280'}}>{language === 'en' ? 'Date' : 'Date'}</span>
               <span style={{fontSize:'0.83rem',fontWeight:500,color:'#1a1a2e'}}>{formatDate(pred.date_prediction)}</span>
             </div>
             <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-              <span style={{fontSize:'0.83rem',color:'#6b7280'}}>Moyenne prédite</span>
+              <span style={{fontSize:'0.83rem',color:'#6b7280'}}>{language === 'en' ? 'Predicted average' : 'Moyenne prédite'}</span>
               <span style={{fontSize:'0.88rem',fontWeight:700,color:admis?'#16a34a':'#ef4444'}}>{pred.moyenne_finale_predite}/20</span>
             </div>
           </div>
@@ -155,6 +157,7 @@ function DetailPrediction({ pred, onBack }) {
 // ===== PAGE HISTORIQUE =====
 function EleveHistorique() {
   const isMobile = useIsMobile()
+  const { language } = useLanguage()
 
   const [predictions,  setPredictions]  = useState([])
   const [loading,      setLoading]      = useState(true)
@@ -199,12 +202,12 @@ function EleveHistorique() {
 
   const formatDate = (dateStr) => {
     if (!dateStr) return '—'
-    return new Date(dateStr).toLocaleDateString('fr-FR')
+    return new Date(dateStr).toLocaleDateString(language === 'en' ? 'en-US' : 'fr-FR')
   }
 
   const formatHeure = (dateStr) => {
     if (!dateStr) return ''
-    return new Date(dateStr).toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' })
+    return new Date(dateStr).toLocaleTimeString(language === 'en' ? 'en-US' : 'fr-FR', { hour:'2-digit', minute:'2-digit' })
   }
 
   if (detail) return <DetailPrediction pred={detail} onBack={() => setDetail(null)} />
@@ -217,14 +220,14 @@ function EleveHistorique() {
         <div style={{position:'fixed',inset:0,background:'rgba(0,0,0,0.45)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:999}}>
           <div style={{background:'#fff',borderRadius:16,padding:'32px 36px',maxWidth:400,width:'90%',textAlign:'center',boxShadow:'0 8px 32px rgba(0,0,0,0.15)'}}>
             <div style={{fontSize:'2.5rem',marginBottom:12}}>🗑️</div>
-            <h3 style={{fontSize:'1rem',fontWeight:700,color:'#1a1a2e',marginBottom:8}}>Supprimer cette prédiction ?</h3>
-            <p style={{fontSize:'0.83rem',color:'#6b7280',marginBottom:24}}>Cette action est irréversible.</p>
+            <h3 style={{fontSize:'1rem',fontWeight:700,color:'#1a1a2e',marginBottom:8}}>{language === 'en' ? 'Delete this prediction?' : 'Supprimer cette prédiction ?'}</h3>
+            <p style={{fontSize:'0.83rem',color:'#6b7280',marginBottom:24}}>{language === 'en' ? 'This action cannot be undone.' : 'Cette action est irréversible.'}</p>
             <div style={{display:'flex',gap:12,justifyContent:'center'}}>
               <button onClick={() => setConfirmSuppr(null)} style={{padding:'10px 24px',borderRadius:8,border:'1.5px solid #e5e9f5',background:'#fff',cursor:'pointer',fontFamily:'Poppins,sans-serif',fontSize:'0.85rem',fontWeight:600}}>
-                Annuler
+                {language === 'en' ? 'Cancel' : 'Annuler'}
               </button>
               <button onClick={() => handleSupprimer(confirmSuppr)} style={{padding:'10px 24px',borderRadius:8,border:'none',background:'#ef4444',color:'#fff',cursor:'pointer',fontFamily:'Poppins,sans-serif',fontSize:'0.85rem',fontWeight:600}}>
-                Supprimer
+                {language === 'en' ? 'Delete' : 'Supprimer'}
               </button>
             </div>
           </div>
@@ -232,10 +235,12 @@ function EleveHistorique() {
       )}
 
       <h1 className="epage-title" style={{fontSize: isMobile ? '1.6rem' : '2rem', marginBottom:6}}>
-        Historique des prédictions
+        {language === 'en' ? 'Prediction history' : 'Historique des prédictions'}
       </h1>
       <p style={{fontSize: isMobile ? '0.82rem' : '0.93rem', color:'#6b7280', marginBottom:22}}>
-        Consultez vos anciennes prédictions et suivez votre progression
+        {language === 'en'
+          ? 'Review your past predictions and track your progress'
+          : 'Consultez vos anciennes prédictions et suivez votre progression'}
       </p>
 
       {/* ===== FILTRES ===== */}
@@ -249,7 +254,7 @@ function EleveHistorique() {
         gap: isMobile ? 10 : 16,
         flexWrap:'wrap'
       }}>
-        <span style={{fontWeight:700,fontSize:'0.9rem',color:'#1a1a2e',flexShrink:0}}>Filtres</span>
+        <span style={{fontWeight:700,fontSize:'0.9rem',color:'#1a1a2e',flexShrink:0}}>{language === 'en' ? 'Filters' : 'Filtres'}</span>
 
         {/* Mobile: filters in a row */}
         <div style={{
@@ -261,10 +266,10 @@ function EleveHistorique() {
         }}>
           {/* Type examen */}
           <div style={{display:'flex',flexDirection:'column',gap:4,flex:1,minWidth: isMobile ? '130px' : '140px'}}>
-            <label style={{fontSize:'0.72rem',color:'#6b7280',fontWeight:500}}>Type d'examen</label>
+            <label style={{fontSize:'0.72rem',color:'#6b7280',fontWeight:500}}>{language === 'en' ? 'Exam type' : "Type d'examen"}</label>
             <div style={{position:'relative'}}>
               <select value={filtreExam} onChange={e=>{setFiltreExam(e.target.value);setPage(1)}} style={selectStyle}>
-                <option value="">Tous les examens</option>
+                <option value="">{language === 'en' ? 'All exams' : 'Tous les examens'}</option>
                 <option value="BAC">BAC</option>
                 <option value="BEM">BEM</option>
               </select>
@@ -274,12 +279,12 @@ function EleveHistorique() {
 
           {/* Statut */}
           <div style={{display:'flex',flexDirection:'column',gap:4,flex:1,minWidth: isMobile ? '130px' : '140px'}}>
-            <label style={{fontSize:'0.72rem',color:'#6b7280',fontWeight:500}}>Statut</label>
+            <label style={{fontSize:'0.72rem',color:'#6b7280',fontWeight:500}}>{language === 'en' ? 'Status' : 'Statut'}</label>
             <div style={{position:'relative'}}>
               <select value={filtreStatut} onChange={e=>{setFiltreStatut(e.target.value);setPage(1)}} style={selectStyle}>
-                <option value="">Tous les statuts</option>
-                <option value="Admis">Admis(e)</option>
-                <option value="Ajourné">Ajourné(e)</option>
+                <option value="">{language === 'en' ? 'All statuses' : 'Tous les statuts'}</option>
+                <option value="Admis">{language === 'en' ? 'Passed' : 'Admis(e)'}</option>
+                <option value="Ajourné">{language === 'en' ? 'Failed' : 'Ajourné(e)'}</option>
               </select>
               <span style={chevStyle}>▼</span>
             </div>
@@ -298,7 +303,7 @@ function EleveHistorique() {
             width: isMobile ? '100%' : 'auto',
           }}
         >
-          <IconRefresh /> Actualiser
+          <IconRefresh /> {language === 'en' ? 'Reset' : 'Actualiser'}
         </button>
       </div>
 
@@ -308,7 +313,7 @@ function EleveHistorique() {
         {/* Desktop: grid header — hidden on mobile */}
         {!isMobile && (
           <div style={{display:'grid',gridTemplateColumns:'1.6fr 1fr 1.2fr 1.1fr 1.2fr',background:'#1E40AF',padding:'14px 20px',gap:10}}>
-            {['Date de prédiction','Examen','Résultat prédit','Statut','Actions'].map(h => (
+            {(language === 'en' ? ['Prediction date','Exam','Predicted result','Status','Actions'] : ['Date de prédiction','Examen','Résultat prédit','Statut','Actions']).map(h => (
               <span key={h} style={{fontSize:'0.78rem',fontWeight:600,color:'#fff'}}>{h}</span>
             ))}
           </div>
@@ -324,7 +329,7 @@ function EleveHistorique() {
             gap:6,
             alignItems:'center',
           }}>
-            {['Date','Examen','Prédiction','Statut',''].map((h,i) => (
+            {(language === 'en' ? ['Date','Exam','Prediction','Status',''] : ['Date','Examen','Prédiction','Statut','']).map((h,i) => (
               <span key={i} style={{fontSize:'0.7rem',fontWeight:600,color:'#fff',lineHeight:1.2}}>{h}</span>
             ))}
           </div>
@@ -332,11 +337,11 @@ function EleveHistorique() {
 
         {/* Chargement / erreur / vide */}
         {loading ? (
-          <div style={{padding:'40px',textAlign:'center',color:'#6b7280',fontSize:'0.85rem'}}>Chargement...</div>
+          <div style={{padding:'40px',textAlign:'center',color:'#6b7280',fontSize:'0.85rem'}}>{language === 'en' ? 'Loading...' : 'Chargement...'}</div>
         ) : erreur ? (
           <div style={{padding:'40px',textAlign:'center',color:'#ef4444',fontSize:'0.85rem'}}>{erreur}</div>
         ) : predictions.length === 0 ? (
-          <div style={{padding:'40px',textAlign:'center',color:'#6b7280',fontSize:'0.85rem'}}>Aucune prédiction trouvée.</div>
+          <div style={{padding:'40px',textAlign:'center',color:'#6b7280',fontSize:'0.85rem'}}>{language === 'en' ? 'No predictions found.' : 'Aucune prédiction trouvée.'}</div>
         ) : predictions.map(p => {
           const admis = p.statut === 'Admis'
 
@@ -381,7 +386,7 @@ function EleveHistorique() {
                   fontSize:'0.62rem',fontWeight:700,
                   whiteSpace:'nowrap',
                 }}>
-                  {admis ? 'Admis' : 'Ajourné'}
+                  {admis ? (language === 'en' ? 'Passed' : 'Admis') : (language === 'en' ? 'Failed' : 'Ajourné')}
                 </span>
 
                 {/* Actions: eye + delete */}
@@ -389,7 +394,7 @@ function EleveHistorique() {
                   <button
                     onClick={() => setDetail(p)}
                     style={{background:'none',border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',padding:3}}
-                    title="Voir détails"
+                    title={language === 'en' ? 'View details' : 'Voir détails'}
                   >
                     <svg viewBox="0 0 24 24" fill="none" stroke="#2347c5" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{width:17,height:17}}>
                       <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
@@ -399,7 +404,7 @@ function EleveHistorique() {
                   <button
                     onClick={() => setConfirmSuppr(p.prediction_id)}
                     style={{background:'none',border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',padding:3}}
-                    title="Supprimer"
+                    title={language === 'en' ? 'Delete' : 'Supprimer'}
                   >
                     <svg viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{width:15,height:15}}>
                       <polyline points="3 6 5 6 21 6"/>
@@ -433,11 +438,11 @@ function EleveHistorique() {
                 {p.moyenne_finale_predite} <span style={{fontWeight:400,fontSize:'0.78rem',color:'#6b7280'}}>/20</span>
               </span>
               <span style={{display:'inline-flex',alignItems:'center',gap:4,background:admis?'#dcfce7':'#fff7ed',color:admis?'#15803d':'#c2410c',padding:'4px 10px',borderRadius:20,fontSize:'0.72rem',fontWeight:600,width:'fit-content'}}>
-                {admis ? '✓' : '⚠'} {admis ? 'Admis(e)' : 'Ajourné(e)'}
+                {admis ? '✓' : '⚠'} {admis ? (language === 'en' ? 'Passed' : 'Admis(e)') : (language === 'en' ? 'Failed' : 'Ajourné(e)')}
               </span>
               <div style={{display:'flex',alignItems:'center',gap:12}}>
                 <button onClick={() => setDetail(p)} style={{display:'flex',alignItems:'center',gap:5,background:'none',border:'none',cursor:'pointer',color:'#2347c5',fontSize:'0.78rem',fontWeight:600,fontFamily:'Poppins,sans-serif'}}>
-                  <IconOeil /> Voir détails
+                  <IconOeil /> {language === 'en' ? 'View details' : 'Voir détails'}
                 </button>
                 <button onClick={() => setConfirmSuppr(p.prediction_id)} style={{background:'none',border:'none',cursor:'pointer',padding:4}}>
                   <IconSuppr />
@@ -458,7 +463,9 @@ function EleveHistorique() {
           borderTop:'1px solid #f0f4ff',
         }}>
           <span style={{fontSize:'0.75rem',color:'#6b7280'}}>
-            Affichage de {pagination.affichage_debut} à {pagination.affichage_fin} sur {pagination.total} prédictions
+            {language === 'en'
+              ? `Showing ${pagination.affichage_debut} to ${pagination.affichage_fin} of ${pagination.total} predictions`
+              : `Affichage de ${pagination.affichage_debut} à ${pagination.affichage_fin} sur ${pagination.total} prédictions`}
           </span>
           <div style={{display:'flex',alignItems:'center',gap: isMobile ? 4 : 6, flexWrap:'wrap', justifyContent:'center'}}>
             <button
@@ -473,7 +480,7 @@ function EleveHistorique() {
                 fontSize: isMobile ? '0.75rem' : '0.8rem',
               }}
             >
-              ← Précédent
+              {language === 'en' ? '← Previous' : '← Précédent'}
             </button>
             {Array.from({length:pagination.total_pages},(_,i)=>i+1).map(n => (
               <button key={n} onClick={() => setPage(n)} style={{
@@ -500,7 +507,7 @@ function EleveHistorique() {
                 fontSize: isMobile ? '0.75rem' : '0.8rem',
               }}
             >
-              Suivant →
+              {language === 'en' ? 'Next →' : 'Suivant →'}
             </button>
           </div>
         </div>

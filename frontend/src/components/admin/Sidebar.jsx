@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useLanguage } from "../../i18n/LanguageContext";
 import {
   LayoutDashboard, Users, GraduationCap, Building2,
   BarChart2, Brain, TrendingUp, LogOut, ChevronDown,
@@ -40,6 +41,43 @@ const menuConfig = [
     ],
   },
 ];
+
+function getMenuConfig(language) {
+  return language === 'en' ? [
+    {
+      section: "MAIN",
+      items: [
+        { label: "Dashboard", icon: LayoutDashboard, key: "dashboard" },
+      ],
+    },
+    {
+      section: "MANAGEMENT",
+      items: [
+        {
+          label: "Students",
+          icon: GraduationCap,
+          key: "eleves-chercher",
+        },
+        {
+          label: "Institution",
+          icon: Building2,
+          key: "etablissement",
+          children: [
+            { label: "Search & Delete", icon: UserX,    key: "etab-chercher" },
+            { label: "Create Account",  icon: UserPlus, key: "etab-creation" },
+          ],
+        },
+      ],
+    },
+    {
+      section: "ANALYSIS",
+      items: [
+        { label: "AI Model",          icon: Brain,      key: "modele" },
+        { label: "Global Statistics", icon: TrendingUp, key: "stats"  },
+      ],
+    },
+  ] : menuConfig;
+}
 
 function MenuItem({ item, activeKey, setActiveKey, depth = 0, onItemClick }) {
   const [open, setOpen] = useState(item.key === "etablissement");
@@ -89,6 +127,7 @@ function MenuItem({ item, activeKey, setActiveKey, depth = 0, onItemClick }) {
 }
 
 export default function Sidebar({ activeKey, setActiveKey, onLogout }) {
+  const { language } = useLanguage()
   const [showModal, setShowModal] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
@@ -102,7 +141,7 @@ export default function Sidebar({ activeKey, setActiveKey, onLogout }) {
   const sidebarContent = (
     <div style={{ display: "flex", flexDirection: "column", flex: 1, overflow: "hidden", minHeight: 0 }}>
       <div className="sidebar-scroll" style={{ padding: "12px 0", flex: 1, overflowY: "auto", minHeight: 0 }}>
-        {menuConfig.map((section, idx) => (
+        {getMenuConfig(language).map((section, idx) => (
           <div key={idx} style={{ marginBottom: 8 }}>
             <div style={{ fontSize: 11, color: "rgba(255,255,255,0.5)", padding: "8px 24px 4px", letterSpacing: "0.08em", fontWeight: 600 }}>
               {section.section}
@@ -129,7 +168,7 @@ export default function Sidebar({ activeKey, setActiveKey, onLogout }) {
           onMouseLeave={e => e.currentTarget.style.background = "transparent"}
         >
           <LogOut size={16} color="#f97316" />
-          Déconnexion
+          {language === 'en' ? 'Logout' : 'Déconnexion'}
         </button>
       </div>
     </div>
@@ -148,11 +187,11 @@ export default function Sidebar({ activeKey, setActiveKey, onLogout }) {
                 <line x1="21" y1="12" x2="9" y2="12" stroke="#f97316" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
-            <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#1a1a2e', marginBottom: 8 }}>Déconnexion</h3>
-            <p style={{ fontSize: '0.85rem', color: '#6b7280', marginBottom: 26 }}>Êtes-vous sûr(e) de vouloir vous déconnecter ?</p>
+            <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#1a1a2e', marginBottom: 8 }}>{language === 'en' ? 'Logout' : 'Déconnexion'}</h3>
+            <p style={{ fontSize: '0.85rem', color: '#6b7280', marginBottom: 26 }}>{language === 'en' ? 'Are you sure you want to logout?' : 'Êtes-vous sûr(e) de vouloir vous déconnecter ?'}</p>
             <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
-              <button onClick={() => setShowModal(false)} style={{ padding: '10px 26px', borderRadius: 8, border: '1.5px solid #e5e9f5', background: '#fff', cursor: 'pointer', fontFamily: 'Poppins, sans-serif', fontSize: '0.85rem', fontWeight: 600, color: '#1a1a2e' }}>Annuler</button>
-              <button onClick={handleConfirmLogout} style={{ padding: '10px 26px', borderRadius: 8, border: 'none', background: '#f97316', color: '#fff', cursor: 'pointer', fontFamily: 'Poppins, sans-serif', fontSize: '0.85rem', fontWeight: 600 }}>Se déconnecter</button>
+              <button onClick={() => setShowModal(false)} style={{ padding: '10px 26px', borderRadius: 8, border: '1.5px solid #e5e9f5', background: '#fff', cursor: 'pointer', fontFamily: 'Poppins, sans-serif', fontSize: '0.85rem', fontWeight: 600, color: '#1a1a2e' }}>{language === 'en' ? 'Cancel' : 'Annuler'}</button>
+              <button onClick={handleConfirmLogout} style={{ padding: '10px 26px', borderRadius: 8, border: 'none', background: '#f97316', color: '#fff', cursor: 'pointer', fontFamily: 'Poppins, sans-serif', fontSize: '0.85rem', fontWeight: 600 }}>{language === 'en' ? 'Logout' : 'Se déconnecter'}</button>
             </div>
           </div>
         </div>

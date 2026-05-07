@@ -13,16 +13,17 @@ const getAuthHeader = () => {
 /**
  * @param {number} note    - Note obtenue au BAC (0–20)
  * @param {string} filiere - Filière : 'scientifique' | 'mathematiques' | 'lettres' | 'gestion' | 'technique_math' | 'langues'
+ * @param {string} language - Language: 'fr' | 'en'
  * @returns {Promise<{ admis: boolean, specialites: string[], conseil: string }>}
  */
-export const getOrientationBAC = async (note, filiere) => {
+export const getOrientationBAC = async (note, filiere, language = 'fr') => {
   const response = await fetch(`${API_URL}/orientation`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       ...getAuthHeader(),
     },
-    body: JSON.stringify({ note, filiere }),
+    body: JSON.stringify({ note, filiere, language }),
   })
 
   const json = await response.json()
@@ -38,9 +39,10 @@ export const getOrientationBAC = async (note, filiere) => {
 /**
  * @param {Object} notes - Objet contenant les 7 notes (valeurs string ou number) :
  *   { physique, mathematiques, sciences, arabe, francais, anglais, histoire_geo }
+ * @param {string} language - Language: 'fr' | 'en'
  * @returns {Promise<{ moyennes, filiere_recommandee, conseil, details }>}
  */
-export const getOrientationBEM = async (notes) => {
+export const getOrientationBEM = async (notes, language = 'fr') => {
   // Les inputs HTML renvoient des strings — on convertit en float
   // pour correspondre exactement à ce qu'attend le backend (parseFloat côté serveur)
   const payload = {
@@ -51,6 +53,7 @@ export const getOrientationBEM = async (notes) => {
     francais:       parseFloat(notes.francais),
     anglais:        parseFloat(notes.anglais),
     histoire_geo:   parseFloat(notes.histoire_geo),
+    language
   }
 
   const response = await fetch(`${API_URL}/orientation-bem`, {

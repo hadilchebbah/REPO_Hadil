@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { saisirNotes, modifierNotes, genererPrediction } from '../services/prediction.service'
+import { useLanguage } from '../i18n/LanguageContext'
 
 // ===== ICONES ===== (garder les mêmes)
 const IconExamen = () => (
@@ -56,6 +57,7 @@ function getConfiance(note) {
 
 // ===== COMPOSANT =====
 function EleveNouvellePrediction() {
+  const { language } = useLanguage()
   const [typeExamen, setTypeExamen] = useState('BAC')
   const [t1,        setT1]         = useState('')
   const [t2,        setT2]         = useState('')
@@ -74,17 +76,17 @@ const handleSubmit = async () => {
   const n3 = parseFloat(t3)
 
   if (isNaN(n1) || isNaN(n2) || isNaN(n3)) {
-    setErreur('Veuillez remplir les 3 trimestres !')
+    setErreur(language === 'en' ? 'Please fill in all 3 terms!' : 'Veuillez remplir les 3 trimestres !')
     return
   }
   if (n1 < 0 || n1 > 20 || n2 < 0 || n2 > 20 || n3 < 0 || n3 > 20) {
-    setErreur('Les notes doivent être entre 0 et 20 !')
+    setErreur(language === 'en' ? 'Grades must be between 0 and 20!' : 'Les notes doivent être entre 0 et 20 !')
     return
   }
 
   setLoading(true)
   try {
-    // Étape 1 — Saisir ou modifier les notes
+    // Step 1 - enter or update grades
     try {
       await saisirNotes({
         type_examen: typeExamen,
@@ -93,7 +95,7 @@ const handleSubmit = async () => {
         moyenne_t3: n3
       })
     } catch (err) {
-      // Si notes déjà existantes → modifier
+      // If grades already exist, update them
       if (err.message.includes('déjà')) {
         await modifierNotes({
           type_examen: typeExamen,
@@ -106,7 +108,7 @@ const handleSubmit = async () => {
       }
     }
 
-    // Étape 2 — Générer la prédiction
+    // Step 2 - generate the prediction
     const response = await genererPrediction({ type_examen: typeExamen })
     const data = response.data
 
@@ -137,10 +139,12 @@ const handleSubmit = async () => {
 
       {/* Titre */}
       <h1 className="epage-title eleve-pred-title">
-        Nouvelle prédiction
+        {language === 'en' ? 'New prediction' : 'Nouvelle prédiction'}
       </h1>
       <p className="eleve-pred-subtitle">
-        Saisissez vos informations scolaires pour obtenir une prédiction de résultat
+        {language === 'en'
+          ? 'Enter your school information to get a result prediction'
+          : 'Saisissez vos informations scolaires pour obtenir une prédiction de résultat'}
       </p>
 
       {/* GRILLE 2 COLONNES */}
@@ -156,7 +160,7 @@ const handleSubmit = async () => {
           <div style={{ marginBottom: 28 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
               <IconExamen />
-              <span style={{ fontSize: '0.97rem', fontWeight: 700, color: '#1a1a2e' }}>Type d'examen</span>
+              <span style={{ fontSize: '0.97rem', fontWeight: 700, color: '#1a1a2e' }}>{language === 'en' ? 'Exam type' : "Type d'examen"}</span>
             </div>
             <div style={{ position: 'relative' }}>
               <select
@@ -170,8 +174,8 @@ const handleSubmit = async () => {
                   cursor: 'pointer', fontFamily: 'Poppins, sans-serif', outline: 'none',
                 }}
               >
-                <option value="BAC">Baccalauréat (BAC)</option>
-                <option value="BEM">Brevet (BEM)</option>
+                <option value="BAC">{language === 'en' ? 'High school diploma (BAC)' : 'Baccalauréat (BAC)'}</option>
+                <option value="BEM">{language === 'en' ? 'Middle school exam (BEM)' : 'Brevet (BEM)'}</option>
               </select>
               <span style={{
                 position: 'absolute', right: 14, top: '50%',
@@ -185,12 +189,12 @@ const handleSubmit = async () => {
           <div style={{ marginBottom: 24 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 18 }}>
               <IconChart />
-              <span style={{ fontSize: '0.97rem', fontWeight: 700, color: '#1a1a2e' }}>Moyennes trimestrielles</span>
+              <span style={{ fontSize: '0.97rem', fontWeight: 700, color: '#1a1a2e' }}>{language === 'en' ? 'Term averages' : 'Moyennes trimestrielles'}</span>
             </div>
 
             <div className="eleve-pred-notes-grid" style={{ marginBottom: 14 }}>
               <div>
-                <label style={{ fontSize: '0.82rem', color: '#6b7280', marginBottom: 6, display: 'block' }}>Trimestre 1</label>
+                <label style={{ fontSize: '0.82rem', color: '#6b7280', marginBottom: 6, display: 'block' }}>{language === 'en' ? 'Term 1' : 'Trimestre 1'}</label>
                 <input
                   type="number" min="0" max="20" step="0.01"
                   placeholder="14.00 / 20"
@@ -204,7 +208,7 @@ const handleSubmit = async () => {
                 />
               </div>
               <div>
-                <label style={{ fontSize: '0.82rem', color: '#6b7280', marginBottom: 6, display: 'block' }}>Trimestre 2</label>
+                <label style={{ fontSize: '0.82rem', color: '#6b7280', marginBottom: 6, display: 'block' }}>{language === 'en' ? 'Term 2' : 'Trimestre 2'}</label>
                 <input
                   type="number" min="0" max="20" step="0.01"
                   placeholder="13.60 / 20"
@@ -363,7 +367,9 @@ const handleSubmit = async () => {
               <IconCheck />
               <div>
                 <div style={{ fontSize: '0.82rem', fontWeight: 700, color: admis ? '#15803d' : '#c2410c', marginBottom: 3 }}>
-                  {admis ? 'Excellentes chances de réussite !' : 'Des efforts supplémentaires sont nécessaires !'}
+                  {admis 
+                    ? (language === 'en' ? 'Excellent chances of success!' : 'Excellentes chances de réussite !')
+                    : (language === 'en' ? 'Additional effort is needed!' : 'Des efforts supplémentaires sont nécessaires !')}
                 </div>
                 <div style={{ fontSize: '0.76rem', color: admis ? '#16a34a' : '#ea580c' }}>
                   {message}
@@ -379,7 +385,9 @@ const handleSubmit = async () => {
             }}>
               <IconInfoBlue />
               <span className="eleve-pred-info-text" style={{ fontSize: '0.76rem', color: '#2347c5' }}>
-                Prédiction basée sur notre modèle ML entraîné sur des données réelles
+                {language === 'en' 
+                  ? 'Prediction based on our ML model trained on real data'
+                  : 'Prédiction basée sur notre modèle ML entraîné sur des données réelles'}
               </span>
             </div>
 

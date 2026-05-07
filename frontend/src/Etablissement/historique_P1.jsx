@@ -1,13 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useLanguage } from "../i18n/LanguageContext";
 import "./historique_P1.css";
 import { getHistoriqueDatasets, supprimerDataset } from "../services/etablissement.service";
 
 const ROWS_PER_PAGE = 5;
 
-const filterFields = [
-	{ name: "fileName",   label: "Nom de fichier",     placeholder: "Rechercher un fichier...", icon: "file" },
-	{ name: "format",     label: "Format de fichier",  placeholder: "Rechercher un fichier...", icon: "file" },
-	{ name: "importedAt", label: "Date d'importation", placeholder: "Rechercher un fichier...", icon: "calendar" },
+const getFilterFields = (language) => [
+	{ name: "fileName",   label: language === 'en' ? "File Name" : "Nom de fichier",     placeholder: language === 'en' ? "Search for a file..." : "Rechercher un fichier...", icon: "file" },
+	{ name: "format",     label: language === 'en' ? "File Format" : "Format de fichier",  placeholder: language === 'en' ? "Search for a file..." : "Rechercher un fichier...", icon: "file" },
+	{ name: "importedAt", label: language === 'en' ? "Import Date" : "Date d'importation", placeholder: language === 'en' ? "Search for a file..." : "Rechercher un fichier...", icon: "calendar" },
 ];
 
 const IconFile = () => (
@@ -33,6 +34,7 @@ const IconFileSmall = () => (
 );
 
 export default function HistoriqueP1({ onViewDetails, onBack }) {
+	const { language } = useLanguage();
 	const [rows, setRows] = useState([]);
 	const [filters, setFilters] = useState({
 		fileName: "",
@@ -72,7 +74,7 @@ export default function HistoriqueP1({ onViewDetails, onBack }) {
 				setRows([]);
 				setTotalRows(0);
 				setTotalPages(1);
-				setError(err.message || "Impossible de charger l'historique.");
+				setError(err.message || (language === 'en' ? "Unable to load history." : "Impossible de charger l'historique."));
 			} finally {
 				setLoading(false);
 			}
@@ -130,14 +132,14 @@ export default function HistoriqueP1({ onViewDetails, onBack }) {
 
 	const handleDeleteRow = async (datasetId) => {
 		if (!datasetId) return;
-		const confirmed = window.confirm("Voulez-vous vraiment supprimer ce dataset ?");
+		const confirmed = window.confirm(language === 'en' ? "Do you really want to delete this dataset?" : "Voulez-vous vraiment supprimer ce dataset ?");
 		if (!confirmed) return;
 
 		try {
 			await supprimerDataset(datasetId);
 			setReloadKey((value) => value + 1);
 		} catch (err) {
-			setError(err.message || "Suppression du dataset impossible.");
+			setError(err.message || (language === 'en' ? "Unable to delete dataset." : "Suppression du dataset impossible."));
 		}
 	};
 
@@ -154,23 +156,27 @@ export default function HistoriqueP1({ onViewDetails, onBack }) {
 
 	const formatStatus = (value) => {
 		const status = String(value || "").trim();
-		if (!status) return "En cours";
+		if (!status) return language === 'en' ? "In Progress" : "En cours";
 		const lower = status.toLowerCase();
-		if (lower.includes("valide") || lower.includes("compl")) return "Complété";
-		if (lower.includes("erreur") || lower.includes("échou")) return "Erreur";
-		if (lower.includes("cours") || lower.includes("attente")) return "En cours";
+		if (lower.includes("valide") || lower.includes("compl")) return language === 'en' ? "Completed" : "Complété";
+		if (lower.includes("erreur") || lower.includes("échou")) return language === 'en' ? "Error" : "Erreur";
+		if (lower.includes("cours") || lower.includes("attente")) return language === 'en' ? "In Progress" : "En cours";
 		return status;
 	};
 
 	const getStatusClass = (value) => {
 		const status = formatStatus(value);
-		if (status === "Complété") return "status--success";
-		if (status === "Erreur") return "status--error";
+		const completedLabel = language === 'en' ? "Completed" : "Complété";
+		const errorLabel = language === 'en' ? "Error" : "Erreur";
+		if (status === completedLabel) return "status--success";
+		if (status === errorLabel) return "status--error";
 		return "status--pending";
 	};
 
 	const renderStatusIcon = (status) => {
-		if (status === "Complété") {
+		const completedLabel = language === 'en' ? "Completed" : "Complété";
+		const errorLabel = language === 'en' ? "Error" : "Erreur";
+		if (status === completedLabel) {
 			return (
 				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
 					<path d="M20 6L9 17l-5-5" />
@@ -178,7 +184,7 @@ export default function HistoriqueP1({ onViewDetails, onBack }) {
 			);
 		}
 
-		if (status === "Erreur") {
+		if (status === errorLabel) {
 			return (
 				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
 					<circle cx="12" cy="12" r="10" />
@@ -200,14 +206,14 @@ export default function HistoriqueP1({ onViewDetails, onBack }) {
 		<main className="historique-page">
 			<section className="historique-content">
 				<div className="historique-heading">
-					<button type="button" className="historique-back-button" aria-label="Retour" onClick={onBack}>
+					<button type="button" className="historique-back-button" aria-label={language === 'en' ? "Back" : "Retour"} onClick={onBack}>
 						<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
 							<polyline points="15 18 9 12 15 6" />
 						</svg>
 					</button>
 					<div className="historique-heading__text">
-						<h1>Historique des prédictions</h1>
-						<p>Consultez l'historique complet de vos datasets importés et vos prédictions</p>
+						<h1>{language === 'en' ? "Prediction History" : "Historique des prédictions"}</h1>
+						<p>{language === 'en' ? "View the complete history of your imported datasets and predictions" : "Consultez l'historique complet de vos datasets importés et vos prédictions"}</p>
 					</div>
 				</div>
 
@@ -215,19 +221,19 @@ export default function HistoriqueP1({ onViewDetails, onBack }) {
 				<section className="filters-card">
 					<div className="filters-card__header">
 						<div>
-							<h2>Filtres de recherche</h2>
-							<span>Affinez votre recherche</span>
+							<h2>{language === 'en' ? "Search Filters" : "Filtres de recherche"}</h2>
+							<span>{language === 'en' ? "Refine your search" : "Affinez votre recherche"}</span>
 						</div>
 						<button className="reset-button" type="button" onClick={handleResetFilters}>
 							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
 								<polyline points="23 4 23 10 17 10" />
 								<path d="M20.49 15A9 9 0 1 1 23 10" />
 							</svg>
-							Réinitialiser
+							{language === 'en' ? "Reset" : "Réinitialiser"}
 						</button>
 					</div>
 					<div className="filters-grid">
-						{filterFields.map((field) => (
+						{getFilterFields(language).map((field) => (
 							<label className="filter-field" key={field.label}>
 								<span className="filter-field__label">
 									{field.icon === "calendar" ? <IconCalendar /> : <IconFile />}
@@ -246,18 +252,18 @@ export default function HistoriqueP1({ onViewDetails, onBack }) {
 						<table className="data-table">
 							<thead>
 								<tr>
-									<th>Nom de fichier</th>
-									<th>Format de fichier</th>
-									<th>Date importation</th>
-									<th>Nombre élèves</th>
-									<th>Status</th>
-									<th>Action</th>
+									<th>{language === 'en' ? "File Name" : "Nom de fichier"}</th>
+									<th>{language === 'en' ? "File Format" : "Format de fichier"}</th>
+									<th>{language === 'en' ? "Import Date" : "Date importation"}</th>
+									<th>{language === 'en' ? "Number of Students" : "Nombre élèves"}</th>
+									<th>{language === 'en' ? "Status" : "Status"}</th>
+									<th>{language === 'en' ? "Action" : "Action"}</th>
 								</tr>
 							</thead>
 							<tbody>
 								{loading && (
 									<tr>
-										<td colSpan="6" style={{ padding: "20px 16px" }}>Chargement...</td>
+										<td colSpan="6" style={{ padding: "20px 16px" }}>{language === 'en' ? "Loading..." : "Chargement..."}</td>
 									</tr>
 								)}
 								{error && !loading && (
@@ -267,7 +273,7 @@ export default function HistoriqueP1({ onViewDetails, onBack }) {
 								)}
 								{!loading && !error && visibleRows.length === 0 && (
 									<tr>
-										<td colSpan="6" style={{ padding: "20px 16px" }}>Aucun dataset trouvé</td>
+										<td colSpan="6" style={{ padding: "20px 16px" }}>{language === 'en' ? "No dataset found" : "Aucun dataset trouvé"}</td>
 									</tr>
 								)}
 								{visibleRows.map((row) => (
@@ -314,12 +320,12 @@ export default function HistoriqueP1({ onViewDetails, onBack }) {
 														<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" />
 														<circle cx="12" cy="12" r="3" />
 													</svg>
-													Voir détails
+													{language === 'en' ? "View Details" : "Voir détails"}
 												</button>
 												<button
 													type="button"
 													className="icon-danger"
-													aria-label="Supprimer"
+													aria-label={language === 'en' ? "Delete" : "Supprimer"}
 													onClick={() => handleDeleteRow(row.dataset_id)}
 												>
 													<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -338,10 +344,10 @@ export default function HistoriqueP1({ onViewDetails, onBack }) {
 
 					{isMobileView && (
 						<div className="mobile-history-list">
-							{loading && <p className="mobile-history-state">Chargement...</p>}
+							{loading && <p className="mobile-history-state">{language === 'en' ? "Loading..." : "Chargement..."}</p>}
 							{error && !loading && <p className="mobile-history-state mobile-history-state--error">{error}</p>}
 							{!loading && !error && visibleRows.length === 0 && (
-								<p className="mobile-history-state">Aucun dataset trouvé</p>
+								<p className="mobile-history-state">{language === 'en' ? "No dataset found" : "Aucun dataset trouvé"}</p>
 							)}
 
 							{visibleRows.map((row) => {

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
+import { useLanguage } from '../i18n/LanguageContext'
 import './profil.css'
 import {
   getHistoriqueDatasets,
@@ -41,8 +42,18 @@ const toInputDate = (value) => {
 }
 
 export default function Profil({ onGeneratePredictions, onViewHistory, onChangePassword }) {
+  const { language } = useLanguage()
   const isMobile   = useIsMobile()
   const currentUser = JSON.parse(localStorage.getItem('user') || '{}')
+
+  const getDetailLabels = () => ({
+    schoolName: language === 'en' ? 'School Name' : "Nom d'établissement",
+    type: language === 'en' ? 'Type' : 'Type',
+    address: language === 'en' ? 'Address' : 'Adresse',
+    wilaya: language === 'en' ? 'Province' : 'Wilaya',
+    phone: language === 'en' ? 'Phone' : 'Téléphone',
+    createdAt: language === 'en' ? 'Creation Date' : 'Date de création',
+  })
 
   const [details, setDetails] = useState({
     id_etab: null,
@@ -63,14 +74,16 @@ export default function Profil({ onGeneratePredictions, onViewHistory, onChangeP
   const [success, setSuccess] = useState('')
   const [canEditDetails, setCanEditDetails] = useState(false)
 
+  const labels = getDetailLabels()
+
   const etablissementDetails = useMemo(() => ([
-    { key: 'schoolName', icon: detailIcons.schoolName, label: "Nom d'établissement", value: details.schoolName || '—' },
-    { key: 'type',       icon: detailIcons.type,       label: 'Type',                value: details.type || '—' },
-    { key: 'address',    icon: detailIcons.address,    label: 'Adresse',             value: details.address || '—' },
-    { key: 'wilaya',     icon: detailIcons.wilaya,     label: 'Wilaya',              value: details.wilaya || '—' },
-    { key: 'phone',      icon: detailIcons.phone,      label: 'Téléphone',           value: details.phone || '—' },
-    { key: 'createdAt',  icon: detailIcons.createdAt,  label: 'Date de création',    value: formatDisplayDate(details.createdAt) },
-  ]), [details])
+    { key: 'schoolName', icon: detailIcons.schoolName, label: labels.schoolName, value: details.schoolName || '—' },
+    { key: 'type',       icon: detailIcons.type,       label: labels.type,        value: details.type || '—' },
+    { key: 'address',    icon: detailIcons.address,    label: labels.address,     value: details.address || '—' },
+    { key: 'wilaya',     icon: detailIcons.wilaya,     label: labels.wilaya,      value: details.wilaya || '—' },
+    { key: 'phone',      icon: detailIcons.phone,      label: labels.phone,       value: details.phone || '—' },
+    { key: 'createdAt',  icon: detailIcons.createdAt,  label: labels.createdAt,   value: formatDisplayDate(details.createdAt) },
+  ]), [details, labels])
 
   useEffect(() => {
     const loadData = async () => {
@@ -108,9 +121,9 @@ export default function Profil({ onGeneratePredictions, onViewHistory, onChangeP
         setCanEditDetails(Boolean(etab?.id_etab))
 
         if (etabResult.status === 'rejected') {
-          setError("Les informations complètes de l'établissement ne sont pas disponibles pour le moment.")
+          setError(language === 'en' ? "Full institution information is not available at the moment." : "Les informations complètes de l'établissement ne sont pas disponibles pour le moment.")
         } else if (historyResult.status === 'rejected') {
-          setError("L'activité récente est temporairement indisponible.")
+          setError(language === 'en' ? "Recent activity is temporarily unavailable." : "L'activité récente est temporairement indisponible.")
         }
       } catch {
         const fallbackName = currentUser.full_name || currentUser.email || 'Etablissement'
@@ -119,7 +132,7 @@ export default function Profil({ onGeneratePredictions, onViewHistory, onChangeP
         setEditValues({ id_etab:null, schoolName:fallbackName, email:fallbackEmail, type:'CEM', address:'—', wilaya:'—', phone:'—', createdAt:localStorage.getItem('loginTime')||'' })
         setRecentActivity([])
         setCanEditDetails(false)
-        setError("Impossible de charger les données du profil pour le moment.")
+        setError(language === 'en' ? "Unable to load profile data at the moment." : "Impossible de charger les données du profil pour le moment.")
       } finally {
         setLoading(false)
       }
@@ -128,29 +141,29 @@ export default function Profil({ onGeneratePredictions, onViewHistory, onChangeP
   }, [])
 
   const handleStartEdit = () => {
-    if (!canEditDetails) { setError("Modification indisponible: données d'établissement non chargées."); return }
+    if (!canEditDetails) { setError(language === 'en' ? "Modification unavailable: institution data not loaded." : "Modification indisponible: données d'établissement non chargées."); return }
     setEditValues(details); setSuccess(''); setError(''); setIsEditingDetails(true)
   }
   const handleCancelEdit = () => { setEditValues(details); setIsEditingDetails(false); setError('') }
   const handleEditChange = (event) => { const { name, value } = event.target; setEditValues(prev => ({ ...prev, [name]: value })) }
   const handleSaveDetails = async (event) => {
     event.preventDefault()
-    if (!canEditDetails) { setError("Modification indisponible: données d'établissement non chargées."); return }
+    if (!canEditDetails) { setError(language === 'en' ? "Modification unavailable: institution data not loaded." : "Modification indisponible: données d'établissement non chargées."); return }
     setSaving(true); setError('')
     try {
       await modifierMonEtablissement({ nom:editValues.schoolName, adresse:editValues.address, wilaya:editValues.wilaya, telephone:editValues.phone, type:editValues.type })
       setDetails(editValues); setIsEditingDetails(false)
-      setSuccess('Profil mis à jour avec succès ✓')
+      setSuccess(language === 'en' ? 'Profile updated successfully ✓' : 'Profil mis à jour avec succès ✓')
       setTimeout(() => setSuccess(''), 3000)
     } catch (err) { setError(err.message) }
     finally { setSaving(false) }
   }
 
-  if (loading) return <div className="profil-page"><p>Chargement...</p></div>
+  if (loading) return <div className="profil-page"><p>{language === 'en' ? 'Loading...' : 'Chargement...'}</p></div>
 
   return (
     <div className="profil-page">
-      <h1 className="profil-title">Profil</h1>
+      <h1 className="profil-title">{language === 'en' ? 'Profile' : 'Profil'}</h1>
 
       {success && <p style={{ color:'#15803d', marginBottom:12 }}>{success}</p>}
       {error   && <p style={{ color:'#dc2626', marginBottom:12 }}>{error}</p>}
@@ -167,7 +180,7 @@ export default function Profil({ onGeneratePredictions, onViewHistory, onChangeP
             <polyline points="17 8 12 3 7 8"/>
             <line x1="12" y1="3" x2="12" y2="15"/>
           </svg>
-          Générer prédictions
+          {language === 'en' ? 'Generate Predictions' : 'Générer prédictions'}
         </button>
       </div>
 
@@ -175,12 +188,12 @@ export default function Profil({ onGeneratePredictions, onViewHistory, onChangeP
 
         {/* ── Détails établissement (inchangé) ── */}
         <div className="profil-card">
-          <h3 className="card-title">Détails d'établissement</h3>
+          <h3 className="card-title">{language === 'en' ? 'Institution Details' : 'Détails d\'établissement'}</h3>
           {isEditingDetails ? (
             <form className="edit-details-form" onSubmit={handleSaveDetails}>
               <div className="edit-grid edit-grid--two">
                 <div className="edit-field">
-                  <label htmlFor="schoolName">Nom d'établissement</label>
+                  <label htmlFor="schoolName">{language === 'en' ? 'School Name' : 'Nom d\'établissement'}</label>
                   <input id="schoolName" name="schoolName" type="text" value={editValues.schoolName} onChange={handleEditChange} required />
                 </div>
                 <div className="edit-field">
@@ -190,34 +203,34 @@ export default function Profil({ onGeneratePredictions, onViewHistory, onChangeP
               </div>
               <div className="edit-grid edit-grid--two">
                 <div className="edit-field">
-                  <label htmlFor="type">Type</label>
+                  <label htmlFor="type">{language === 'en' ? 'Type' : 'Type'}</label>
                   <select id="type" name="type" value={editValues.type} onChange={handleEditChange}>
-                    <option value="LYCEE">Lycée</option>
-                    <option value="CEM">CEM</option>
+                    <option value="LYCEE">{language === 'en' ? 'Secondary School' : 'Lycée'}</option>
+                    <option value="CEM">{language === 'en' ? 'Middle School' : 'CEM'}</option>
                   </select>
                 </div>
                 <div className="edit-field">
-                  <label htmlFor="wilaya">Wilaya</label>
+                  <label htmlFor="wilaya">{language === 'en' ? 'Province' : 'Wilaya'}</label>
                   <input id="wilaya" name="wilaya" type="text" value={editValues.wilaya} onChange={handleEditChange} required />
                 </div>
               </div>
               <div className="edit-field">
-                <label htmlFor="address">Adresse</label>
+                <label htmlFor="address">{language === 'en' ? 'Address' : 'Adresse'}</label>
                 <input id="address" name="address" type="text" value={editValues.address} onChange={handleEditChange} required />
               </div>
               <div className="edit-grid edit-grid--two">
                 <div className="edit-field">
-                  <label htmlFor="phone">Téléphone</label>
+                  <label htmlFor="phone">{language === 'en' ? 'Phone' : 'Téléphone'}</label>
                   <input id="phone" name="phone" type="text" value={editValues.phone} onChange={handleEditChange} required />
                 </div>
                 <div className="edit-field">
-                  <label htmlFor="createdAt">Date de création</label>
+                  <label htmlFor="createdAt">{language === 'en' ? 'Creation Date' : 'Date de création'}</label>
                   <input id="createdAt" name="createdAt" type="date" value={toInputDate(editValues.createdAt)} disabled />
                 </div>
               </div>
               <div className="edit-actions">
-                <button className="btn-save" type="submit" disabled={saving}>{saving ? 'Enregistrement...' : '✓ Enregistrer'}</button>
-                <button className="btn-cancel" type="button" onClick={handleCancelEdit}>✕ Annuler</button>
+                <button className="btn-save" type="submit" disabled={saving}>{saving ? (language === 'en' ? 'Saving...' : 'Enregistrement...') : (language === 'en' ? '✓ Save' : '✓ Enregistrer')}</button>
+                <button className="btn-cancel" type="button" onClick={handleCancelEdit}>✕ {language === 'en' ? 'Cancel' : 'Annuler'}</button>
               </div>
             </form>
           ) : (
@@ -236,14 +249,14 @@ export default function Profil({ onGeneratePredictions, onViewHistory, onChangeP
                     <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
                     <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
                   </svg>
-                  Modifier
+                  {language === 'en' ? 'Edit' : 'Modifier'}
                 </button>
                 <button className="btn-password" type="button" onClick={onChangePassword}>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
                     <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                   </svg>
-                  Changer mot de passe
+                  {language === 'en' ? 'Change Password' : 'Changer mot de passe'}
                 </button>
               </div>
             </>
@@ -252,10 +265,10 @@ export default function Profil({ onGeneratePredictions, onViewHistory, onChangeP
 
         {/* ── Activité récente ── */}
         <div className="profil-card">
-          <h3 className="card-title">Activité récente (dataset récent)</h3>
+          <h3 className="card-title">{language === 'en' ? 'Recent Activity (Latest Dataset)' : 'Activité récente (dataset récent)'}</h3>
 
           {recentActivity.length === 0 ? (
-            <p style={{color:'#9ca3af', fontSize:13, padding:'12px 0'}}>Aucun dataset importé</p>
+            <p style={{color:'#9ca3af', fontSize:13, padding:'12px 0'}}>{language === 'en' ? 'No dataset imported' : 'Aucun dataset importé'}</p>
           ) : isMobile ? (
             /* ── MOBILE: mini-table with blue header ── */
             <div style={{borderRadius:10, overflow:'hidden', border:'1px solid #e5e7eb'}}>
@@ -268,7 +281,7 @@ export default function Profil({ onGeneratePredictions, onViewHistory, onChangeP
                 gap:6,
                 alignItems:'center',
               }}>
-                {['Fichier','Date','Élèves','Statut'].map(h => (
+                {[language === 'en' ? 'File' : 'Fichier', language === 'en' ? 'Date' : 'Date', language === 'en' ? 'Students' : 'Élèves', language === 'en' ? 'Status' : 'Statut'].map(h => (
                   <span key={h} style={{fontSize:'0.68rem', fontWeight:600, color:'#fff', lineHeight:1.2}}>{h}</span>
                 ))}
               </div>
@@ -315,10 +328,10 @@ export default function Profil({ onGeneratePredictions, onViewHistory, onChangeP
             /* ── DESKTOP: original table (untouched) ── */
             <div className="activity-table">
               <div className="table-header">
-                <span>Nom de fichier</span>
-                <span>Date d'importation</span>
-                <span className="col-center">Nombre d'élèves</span>
-                <span className="col-center">Statut</span>
+                <span>{language === 'en' ? 'File Name' : 'Nom de fichier'}</span>
+                <span>{language === 'en' ? 'Import Date' : 'Date d\'importation'}</span>
+                <span className="col-center">{language === 'en' ? 'Number of Students' : 'Nombre d\'élèves'}</span>
+                <span className="col-center">{language === 'en' ? 'Status' : 'Statut'}</span>
               </div>
               <div className="table-body">
                 {recentActivity.map((row) => {
@@ -342,7 +355,7 @@ export default function Profil({ onGeneratePredictions, onViewHistory, onChangeP
 
           <div className="activity-footer">
             <button className="btn-history" onClick={onViewHistory}>
-              Voir l'historique complet
+              {language === 'en' ? 'View Full History' : 'Voir l\'historique complet'}
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <polyline points="9 18 15 12 9 6"/>
               </svg>

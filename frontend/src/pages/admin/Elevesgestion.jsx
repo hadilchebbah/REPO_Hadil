@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Trash2, ListRestart } from 'lucide-react'
+import { useLanguage } from '../../i18n/LanguageContext'
 import { getEleves, supprimerEleve } from '../../services/admin.service'
 
 const PER_PAGE = 10
@@ -39,6 +40,7 @@ function adapterEleve(e) {
 }
 
 export default function ElevesGestion() {
+  const { language } = useLanguage()
   const [eleves,       setEleves]       = useState([])
   const [loading,      setLoading]      = useState(true)
   const [erreur,       setErreur]       = useState(null)
@@ -147,8 +149,8 @@ export default function ElevesGestion() {
       )}
 
       {/* Titre */}
-      <h1 className="eg-title">Recherche+Suppression d'élèves</h1>
-      <p className="eg-subtitle">Saisissez les informations de l'élève pour lancer la recherche</p>
+      <h1 className="eg-title">{language === 'en' ? 'Student Search & Deletion' : 'Recherche+Suppression d\'élèves'}</h1>
+      <p className="eg-subtitle">{language === 'en' ? 'Enter student information to search' : 'Saisissez les informations de l\'élève pour lancer la recherche'}</p>
 
       {/* Bandeau erreur */}
       {erreur && (

@@ -1,3 +1,5 @@
+import { useLanguage } from "../../i18n/LanguageContext";
+
 const roleColors = {
   Etudiant:      { bg: "#dbeafe", color: "#1e40af" },
   Etablissement: { bg: "#d1fae5", color: "#065f46" },
@@ -13,10 +15,12 @@ const USERS_DEFAUT = [
 ]
 
 export default function RecentUsersTable({ users = USERS_DEFAUT, loading = false }) {
+  const { language } = useLanguage()
+  
   return (
     <div className="rut-wrapper">
       <div className="rut-header">
-        <h3 className="rut-title">Utilisateurs récents</h3>
+        <h3 className="rut-title">{language === 'en' ? 'Recent Users' : 'Utilisateurs récents'}</h3>
       </div>
 
       {/* ── Vue tableau (desktop / tablette) ── */}
@@ -24,7 +28,7 @@ export default function RecentUsersTable({ users = USERS_DEFAUT, loading = false
         <table className="rut-table">
           <thead>
             <tr className="rut-thead-row">
-              {["Nom", "Email", "Rôle"].map(h => (
+              {(language === 'en' ? ["Name", "Email", "Role"] : ["Nom", "Email", "Rôle"]).map(h => (
                 <th key={h} className="rut-th">{h}</th>
               ))}
             </tr>
@@ -40,7 +44,7 @@ export default function RecentUsersTable({ users = USERS_DEFAUT, loading = false
               ))
             ) : users.length === 0 ? (
               <tr>
-                <td colSpan={3} className="rut-empty">Aucun utilisateur trouvé.</td>
+                <td colSpan={3} className="rut-empty">{language === 'en' ? 'No users found.' : 'Aucun utilisateur trouvé.'}</td>
               </tr>
             ) : (
               users.map((u, i) => (
@@ -76,12 +80,12 @@ export default function RecentUsersTable({ users = USERS_DEFAUT, loading = false
             </div>
           ))
         ) : users.length === 0 ? (
-          <p className="rut-empty">Aucun utilisateur trouvé.</p>
+          <p className="rut-empty">{language === 'en' ? 'No users found.' : 'Aucun utilisateur trouvé.'}</p>
         ) : (
           users.map((u, i) => (
             <div key={i} className="rut-card">
               <div className="rut-card-row">
-                <span className="rut-card-label">Nom</span>
+                <span className="rut-card-label">{language === 'en' ? 'Name' : 'Nom'}</span>
                 <span className="rut-card-nom">{u.nom}</span>
               </div>
               <div className="rut-card-row">
@@ -89,7 +93,7 @@ export default function RecentUsersTable({ users = USERS_DEFAUT, loading = false
                 <span className="rut-card-email">{u.email}</span>
               </div>
               <div className="rut-card-row">
-                <span className="rut-card-label">Rôle</span>
+                <span className="rut-card-label">{language === 'en' ? 'Role' : 'Rôle'}</span>
                 <span className="rut-badge" style={{
                   background: roleColors[u.role]?.bg || "#f3f4f6",
                   color:      roleColors[u.role]?.color || "#374151",

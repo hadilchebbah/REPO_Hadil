@@ -1,9 +1,12 @@
 import { useNavigate } from 'react-router-dom'
 import { useState } from 'react'
+import { useLanguage } from '../i18n/LanguageContext'
+import LanguageSwitcher from '../components/LanguageSwitcher'
 import './Authnavbar.css'
 
 function AuthNavbar() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const { t } = useLanguage()
   const navigate = useNavigate()
 
   const goTo = (path) => {
@@ -27,15 +30,20 @@ function AuthNavbar() {
           onClick={() => goTo('/')}
           className="auth-nav-btn auth-nav-btn-ghost"
         >
-          ← Accueil
+          {t('auth.home')}
         </button>
+
+        <LanguageSwitcher
+          className="auth-nav-btn auth-nav-btn-ghost"
+          style={{ minWidth: 54 }}
+        />
 
         {/* Se connecter */}
         <button
           onClick={() => goTo('/login')}
           className="auth-nav-btn auth-nav-btn-outline"
         >
-          Se connecter
+          {t('auth.login')}
         </button>
 
         {/* S'inscrire */}
@@ -43,7 +51,7 @@ function AuthNavbar() {
           onClick={() => goTo('/inscription')}
           className="auth-nav-btn auth-nav-btn-primary"
         >
-          S'inscrire
+          {t('auth.signup')}
         </button>
 
       </div>

@@ -66,15 +66,24 @@ def get_mention(score):
 def get_statut(score):
     return 'Admis' if score >= 10 else 'Ajourné'
 
-def get_message(mention):
+def get_message(mention, language='fr'):
     messages = {
-        'Excellent':  '🌟 Félicitations ! Résultat exceptionnel !',
-        'Très Bien':  '👏 Très bon résultat ! Continue ainsi !',
-        'Bien':       '😊 Bon résultat ! Encore un effort !',
-        'Assez Bien': '💪 Pas mal ! Tu peux faire mieux !',
-        'Passable':   '📚 Courage ! Travaille davantage !'
+        'fr': {
+            'Excellent':  'Félicitations ! Résultat exceptionnel !',
+            'Très Bien':  'Très bon résultat ! Continue ainsi !',
+            'Bien':       'Bon résultat ! Encore un effort !',
+            'Assez Bien': 'Pas mal ! Tu peux faire mieux !',
+            'Passable':   'Courage ! Travaille davantage !'
+        },
+        'en': {
+            'Excellent':  'Congratulations! Outstanding result!',
+            'Très Bien':  'Very good result! Keep it up!',
+            'Bien':       'Good result! Keep improving!',
+            'Assez Bien': 'Not bad! You can do even better!',
+            'Passable':   'Keep going! Work a little harder!'
+        }
     }
-    return messages.get(mention, '')
+    return messages.get(language, messages['fr']).get(mention, '')
 
 @app.route('/predict', methods=['POST'])
 def predict():
@@ -85,6 +94,7 @@ def predict():
         T3          = float(data['T3'])
         model_name  = data.get('model_name', 'random_forest')
         type_examen = data.get('type_examen', 'BEM')
+        language    = data.get('language', 'fr')
 
         if model_name not in MODELS:
             return jsonify({ 'error': f'Modèle {model_name} introuvable.' }), 400
@@ -97,7 +107,7 @@ def predict():
 
         mention = get_mention(score)
         statut  = get_statut(score)
-        message = get_message(mention)
+        message = get_message(mention, language)
 
         return jsonify({
             'moyenne_finale_predite': score,

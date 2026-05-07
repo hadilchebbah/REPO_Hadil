@@ -1,10 +1,12 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Trash2, Building2, MapPin, Phone, RotateCcw, ChevronUp, ChevronDown } from 'lucide-react'
+import { useLanguage } from '../../i18n/LanguageContext'
 import { getEtablissements, supprimerEtablissement } from '../../services/Admin.service'
 
 const PER_PAGE = 6
 
 export default function EtabGestion() {
+  const { language } = useLanguage()
   // ─── État données ──────────────────────────────────────────────────────────
   const [etabs, setEtabs]     = useState([])
   const [loading, setLoading] = useState(true)

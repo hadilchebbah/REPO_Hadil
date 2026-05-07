@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react";
+import { useLanguage } from "../i18n/LanguageContext";
 import "./Etab_navbar.css";
 import logo from "../assets/Logo.png";
 import { getMonEtablissement, getProfilUtilisateur } from "../services/etablissement.service";
 
 export default function EtabNavbar({ sidebarOpen = false, onToggleSidebar }) {
+  const { language } = useLanguage();
   const user = JSON.parse(localStorage.getItem('user') || '{}');
   const [schoolName, setSchoolName] = useState(user.full_name || 'Etablissement');
 
@@ -44,7 +46,7 @@ export default function EtabNavbar({ sidebarOpen = false, onToggleSidebar }) {
       <button
         type="button"
         className="etab-menu-btn"
-        aria-label={sidebarOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+        aria-label={sidebarOpen ? (language === 'en' ? 'Close menu' : 'Fermer le menu') : (language === 'en' ? 'Open menu' : 'Ouvrir le menu')}
         aria-expanded={sidebarOpen}
         onClick={onToggleSidebar}
       >

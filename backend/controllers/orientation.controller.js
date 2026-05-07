@@ -1,8 +1,31 @@
 const { getOrientation, getFilieres } = require('../models/orientation.model')
 
+// ─── Helper: Traduire les conseils ─────────────────────────────────────────
+const getOrientationAdvice = (type, language = 'fr', data = {}) => {
+  const advice = {
+    fr: {
+      insufficientNote: '📚 Note insuffisante. Envisagez une formation professionnelle.',
+      passed: `🎓 Avec ${data.note}/20 en ${data.filiere}, vous pouvez accéder à ces filières.`,
+      scienceProfile: `🔬 Votre profil est orienté Sciences ! Votre moyenne scientifique (${data.sciMean}/20) est supérieure à votre moyenne littéraire (${data.litMean}/20).`,
+      literatureProfile: `📚 Votre profil est orienté Lettres ! Votre moyenne littéraire (${data.litMean}/20) est supérieure à votre moyenne scientifique (${data.sciMean}/20).`,
+      scienceDetail: 'Vous êtes recommandé(e) pour la filière Scientifique, Mathématiques ou Technique au lycée.',
+      literatureDetail: 'Vous êtes recommandé(e) pour la filière Lettres, Langues ou Gestion au lycée.'
+    },
+    en: {
+      insufficientNote: '📚 Insufficient grade. Consider vocational training.',
+      passed: `🎓 With ${data.note}/20 in ${data.filiere}, you can access these streams.`,
+      scienceProfile: `🔬 Your profile is oriented towards Science! Your science average (${data.sciMean}/20) is higher than your literature average (${data.litMean}/20).`,
+      literatureProfile: `📚 Your profile is oriented towards Literature! Your literature average (${data.litMean}/20) is higher than your science average (${data.sciMean}/20).`,
+      scienceDetail: 'You are recommended for Science, Mathematics, or Technical stream at high school.',
+      literatureDetail: 'You are recommended for Literature, Languages, or Management stream at high school.'
+    }
+  }
+  return advice[language]?.[type] || advice['fr'][type]
+}
+
 // ─── Orientation BAC (déjà existant) ─────────────────────────────────────────
 const orientationBac = async (req, res) => {
-  const { note, filiere } = req.body
+  const { note, filiere, language = 'fr' } = req.body
   if (!note || !filiere)
     return res.status(400).json({ message: '❌ note et filiere sont obligatoires.' })
 
@@ -15,7 +38,7 @@ const orientationBac = async (req, res) => {
       message: '✅ Résultat orientation',
       data: {
         note: noteFloat, filiere, admis: false, specialites: [],
-        conseil: '📚 Note insuffisante. Envisagez une formation professionnelle.'
+        conseil: getOrientationAdvice('insufficientNote', language)
       }
     })
   }
@@ -30,7 +53,7 @@ const orientationBac = async (req, res) => {
       message: '✅ Orientation trouvée !',
       data: {
         note: noteFloat, filiere, admis: true, specialites,
-        conseil: `🎓 Avec ${noteFloat}/20 en ${filiere}, vous pouvez accéder à ces filières.`
+        conseil: getOrientationAdvice('passed', language, { note: noteFloat, filiere })
       }
     })
   } catch (err) {
@@ -42,7 +65,8 @@ const orientationBac = async (req, res) => {
 const orientationBem = async (req, res) => {
   const {
     physique, mathematiques, sciences,        // modules scientifiques
-    arabe, francais, anglais, histoire_geo    // modules littéraires
+    arabe, francais, anglais, histoire_geo,   // modules littéraires
+    language = 'fr'
   } = req.body
 
   // ─── Validation ──────────────────────────────────────────────────────────
@@ -78,11 +102,11 @@ const orientationBem = async (req, res) => {
   let details = ''
 
   if (filiere_recommandee === 'scientifique') {
-    conseil = `🔬 Votre profil est orienté Sciences ! Votre moyenne scientifique (${moyenneScientifique}/20) est supérieure à votre moyenne littéraire (${moyenneLettres}/20).`
-    details = 'Vous êtes recommandé(e) pour la filière Scientifique, Mathématiques ou Technique au lycée.'
+    conseil = getOrientationAdvice('scienceProfile', language, { sciMean: moyenneScientifique, litMean: moyenneLettres })
+    details = getOrientationAdvice('scienceDetail', language)
   } else {
-    conseil = `📚 Votre profil est orienté Lettres ! Votre moyenne littéraire (${moyenneLettres}/20) est supérieure à votre moyenne scientifique (${moyenneScientifique}/20).`
-    details = 'Vous êtes recommandé(e) pour la filière Lettres, Langues ou Gestion au lycée.'
+    conseil = getOrientationAdvice('literatureProfile', language, { sciMean: moyenneScientifique, litMean: moyenneLettres })
+    details = getOrientationAdvice('literatureDetail', language)
   }
 
   return res.status(200).json({

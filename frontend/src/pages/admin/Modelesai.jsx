@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useLanguage } from "../../i18n/LanguageContext";
 import { getModeles, activerModele } from "../../services/Admin.service";
 
 // ─── Imports des images depuis src/assets/images/ ─────────────────────────────
@@ -83,6 +84,7 @@ const COMPARISON_TABS = [
 ];
 
 export default function ModelesAI() {
+  const { language } = useLanguage()
   const [activeModelId, setActiveModelId]   = useState(null);   // version_id du modèle actif
   const [modeles, setModeles]               = useState([]);      // liste depuis l'API
   const [loading, setLoading]               = useState(true);

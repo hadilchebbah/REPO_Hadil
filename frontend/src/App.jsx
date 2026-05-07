@@ -1,5 +1,6 @@
 import './App.css'
 import { BrowserRouter, Routes, Route } from "react-router-dom"
+import { LanguageProvider } from './i18n/LanguageContext'
 
 // ─── Pages publiques ──────────────────────────────────────────────────────────
 import Navbar    from './components/Navbar'
@@ -48,8 +49,9 @@ function HomePage() {
 // ─── App ──────────────────────────────────────────────────────────────────────
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
+    <LanguageProvider>
+      <BrowserRouter>
+        <Routes>
 
         {/* ── Publiques ── */}
         <Route path="/"        element={<HomePage />} />
@@ -80,8 +82,9 @@ function App() {
         <Route path="/mdp-change"      element={<MotDePasseChange />} />
         <Route path="/modifier-mdp"    element={<ModifierMDP />} />
 
-      </Routes>
-    </BrowserRouter>
+        </Routes>
+      </BrowserRouter>
+    </LanguageProvider>
   )
 }
 

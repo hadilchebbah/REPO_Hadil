@@ -1,47 +1,46 @@
+import { useLanguage } from '../i18n/LanguageContext'
+
 function Steps() {
+  const { t } = useLanguage()
+
   return (
     <section className="section-steps" id="predire">
-      <h2>Comment ça marche ?</h2>
+      <h2>{t('steps.title')}</h2>
 
       <p className="steps-subtitle">
-        En 4 étapes simples, notre système d'intelligence artificielle prédit tes
-        résultats et te guide vers la réussite.
+        {t('steps.subtitle')}
       </p>
 
       <div className="steps-grid">
         <div className="step-card">
           <div className="step-number">01</div>
-          <div className="step-title">Saisie des notes</div>
+          <div className="step-title">{t('steps.step1Title')}</div>
           <p className="step-desc">
-            Tu entres tes moyennes des 3 trimestres ainsi que ton type d'examen
-            (BEM ou BAC).
+            {t('steps.step1Desc')}
           </p>
         </div>
 
         <div className="step-card">
           <div className="step-number">02</div>
-          <div className="step-title">Analyse par l'IA</div>
+          <div className="step-title">{t('steps.step2Title')}</div>
           <p className="step-desc">
-            Le modèle de Machine Learning traite tes données et calcule ta moyenne
-            finale prédite.
+            {t('steps.step2Desc')}
           </p>
         </div>
 
         <div className="step-card">
           <div className="step-number">03</div>
-          <div className="step-title">Résultat & Mention</div>
+          <div className="step-title">{t('steps.step3Title')}</div>
           <p className="step-desc">
-            Tu reçois ta prédiction : moyenne, mention (Passable à Excellent),
-            statut Admis/Ajourné.
+            {t('steps.step3Desc')}
           </p>
         </div>
 
         <div className="step-card">
           <div className="step-number">04</div>
-          <div className="step-title">Message motivant</div>
+          <div className="step-title">{t('steps.step4Title')}</div>
           <p className="step-desc">
-            Un message personnalisé t'encourage à maintenir l'effort ou à combler
-            tes lacunes.
+            {t('steps.step4Desc')}
           </p>
         </div>
       </div>

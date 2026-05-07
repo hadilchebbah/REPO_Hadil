@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLanguage } from "../../i18n/LanguageContext";
 import Sidebar from "../../components/admin/Sidebar";
 import TopBar from "../../components/admin/TopBar";
 import DashboardPage from "./DashboardPage";
@@ -9,6 +10,7 @@ import ModelesAI from './Modelesai'
 import StatistiquesGlobales from './StatistiquesGlobales'
 
 export default function AdminLayout() {
+  const { language } = useLanguage();
   const [activeKey, setActiveKey] = useState("dashboard");
 
   const renderContent = () => {
@@ -22,8 +24,8 @@ export default function AdminLayout() {
       default:
         return (
           <div style={{ padding: 28, background: "#E0ECFD", minHeight: "100%" }}>
-            <h2 style={{ color: "#111827" }}>Page : {activeKey}</h2>
-            <p style={{ color: "#6b7280" }}>Cette section est en cours de développement.</p>
+            <h2 style={{ color: "#111827" }}>{language === 'en' ? 'Page' : 'Page'} : {activeKey}</h2>
+            <p style={{ color: "#6b7280" }}>{language === 'en' ? 'This section is under development.' : 'Cette section est en cours de développement.'}</p>
           </div>
         )
     }
@@ -42,7 +44,7 @@ export default function AdminLayout() {
         <Sidebar
           activeKey={activeKey}
           setActiveKey={setActiveKey}
-          onLogout={() => alert("Déconnexion...")}
+          onLogout={() => alert(language === 'en' ? 'Logging out...' : 'Déconnexion...')}
         />
 
         {/* Zone de contenu principale */}

@@ -3,10 +3,12 @@ import background from '../assets/background_img.jpg'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import AuthNavbar from './AuthNavbar'
+import { useLanguage } from '../i18n/LanguageContext'
 import './Modifier_MDP.css'
 
 function ModifierMDP() {
   const navigate = useNavigate()
+  const { t } = useLanguage()
   const [formValues, setFormValues] = useState({ oldPassword: '', newPassword: '', confirmPassword: '' })
   const [showPassword, setShowPassword] = useState({ oldPassword: false, newPassword: false, confirmPassword: false })
   const [submitMessage, setSubmitMessage] = useState('')
@@ -27,17 +29,17 @@ function ModifierMDP() {
 
     // Validations frontend
     if (!old.trim() || !nw.trim() || !conf.trim()) {
-      setSubmitMessage('Veuillez remplir tous les champs.')
+      setSubmitMessage(t('auth.fillAllFields') || 'Veuillez remplir tous les champs.')
       setSubmitMessageType('error')
       return
     }
     if (nw.length < 6) {
-      setSubmitMessage('Le nouveau mot de passe doit contenir au moins 6 caractères.')
+      setSubmitMessage(t('auth.passwordTooShort') || 'Le nouveau mot de passe doit contenir au moins 6 caractères.')
       setSubmitMessageType('error')
       return
     }
     if (nw !== conf) {
-      setSubmitMessage('Le mot de passe confirmé ne correspond pas.')
+      setSubmitMessage(t('auth.passwordMismatch') || 'Le mot de passe confirmé ne correspond pas.')
       setSubmitMessageType('error')
       return
     }
@@ -52,7 +54,7 @@ function ModifierMDP() {
         nouveau_mot_de_passe: nw
       })
 
-      setSubmitMessage('✅ Mot de passe modifié avec succès !')
+      setSubmitMessage(t('auth.passwordUpdated') || 'Mot de passe modifié avec succès !')
       setSubmitMessageType('success')
       setFormValues({ oldPassword: '', newPassword: '', confirmPassword: '' })
       setTimeout(() => navigate('/mdp-change'), 1500)
@@ -85,9 +87,9 @@ function ModifierMDP() {
   )
 
   const fields = [
-    { id: 'oldPassword',     label: 'Ancien mot de passe',    placeholder: '....................' },
-    { id: 'newPassword',     label: 'Nouveau mot de passe',   placeholder: 'Créer un nouveau mot de passe' },
-    { id: 'confirmPassword', label: 'Confirmer mot de passe', placeholder: 'Entrez à nouveau le mot de passe' },
+    { id: 'oldPassword',     label: t('auth.oldPassword'),     placeholder: '....................' },
+    { id: 'newPassword',     label: t('auth.newPasswordLabel'), placeholder: t('auth.newPasswordPlaceholder') || 'Créer un nouveau mot de passe' },
+    { id: 'confirmPassword', label: t('auth.confirmPasswordLabel'), placeholder: t('auth.confirmPlaceholder') },
   ]
 
   return (
@@ -95,7 +97,7 @@ function ModifierMDP() {
       <AuthNavbar />
       <img src={background} alt="background" className="background" />
       <form className="inside_page" onSubmit={handleSubmit}>
-        <h1>Modifier le mot de<br />passe</h1>
+        <h1>{t('auth.modifyPasswordTitle')}<br />{''}</h1>
 
         {fields.map(({ id, label, placeholder }) => (
           <div className="field" key={id}>
@@ -120,7 +122,7 @@ function ModifierMDP() {
           </p>
         )}
 
-        <button className="modifier_btn" type="submit">Modifier</button>
+        <button className="modifier_btn" type="submit">{t('auth.submitModify')}</button>
       </form>
     </div>
   )

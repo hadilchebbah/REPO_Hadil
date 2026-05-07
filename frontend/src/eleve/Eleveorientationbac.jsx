@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { getOrientationBAC } from '../services/orientation.service'
+import { useLanguage } from '../i18n/LanguageContext'
 
 // ===== HOOK MOBILE =====
 function useIsMobile() {
@@ -91,6 +92,7 @@ const Spinner = () => (
 )
 
 function EleveOrientationBAC() {
+  const { language } = useLanguage()
   const isMobile = useIsMobile()
   const [note,     setNote]     = useState('')
   const [filiere,  setFiliere]  = useState('scientifique')
@@ -101,16 +103,16 @@ function EleveOrientationBAC() {
   const handleOrienter = async () => {
     const n = parseFloat(note)
     if (isNaN(n) || n < 0 || n > 20) {
-      setError('Veuillez entrer une note valide entre 0 et 20.')
+      setError(language === 'en' ? 'Please enter a valid grade between 0 and 20.' : 'Veuillez entrer une note valide entre 0 et 20.')
       return
     }
     setError(null)
     setLoading(true)
     try {
-      const data = await getOrientationBAC(n, filiere)
+      const data = await getOrientationBAC(n, filiere, language)
       setResultat(data)
     } catch (err) {
-      setError(err.message || 'Une erreur est survenue.')
+      setError(err.message || (language === 'en' ? 'An error occurred.' : 'Une erreur est survenue.'))
     } finally {
       setLoading(false)
     }
@@ -132,11 +134,13 @@ function EleveOrientationBAC() {
         <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:6 }}>
           <IcoGrad size={isMobile ? 22 : 28} color="#2347c5"/>
           <h1 style={{ fontSize: isMobile ? '1.35rem' : '1.8rem', fontWeight:700, color:'#1a1a2e', margin:0 }}>
-            Orientation après BAC
+            {language === 'en' ? 'Orientation after BAC' : 'Orientation après BAC'}
           </h1>
         </div>
         <p style={{ color:'#6b7280', fontSize: isMobile ? '0.8rem' : '0.88rem', margin:0 }}>
-          Entrez votre note obtenue au baccalauréat et votre filière pour découvrir les orientations recommandées.
+          {language === 'en'
+            ? 'Enter your BAC score and stream to discover the recommended orientations.'
+            : 'Entrez votre note obtenue au baccalauréat et votre filière pour découvrir les orientations recommandées.'}
         </p>
       </div>
 
@@ -158,17 +162,17 @@ function EleveOrientationBAC() {
           {/* Étape 1 */}
           <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:18 }}>
             <span style={{ width:28, height:28, borderRadius:8, background:'#2347c5', color:'#fff', fontSize:'0.85rem', fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>1</span>
-            <span style={{ fontSize: isMobile ? '0.92rem' : '1rem', fontWeight:700, color:'#1a1a2e' }}>Vos informations</span>
+            <span style={{ fontSize: isMobile ? '0.92rem' : '1rem', fontWeight:700, color:'#1a1a2e' }}>{language === 'en' ? 'Your information' : 'Vos informations'}</span>
           </div>
 
           {/* Note */}
           <div style={{ marginBottom:16 }}>
             <label style={{ fontSize:'0.84rem', color:'#4b5563', fontWeight:600, display:'block', marginBottom:7 }}>
-              Note obtenue au BAC <span style={{ color:'#ef4444' }}>*</span>
+              {language === 'en' ? 'BAC score' : 'Note obtenue au BAC'} <span style={{ color:'#ef4444' }}>*</span>
             </label>
             <input
               type="number" min="0" max="20" step="0.01"
-              placeholder="Ex: 14.50"
+              placeholder={language === 'en' ? 'Ex: 14.50' : 'Ex: 14.50'}
               value={note}
               onChange={e => setNote(e.target.value)}
               style={{ width:'100%', padding:'11px 14px', borderRadius:10, border:'1.5px solid #c7d8f8', background:'#f8faff', fontSize:'0.9rem', color:'#1a1a2e', outline:'none', fontFamily:'Poppins, sans-serif', boxSizing:'border-box' }}
@@ -178,7 +182,7 @@ function EleveOrientationBAC() {
           {/* Filière */}
           <div style={{ marginBottom:20 }}>
             <label style={{ fontSize:'0.84rem', color:'#4b5563', fontWeight:600, display:'block', marginBottom:7 }}>
-              Filière du BAC <span style={{ color:'#ef4444' }}>*</span>
+              {language === 'en' ? 'BAC stream' : 'Filière du BAC'} <span style={{ color:'#ef4444' }}>*</span>
             </label>
             <select
               value={filiere}
@@ -186,7 +190,19 @@ function EleveOrientationBAC() {
               style={{ width:'100%', padding:'11px 14px', borderRadius:10, border:'1.5px solid #c7d8f8', background:'#f8faff', fontSize:'0.88rem', color:'#1a1a2e', outline:'none', fontFamily:'Poppins, sans-serif', cursor:'pointer' }}
             >
               {FILIERES_OPTIONS.map(f => (
-                <option key={f.value} value={f.value}>{f.label}</option>
+                <option key={f.value} value={f.value}>
+                  {language === 'en'
+                    ? (
+                      f.value === 'scientifique' ? 'Science' :
+                      f.value === 'mathematiques' ? 'Mathematics' :
+                      f.value === 'lettres' ? 'Literature' :
+                      f.value === 'gestion' ? 'Management' :
+                      f.value === 'technique_math' ? 'Technical & Math' :
+                      f.value === 'langues' ? 'Languages' :
+                      f.label
+                    )
+                    : f.label}
+                </option>
               ))}
             </select>
           </div>
@@ -203,7 +219,7 @@ function EleveOrientationBAC() {
             style={{ width:'100%', padding:'13px', borderRadius:10, border:'none', background:'linear-gradient(135deg, #2347c5, #3b5fe0)', color:'#fff', fontWeight:700, fontSize: isMobile ? '0.9rem' : '0.95rem', cursor: loading ? 'not-allowed' : 'pointer', fontFamily:'Poppins, sans-serif', display:'flex', alignItems:'center', justifyContent:'center', gap:8, boxShadow:'0 4px 14px rgba(35,71,197,0.3)', opacity: loading ? 0.8 : 1 }}
           >
             <IcoCompass size={18} color="#fff"/>
-            {loading ? 'Calcul en cours...' : "S'orienter"}
+            {loading ? (language === 'en' ? 'Calculating...' : 'Calcul en cours...') : (language === 'en' ? 'Get orientation' : "S'orienter")}
           </button>
         </div>
 
@@ -225,13 +241,13 @@ function EleveOrientationBAC() {
             {/* Header étape 2 */}
             <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:18 }}>
               <span style={{ width:28, height:28, borderRadius:8, background:'#22c55e', color:'#fff', fontSize:'0.85rem', fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>2</span>
-              <span style={{ fontSize: isMobile ? '0.92rem' : '1rem', fontWeight:600, color:'#1a1a2e' }}>Résultat de votre orientation</span>
+              <span style={{ fontSize: isMobile ? '0.92rem' : '1rem', fontWeight:600, color:'#1a1a2e' }}>{language === 'en' ? 'Your orientation result' : 'Résultat de votre orientation'}</span>
             </div>
 
             {/* Non admis */}
             {!resultat.admis ? (
               <div style={{ background:'#fef2f2', border:'1px solid #fecaca', borderRadius:12, padding:'20px', textAlign:'center' }}>
-                <p style={{ color:'#ef4444', fontWeight:700, marginBottom:8 }}>Note insuffisante</p>
+                <p style={{ color:'#ef4444', fontWeight:700, marginBottom:8 }}>{language === 'en' ? 'Insufficient score' : 'Note insuffisante'}</p>
                 <p style={{ color:'#7f1d1d', fontSize:'0.85rem' }}>{resultat.conseil}</p>
               </div>
             ) : (
@@ -252,7 +268,7 @@ function EleveOrientationBAC() {
                   <div style={{ flex:1, background:'#f0fdf4', border:'1px solid #bbf7d0', borderRadius:12, padding: isMobile ? '12px 13px' : '15px 16px' }}>
                     <div style={{ display:'flex', alignItems:'center', gap:7, marginBottom:5 }}>
                       <IcoAward size={16} color="#22c55e"/>
-                      <span style={{ fontWeight:700, color:'#15803d', fontSize: isMobile ? '0.85rem' : '0.9rem' }}>Admis ✓</span>
+                      <span style={{ fontWeight:700, color:'#15803d', fontSize: isMobile ? '0.85rem' : '0.9rem' }}>{language === 'en' ? 'Passed ✓' : 'Admis ✓'}</span>
                     </div>
                     <p style={{ margin:0, fontSize: isMobile ? '0.75rem' : '0.8rem', color:'#166534', lineHeight:1.5 }}>
                       {resultat.conseil}
@@ -265,7 +281,7 @@ function EleveOrientationBAC() {
                   <div>
                     <h4 style={{ fontSize: isMobile ? '0.82rem' : '0.86rem', fontWeight:700, color:'#1a1a2e', marginBottom:12, display:'flex', alignItems:'center', gap:6 }}>
                       <IcoMapPin size={14} color="#1a1a2e"/>
-                      Orientations recommandées pour votre profil
+                      {language === 'en' ? 'Recommended orientations for your profile' : 'Orientations recommandées pour votre profil'}
                     </h4>
                     {/* 2 cols on desktop, 1 col on mobile */}
                     <div style={{
@@ -291,9 +307,11 @@ function EleveOrientationBAC() {
       <div style={{ marginTop: isMobile ? 16 : 24, background:'#eff6ff', borderRadius:12, padding: isMobile ? '12px 14px' : '13px 18px', display:'flex', alignItems:'flex-start', gap:10, border:'1px solid #dbeafe' }}>
         <IcoInfo size={15} color="#2347c5"/>
         <div>
-          <p style={{ margin:0, fontWeight:600, color:'#1e40af', fontSize: isMobile ? '0.78rem' : '0.83rem' }}>À propos des orientations</p>
+          <p style={{ margin:0, fontWeight:600, color:'#1e40af', fontSize: isMobile ? '0.78rem' : '0.83rem' }}>{language === 'en' ? 'About orientations' : 'À propos des orientations'}</p>
           <p style={{ margin:'3px 0 0', fontSize: isMobile ? '0.72rem' : '0.76rem', color:'#3b82f6' }}>
-            Les suggestions sont basées sur les règles d'orientation officielles. Elles ne remplacent pas votre choix personnel.
+            {language === 'en'
+              ? 'Suggestions are based on official orientation rules. They do not replace your personal choice.'
+              : 'Les suggestions sont basées sur les règles d\'orientation officielles. Elles ne remplacent pas votre choix personnel.'}
           </p>
         </div>
       </div>

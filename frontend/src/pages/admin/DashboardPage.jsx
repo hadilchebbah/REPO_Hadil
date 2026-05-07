@@ -1,14 +1,22 @@
 import { useEffect, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
+import { useLanguage } from '../../i18n/LanguageContext'
 import StatCard from '../../components/admin/StatCard'
 import RecentUsersTable from '../../components/admin/RecentUsersTable'
 import { getStatsGlobales, getUtilisateursRecents } from '../../services/admin.service'
 
-const STATS_DEFAUT = [
+const STATS_DEFAUT_FR = [
   { label: 'Élèves inscrits',        value: 1284 },
   { label: 'Établissements',         value: 42   },
   { label: 'Prédictions admis',      value: 480  },
   { label: 'Prédictions ajournés',   value: 760  },
+]
+
+const STATS_DEFAUT_EN = [
+  { label: 'Students enrolled',      value: 1284 },
+  { label: 'Institutions',           value: 42   },
+  { label: 'Passed predictions',     value: 480  },
+  { label: 'Failed predictions',     value: 760  },
 ]
 
 const USERS_DEFAUT = [
@@ -20,6 +28,9 @@ const USERS_DEFAUT = [
 ]
 
 export default function DashboardPage() {
+  const { language } = useLanguage()
+  const STATS_DEFAUT = language === 'en' ? STATS_DEFAUT_EN : STATS_DEFAUT_FR
+  
   const [stats,         setStats]         = useState(STATS_DEFAUT)
   const [users,         setUsers]         = useState(USERS_DEFAUT)
   const [loadingStats,  setLoadingStats]  = useState(true)
@@ -31,16 +42,26 @@ export default function DashboardPage() {
     setLoadingStats(true)
     try {
       const data = await getStatsGlobales()
-      setStats([
-        { label: 'Élèves inscrits',      value: data.total_eleves        ?? 0 },
-        { label: 'Établissements',       value: data.total_etablissements ?? 0 },
-        { label: 'Prédictions admis',    value: data.admis               ?? 0 },
-        { label: 'Prédictions ajournés', value: data.ajournes            ?? 0 },
-      ])
+      const statsBase = language === 'en' 
+        ? [
+            { label: 'Students enrolled',      value: data.total_eleves        ?? 0 },
+            { label: 'Institutions',           value: data.total_etablissements ?? 0 },
+            { label: 'Passed predictions',     value: data.admis               ?? 0 },
+            { label: 'Failed predictions',     value: data.ajournes            ?? 0 },
+          ]
+        : [
+            { label: 'Élèves inscrits',      value: data.total_eleves        ?? 0 },
+            { label: 'Établissements',       value: data.total_etablissements ?? 0 },
+            { label: 'Prédictions admis',    value: data.admis               ?? 0 },
+            { label: 'Prédictions ajournés', value: data.ajournes            ?? 0 },
+          ]
+      setStats(statsBase)
       setErreur(null)
     } catch (err) {
-      console.warn('Stats non disponibles :', err.message)
-      setErreur('⚠️ API non disponible — données de démonstration affichées.')
+      console.warn(language === 'en' ? 'Stats not available:' : 'Stats non disponibles :', err.message)
+      setErreur(language === 'en' 
+        ? '⚠️ API not available — demonstration data displayed.' 
+        : '⚠️ API non disponible — données de démonstration affichées.')
       setStats(STATS_DEFAUT)
     } finally {
       setLoadingStats(false)
@@ -53,7 +74,7 @@ export default function DashboardPage() {
       const data = await getUtilisateursRecents()
       setUsers(data)
     } catch (err) {
-      console.warn('Utilisateurs récents non disponibles :', err.message)
+      console.warn(language === 'en' ? 'Recent users not available:' : 'Utilisateurs récents non disponibles :', err.message)
       setUsers(USERS_DEFAUT)
     } finally {
       setLoadingUsers(false)
@@ -79,10 +100,10 @@ export default function DashboardPage() {
       <div className="dashboard-header">
         <div>
           <h1 className="dashboard-title">
-            Tableau de bord
+            {language === 'en' ? 'Dashboard' : 'Tableau de bord'}
           </h1>
           <p className="dashboard-subtitle">
-            Bienvenue, voici un aperçu global de la plateforme
+            {language === 'en' ? 'Welcome, here\'s a global overview of the platform' : 'Bienvenue, voici un aperçu global de la plateforme'}
           </p>
         </div>
         <button
@@ -95,7 +116,7 @@ export default function DashboardPage() {
           }}
         >
           <RefreshCw size={14} style={{ animation: loadingStats ? 'spin 1s linear infinite' : 'none' }} />
-          Actualiser
+          {language === 'en' ? 'Refresh' : 'Actualiser'}
         </button>
       </div>
 
@@ -119,7 +140,7 @@ export default function DashboardPage() {
 
       {/* Dernière mise à jour */}
       <p className="dashboard-last-update">
-        Dernière mise à jour : {derniereMaj.toLocaleTimeString('fr-FR')}
+        {language === 'en' ? 'Last update: ' : 'Dernière mise à jour : '}{derniereMaj.toLocaleTimeString(language === 'en' ? 'en-US' : 'fr-FR')}
       </p>
 
       <style>{`

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useLanguage } from "../../i18n/LanguageContext";
 import { getStatsGlobales } from "../../services/Admin.service";
 import { exporterRapportPdf, exporterRapportExcel } from "../../services/etablissement.service";
 
@@ -160,6 +161,7 @@ function IconSVG({ name, color = "#fff", size = 20 }) {
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function StatistiquesGlobales() {
+  const { language } = useLanguage()
   const [headerVisible, setHeaderVisible] = useState(false);
 
   // ── State données API

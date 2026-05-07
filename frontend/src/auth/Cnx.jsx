@@ -3,10 +3,12 @@ import background from '../assets/background_img.jpg'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import AuthNavbar from './AuthNavbar'
+import { useLanguage } from '../i18n/LanguageContext'
 import './cnx.css'
 
 function Cnx() {
   const navigate = useNavigate()
+  const { t } = useLanguage()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [rememberMe, setRememberMe] = useState(false)
@@ -31,12 +33,12 @@ function Cnx() {
       <AuthNavbar />
       <img src={background} alt="background" className="background" />
       <div className='inside_page'>
-        <h1>Connexion</h1>
-        <h2 className="subtitle">Accedez a votre espace</h2>
+        <h1>{t('auth.cnxTitle')}</h1>
+        <h2 className="subtitle">{t('auth.cnxSubtitle')}</h2>
 
         <form onSubmit={handleSubmit}>
           <div className="field">
-            <label htmlFor="email">E-mail</label>
+            <label htmlFor="email">{t('auth.email')}</label>
             <div className="input-wrap">
               <span className="mail_icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -48,7 +50,7 @@ function Cnx() {
                 value={email} onChange={e => setEmail(e.target.value)} required />
             </div>
 
-            <label htmlFor="password">Mot de passe</label>
+            <label htmlFor="password">{t('auth.password')}</label>
             <div className="input_wrapper">
               <span className="lock_icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -89,9 +91,9 @@ function Cnx() {
             <div className='Se_souvenir'>
               <input type="checkbox" id="remember" checked={rememberMe}
                 onChange={e => setRememberMe(e.target.checked)} />
-              <label htmlFor="remember">Se souvenir de moi</label>
+              <label htmlFor="remember">{t('auth.remember')}</label>
             </div>
-            <a href="/forgot-password" className="retour_vers_cnx">Mot de passe oublié?</a>
+            <a href="/forgot-password" className="retour_vers_cnx">{t('auth.forgot')}</a>
           </div>
 
           {erreur && (
@@ -105,12 +107,12 @@ function Cnx() {
             </p>
           )}
 
-          <button className="send_btn" type="submit">Connexion</button>
+          <button className="send_btn" type="submit">{t('auth.submitLogin')}</button>
         </form>
 
         <p className="footer-text">
-          Pas encore de compte ?
-          <a href="/inscription"> S'inscrire</a>
+          {t('auth.noAccount')}
+          <a href="/inscription"> {t('auth.createAccount')}</a>
         </p>
       </div>
     </div>
