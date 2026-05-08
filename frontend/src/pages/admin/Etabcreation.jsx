@@ -24,6 +24,7 @@ const initialForm = {
 
 export default function Etabcreation() {
   const { language } = useLanguage()
+  const tr = (en, fr) => (language === 'en' ? en : fr)
   const [form, setForm]         = useState(initialForm);
   const [errors, setErrors]     = useState({});
   const [success, setSuccess]   = useState(false);
@@ -59,15 +60,15 @@ export default function Etabcreation() {
 
   const validate = () => {
     const e = {};
-    if (!form.nom.trim())           e.nom         = "Nom de l'établissement requis";
-    if (!form.email.trim())         e.email       = "Email requis";
-    else if (!/\S+@\S+\.\S+/.test(form.email)) e.email = "Email invalide";
-    if (!form.motDePasse)           e.motDePasse  = "Mot de passe requis";
-    else if (form.motDePasse.length < 8) e.motDePasse = "Minimum 8 caractères";
-    if (form.confirmerMdp !== form.motDePasse) e.confirmerMdp = "Les mots de passe ne correspondent pas";
-    if (!form.telephone)            e.telephone   = "Numéro de téléphone requis";
-    else if (form.telephone.length < PHONE_LENGTH) e.telephone = `Numéro incomplet — ${PHONE_LENGTH} chiffres requis (saisi : ${form.telephone.length})`;
-    if (!form.wilaya.trim())        e.wilaya      = "Wilaya requise";
+    if (!form.nom.trim())           e.nom         = tr("Institution name is required", "Nom de l'établissement requis");
+    if (!form.email.trim())         e.email       = tr("Email is required", "Email requis");
+    else if (!/\S+@\S+\.\S+/.test(form.email)) e.email = tr("Invalid email", "Email invalide");
+    if (!form.motDePasse)           e.motDePasse  = tr("Password is required", "Mot de passe requis");
+    else if (form.motDePasse.length < 8) e.motDePasse = tr("Minimum 8 characters", "Minimum 8 caractères");
+    if (form.confirmerMdp !== form.motDePasse) e.confirmerMdp = tr("Passwords do not match", "Les mots de passe ne correspondent pas");
+    if (!form.telephone)            e.telephone   = tr("Phone number is required", "Numéro de téléphone requis");
+    else if (form.telephone.length < PHONE_LENGTH) e.telephone = tr(`Incomplete number — ${PHONE_LENGTH} digits required (entered: ${form.telephone.length})`, `Numéro incomplet — ${PHONE_LENGTH} chiffres requis (saisi : ${form.telephone.length})`);
+    if (!form.wilaya.trim())        e.wilaya      = tr("Wilaya is required", "Wilaya requise");
     return e;
   };
 
@@ -93,7 +94,7 @@ export default function Etabcreation() {
       setForm(initialForm);
       setErrors({});
     } catch (err) {
-      setApiError(err.message || "❌ Erreur lors de la création du compte.");
+      setApiError(err.message || tr("❌ Error while creating account.", "❌ Erreur lors de la création du compte."));
     } finally {
       setLoading(false);
     }
@@ -129,10 +130,10 @@ export default function Etabcreation() {
       {/* Titre */}
       <div style={{ marginBottom: 28 }}>
         <h1 style={{ fontSize: 26, fontWeight: 800, color: "#111827", margin: 0 }}>
-          Création de compte établissement
+          {tr('Create institution account', "Création de compte établissement")}
         </h1>
         <p style={{ fontSize: 14, color: "#6b7280", marginTop: 6 }}>
-          Remplissez les informations pour créer un nouveau compte
+          {tr('Fill the information to create a new account', 'Remplissez les informations pour créer un nouveau compte')}
         </p>
       </div>
 
@@ -144,7 +145,7 @@ export default function Etabcreation() {
           {success && (
             <div style={{ background: "#d1fae5", border: "1px solid #6ee7b7", borderRadius: 10, padding: "14px 18px", marginBottom: 24, display: "flex", alignItems: "center", gap: 10, color: "#065f46", fontSize: 14, fontWeight: 500 }}>
               <CheckCircle size={18} color="#059669" />
-              Compte établissement créé avec succès !
+              {tr('Institution account created successfully!', "Compte établissement créé avec succès !")}
             </div>
           )}
 
@@ -161,22 +162,22 @@ export default function Etabcreation() {
 
               {/* Nom */}
               <div style={fieldWrap}>
-                {label("Nom de l'établissement *")}
+                {label(tr("Institution name *", "Nom de l'établissement *"))}
                 <div style={{ position: "relative" }}>
                   <span style={iconWrap}><Building2 size={16} /></span>
                   <input type="text" name="nom" value={form.nom} onChange={handleChange}
-                    placeholder="Ex: Lycée Ibn Khaldoun" style={inputStyle(errors.nom)} autoComplete="organization" />
+                    placeholder={tr('Ex: Ibn Khaldoun High School', 'Ex: Lycée Ibn Khaldoun')} style={inputStyle(errors.nom)} autoComplete="organization" />
                 </div>
                 {errorMsg("nom")}
               </div>
 
               {/* Email */}
               <div style={fieldWrap}>
-                {label("Adresse email *")}
+                {label(tr('Email address *','Adresse email *'))}
                 <div style={{ position: "relative" }}>
                   <span style={iconWrap}><Mail size={16} /></span>
                   <input type="email" name="email" value={form.email} onChange={handleChange}
-                    placeholder="etablissement@example.com" style={inputStyle(errors.email)} autoComplete="email" />
+                    placeholder={tr('institution@example.com','etablissement@example.com')} style={inputStyle(errors.email)} autoComplete="email" />
                 </div>
                 {errorMsg("email")}
               </div>
@@ -184,20 +185,20 @@ export default function Etabcreation() {
               {/* Mot de passe */}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
                 <div style={fieldWrap}>
-                  {label("Mot de passe *")}
+                  {label(tr('Password *','Mot de passe *'))}
                   <div style={{ position: "relative" }}>
                     <span style={iconWrap}><Lock size={16} /></span>
                     <input type="password" name="motDePasse" value={form.motDePasse} onChange={handleChange}
-                      placeholder="Min. 8 caractères" style={inputStyle(errors.motDePasse)} autoComplete="new-password" />
+                      placeholder={tr('Min. 8 characters','Min. 8 caractères')} style={inputStyle(errors.motDePasse)} autoComplete="new-password" />
                   </div>
                   {errorMsg("motDePasse")}
                 </div>
                 <div style={fieldWrap}>
-                  {label("Confirmer mot de passe *")}
+                  {label(tr('Confirm password *','Confirmer mot de passe *'))}
                   <div style={{ position: "relative" }}>
                     <span style={iconWrap}><Lock size={16} /></span>
                     <input type="password" name="confirmerMdp" value={form.confirmerMdp} onChange={handleChange}
-                      placeholder="Répéter le mot de passe" style={inputStyle(errors.confirmerMdp)} autoComplete="new-password" />
+                      placeholder={tr('Repeat the password','Répéter le mot de passe')} style={inputStyle(errors.confirmerMdp)} autoComplete="new-password" />
                   </div>
                   {errorMsg("confirmerMdp")}
                 </div>
@@ -205,7 +206,7 @@ export default function Etabcreation() {
 
               {/* Téléphone */}
               <div style={fieldWrap}>
-                {label("Numéro de téléphone * (10 chiffres)")}
+                {label(tr('Phone number * (10 digits)','Numéro de téléphone * (10 chiffres)'))}
                 <div style={{ position: "relative" }}>
                   <span style={iconWrap}><Phone size={16} /></span>
                   <input type="tel" name="telephone" value={form.telephone} onChange={handlePhone}
@@ -222,7 +223,7 @@ export default function Etabcreation() {
 
                 {/* Wilaya dropdown */}
                 <div style={fieldWrap}>
-                  {label("Wilaya *")}
+                  {label(tr('Wilaya *', 'Wilaya *'))}
                   <div style={{ position: "relative" }}>
                     <span style={iconWrap}><MapPin size={16} /></span>
                     <button type="button" onClick={() => setWilayaOpen(!wilayaOpen)}
@@ -232,7 +233,7 @@ export default function Etabcreation() {
                         cursor: "pointer", textAlign: "left", padding: "11px 36px 11px 40px",
                         color: form.wilaya ? "#111827" : "#9ca3af",
                       }}>
-                      {form.wilaya || "Choisir..."}
+                      {form.wilaya || tr('Choose...','Choisir...')}
                     </button>
                     <span style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", pointerEvents: "none", color: "#6b7280" }}>
                       <ChevronDown size={15} style={{ transform: wilayaOpen ? "rotate(180deg)" : "rotate(0)", transition: "transform 0.2s" }} />
@@ -241,9 +242,9 @@ export default function Etabcreation() {
                     {wilayaOpen && (
                       <div style={{ position: "absolute", top: "calc(100% + 4px)", left: 0, right: 0, background: "#fff", border: "1.5px solid #d1d5db", borderRadius: 9, boxShadow: "0 8px 24px rgba(0,0,0,0.1)", zIndex: 100, overflow: "hidden" }}>
                         <div style={{ padding: "8px 10px", borderBottom: "1px solid #f0f4ff" }}>
-                          <input
+                            <input
                             type="text"
-                            placeholder="Rechercher..."
+                            placeholder={tr('Search...','Rechercher...')}
                             value={wilayaSearch}
                             onChange={e => setWilayaSearch(e.target.value)}
                             autoFocus
@@ -251,8 +252,8 @@ export default function Etabcreation() {
                           />
                         </div>
                         <div style={{ maxHeight: 200, overflowY: "auto" }}>
-                          {filteredWilayas.length === 0 ? (
-                            <div style={{ padding: "12px 14px", fontSize: 13, color: "#9ca3af" }}>Aucun résultat</div>
+                            {filteredWilayas.length === 0 ? (
+                            <div style={{ padding: "12px 14px", fontSize: 13, color: "#9ca3af" }}>{tr('No results','Aucun résultat')}</div>
                           ) : filteredWilayas.map(w => (
                             <button key={w} type="button" onClick={() => selectWilaya(w)}
                               style={{
@@ -277,11 +278,11 @@ export default function Etabcreation() {
 
                 {/* Adresse */}
                 <div style={fieldWrap}>
-                  {label("Adresse")}
+                  {label(tr('Address', 'Adresse'))}
                   <div style={{ position: "relative" }}>
                     <span style={iconWrap}><MapPin size={16} /></span>
                     <input type="text" name="adresse" value={form.adresse} onChange={handleChange}
-                      placeholder="Rue, quartier..." style={inputStyle(false)} />
+                      placeholder={tr('Street, neighborhood...', 'Rue, quartier...')} style={inputStyle(false)} />
                   </div>
                 </div>
               </div>
@@ -296,7 +297,7 @@ export default function Etabcreation() {
                   transition: "background 0.2s", width: "100%",
                   display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
                 }}>
-                {loading ? "Création en cours…" : "Créer le compte"}
+                {loading ? tr('Creating…','Création en cours…') : tr('Create account','Créer le compte')}
               </button>
 
             </div>

@@ -34,13 +34,14 @@ function adapterEleve(e) {
                  : e.sexe === 'F' ? 'Feminin'
                  : e.sexe || '—',
     dateNaissance: rawDate
-      ? new Date(rawDate).toLocaleDateString('fr-FR')
+      ? new Date(rawDate).toLocaleDateString(language === 'en' ? 'en-GB' : 'fr-FR')
       : '—',
   }
 }
 
 export default function ElevesGestion() {
   const { language } = useLanguage()
+  const tr = (en, fr) => (language === 'en' ? en : fr)
   const [eleves,       setEleves]       = useState([])
   const [loading,      setLoading]      = useState(true)
   const [erreur,       setErreur]       = useState(null)
@@ -54,6 +55,7 @@ export default function ElevesGestion() {
 
   const [confirmSuppr,       setConfirmSuppr]   = useState(null)
   const [suppressionEnCours, setSuppEnCours]    = useState(false)
+  const displaySexe = (sexe) => (language === 'en' ? (sexe === 'Masculin' ? 'Male' : 'Female') : sexe)
 
   const chargerEleves = async () => {
     setLoading(true)
@@ -72,7 +74,7 @@ export default function ElevesGestion() {
       setModeDefaut(false)
     } catch (err) {
       console.error('Erreur lors du chargement des élèves :', err.message)
-      setErreur('⚠️ Une erreur est survenue lors de la récupération des données. Veuillez réessayer plus tard.')
+      setErreur(tr('⚠️ An error occurred while fetching the data. Please try again later.', '⚠️ Une erreur est survenue lors de la récupération des données. Veuillez réessayer plus tard.'))
       setModeDefaut(true)
     } finally {
       setLoading(false)
@@ -132,16 +134,16 @@ export default function ElevesGestion() {
         <div style={{position:'fixed',inset:0,background:'rgba(0,0,0,0.45)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:999}}>
           <div style={{background:'#fff',borderRadius:16,padding:'32px 36px',maxWidth:400,width:'90%',textAlign:'center',boxShadow:'0 8px 32px rgba(0,0,0,0.15)'}}>
             <div style={{fontSize:'2.5rem',marginBottom:12}}>🗑️</div>
-            <h3 style={{fontSize:'1rem',fontWeight:700,color:'#1a1a2e',marginBottom:8}}>Supprimer cet élève ?</h3>
-            <p style={{fontSize:'0.83rem',color:'#6b7280',marginBottom:24}}>Cette action est irréversible.</p>
+            <h3 style={{fontSize:'1rem',fontWeight:700,color:'#1a1a2e',marginBottom:8}}>{tr('Delete this student?', 'Supprimer cet élève ?')}</h3>
+            <p style={{fontSize:'0.83rem',color:'#6b7280',marginBottom:24}}>{tr('This action is irreversible.', 'Cette action est irréversible.')}</p>
             <div style={{display:'flex',gap:12,justifyContent:'center'}}>
               <button onClick={() => setConfirmSuppr(null)} disabled={suppressionEnCours}
                 style={{padding:'10px 24px',borderRadius:8,border:'1.5px solid #e5e9f5',background:'#fff',cursor:'pointer',fontFamily:'Poppins,sans-serif',fontSize:'0.85rem',fontWeight:600}}>
-                Annuler
+                {tr('Cancel', 'Annuler')}
               </button>
               <button onClick={() => handleSupprimer(confirmSuppr)} disabled={suppressionEnCours}
                 style={{padding:'10px 24px',borderRadius:8,border:'none',background:'#ef4444',color:'#fff',cursor:'pointer',fontFamily:'Poppins,sans-serif',fontSize:'0.85rem',fontWeight:600,opacity:suppressionEnCours?0.6:1}}>
-                {suppressionEnCours ? 'Suppression…' : 'Supprimer'}
+                {suppressionEnCours ? tr('Deleting…', 'Suppression…') : tr('Delete', 'Supprimer')}
               </button>
             </div>
           </div>
@@ -149,8 +151,8 @@ export default function ElevesGestion() {
       )}
 
       {/* Titre */}
-      <h1 className="eg-title">{language === 'en' ? 'Student Search & Deletion' : 'Recherche+Suppression d\'élèves'}</h1>
-      <p className="eg-subtitle">{language === 'en' ? 'Enter student information to search' : 'Saisissez les informations de l\'élève pour lancer la recherche'}</p>
+      <h1 className="eg-title">{tr('Student Search & Deletion', 'Recherche+Suppression d\'élèves')}</h1>
+      <p className="eg-subtitle">{tr('Enter student information to search', 'Saisissez les informations de l\'élève pour lancer la recherche')}</p>
 
       {/* Bandeau erreur */}
       {erreur && (
@@ -161,20 +163,20 @@ export default function ElevesGestion() {
 
       {/* ── FILTRES ── */}
       <div className="eg-filters">
-        <span className="eg-filters-label">Filtres</span>
+        <span className="eg-filters-label">{tr('Filters', 'Filtres')}</span>
 
         <div className="eg-filter-field">
-          <label className="eg-filter-lbl">Nom complet</label>
-          <input type="text" placeholder="Toutes les noms" value={filtreNom}
+          <label className="eg-filter-lbl">{tr('Full name', 'Nom complet')}</label>
+          <input type="text" placeholder={tr('Search by name', 'Toutes les noms')} value={filtreNom}
             onChange={e=>{setFiltreNom(e.target.value);setPage(1)}}
             style={{...selectStyle, appearance:'auto'}}/>
         </div>
 
         <div className="eg-filter-field">
-          <label className="eg-filter-lbl">Type d'examen</label>
+          <label className="eg-filter-lbl">{tr('Exam type', "Type d'examen")}</label>
           <div style={{position:'relative'}}>
             <select value={filtreExam} onChange={e=>{setFiltreExam(e.target.value);setPage(1)}} style={selectStyle}>
-              <option value="tous">Tous les examen</option>
+              <option value="tous">{tr('All exams', 'Tous les examen')}</option>
               <option value="BAC">BAC</option>
               <option value="BEM">BEM</option>
             </select>
@@ -183,22 +185,22 @@ export default function ElevesGestion() {
         </div>
 
         <div className="eg-filter-field">
-          <label className="eg-filter-lbl">Sexe</label>
+          <label className="eg-filter-lbl">{tr('Gender', 'Sexe')}</label>
           <div style={{position:'relative'}}>
             <select value={filtreSexe} onChange={e=>{setFiltreSexe(e.target.value);setPage(1)}} style={selectStyle}>
-              <option value="tous">Tous les sexes</option>
-              <option value="Masculin">Masculin</option>
-              <option value="Feminin">Feminin</option>
+              <option value="tous">{tr('All genders', 'Tous les sexes')}</option>
+              <option value="Masculin">{tr('Male', 'Masculin')}</option>
+              <option value="Feminin">{tr('Female', 'Feminin')}</option>
             </select>
             <span style={{position:'absolute',right:10,top:'50%',transform:'translateY(-50%)',fontSize:'0.65rem',color:'#6b7280',pointerEvents:'none'}}>▼</span>
           </div>
         </div>
 
         <div className="eg-filter-field">
-          <label className="eg-filter-lbl">Date de naissance</label>
+          <label className="eg-filter-lbl">{tr('Birth date', 'Date de naissance')}</label>
           <div style={{position:'relative'}}>
             <select value={filtreDate} onChange={e=>{setFiltreDate(e.target.value);setPage(1)}} style={selectStyle}>
-              <option value="toutes">Toutes les dates</option>
+              <option value="toutes">{tr('All dates', 'Toutes les dates')}</option>
               <option value="2006">2006</option>
               <option value="2007">2007</option>
               <option value="2008">2008</option>
@@ -209,14 +211,14 @@ export default function ElevesGestion() {
         </div>
 
         <button onClick={reinitialiser} className="eg-refresh-btn">
-          <ListRestart size={15} /> Actualiser
+          <ListRestart size={15} /> {tr('Refresh', 'Actualiser')}
         </button>
       </div>
 
       {/* ── TABLEAU desktop ── */}
       <div className="eg-table-wrapper">
         <div className="eg-table-head">
-          {['Nom complet','Examen','Sexe','Date de naissance','Action'].map(h=>(
+          {[tr('Full name','Nom complet'),tr('Exam','Examen'),tr('Gender','Sexe'),tr('Birth date','Date de naissance'),tr('Action','Action')].map(h=>(
             <span key={h} style={{fontSize:'0.78rem',fontWeight:600,color:'#fff'}}>{h}</span>
           ))}
         </div>
@@ -232,7 +234,7 @@ export default function ElevesGestion() {
             </div>
           ))
         ) : affichees.length === 0 ? (
-          <div style={{padding:40,textAlign:'center',color:'#6b7280',fontSize:'0.85rem'}}>Aucun élève trouvé.</div>
+          <div style={{padding:40,textAlign:'center',color:'#6b7280',fontSize:'0.85rem'}}>{tr('No student found.', 'Aucun élève trouvé.')}</div>
         ) : affichees.map(e => (
           <div key={e.id} className="eg-table-row"
             onMouseEnter={el=>el.currentTarget.style.background='#fafbff'}
@@ -241,13 +243,13 @@ export default function ElevesGestion() {
             <span style={{fontSize:'0.85rem',fontWeight:500,color:'#1a1a2e'}}>{e.nom}</span>
             <div style={{display:'flex',alignItems:'center',gap:8}}>
               {e.examen==='BAC' ? <IconBac/> : <IconBem/>}
-              <span style={{fontSize:'0.85rem',fontWeight:600,color:'#1a1a2e'}}>{e.examen}</span>
+              <span style={{fontSize:'0.85rem',fontWeight:600,color:'#1a1a2e'}}>{tr(e.examen, e.examen)}</span>
             </div>
             <span style={{
               display:'inline-block',padding:'4px 12px',borderRadius:20,fontSize:'0.75rem',fontWeight:600,width:'fit-content',
               background:e.sexe==='Masculin'?'#dcfce7':'#fff7ed',
               color:e.sexe==='Masculin'?'#15803d':'#c2410c'
-            }}>{e.sexe}</span>
+            }}>{displaySexe(e.sexe)}</span>
             <span style={{fontSize:'0.84rem',color:'#6b7280'}}>{e.dateNaissance}</span>
             <button onClick={()=>setConfirmSuppr(e.id)} style={{background:'none',border:'none',cursor:'pointer',padding:4}}>
               <Trash2 size={16} color="#ef4444"/>
@@ -258,12 +260,12 @@ export default function ElevesGestion() {
         {!loading && elvesFiltres.length > 0 && (
           <div className="eg-pagination">
             <span style={{fontSize:'0.78rem',color:'#6b7280'}}>
-              Affichage de {Math.min((page-1)*PER_PAGE+1, elvesFiltres.length)} à {Math.min(page*PER_PAGE, elvesFiltres.length)} sur {elvesFiltres.length} élèves
+              {tr('Showing', 'Affichage de')} {Math.min((page-1)*PER_PAGE+1, elvesFiltres.length)} {tr('to', 'à')} {Math.min(page*PER_PAGE, elvesFiltres.length)} {tr('of', 'sur')} {elvesFiltres.length} {tr('students', 'élèves')}
             </span>
             <div style={{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap'}}>
               <button onClick={()=>setPage(p=>Math.max(1,p-1))} disabled={page===1}
                 style={{background:'transparent',border:'none',cursor:page===1?'not-allowed':'pointer',fontFamily:'Poppins,sans-serif',fontSize:'0.8rem',fontWeight:600,padding:'4px 8px',color:page===1?'#c0c0c0':'#1a1a2e'}}>
-                ← Précédent
+                {tr('← Previous', '← Précédent')}
               </button>
               {Array.from({length:totalPages},(_,i)=>i+1).map(n=>(
                 <button key={n} onClick={()=>setPage(n)}
@@ -273,7 +275,7 @@ export default function ElevesGestion() {
               ))}
               <button onClick={()=>setPage(p=>Math.min(totalPages,p+1))} disabled={page===totalPages}
                 style={{background:'transparent',border:'none',cursor:page===totalPages?'not-allowed':'pointer',fontFamily:'Poppins,sans-serif',fontSize:'0.8rem',fontWeight:600,padding:'4px 8px',color:page===totalPages?'#c0c0c0':'#1a1a2e'}}>
-                Suivant →
+                {tr('Next →', 'Suivant →')}
               </button>
             </div>
           </div>
@@ -291,36 +293,36 @@ export default function ElevesGestion() {
             </div>
           ))
         ) : affichees.length === 0 ? (
-          <div style={{padding:24,textAlign:'center',color:'#6b7280',fontSize:'0.85rem'}}>Aucun élève trouvé.</div>
+          <div style={{padding:24,textAlign:'center',color:'#6b7280',fontSize:'0.85rem'}}>{tr('No student found.', 'Aucun élève trouvé.')}</div>
         ) : affichees.map(e => (
           <div key={e.id} className="eg-card">
             <div className="eg-card-row">
-              <span className="eg-card-lbl">Nom</span>
+              <span className="eg-card-lbl">{tr('Name', 'Nom')}</span>
               <span className="eg-card-val eg-card-nom">{e.nom}</span>
             </div>
             <div className="eg-card-row">
-              <span className="eg-card-lbl">Examen</span>
+              <span className="eg-card-lbl">{tr('Exam', 'Examen')}</span>
               <div style={{display:'flex',alignItems:'center',gap:6}}>
                 {e.examen==='BAC' ? <IconBac/> : <IconBem/>}
-                <span style={{fontSize:'0.85rem',fontWeight:600,color:'#1a1a2e'}}>{e.examen}</span>
+                <span style={{fontSize:'0.85rem',fontWeight:600,color:'#1a1a2e'}}>{tr(e.examen, e.examen)}</span>
               </div>
             </div>
             <div className="eg-card-row">
-              <span className="eg-card-lbl">Sexe</span>
+              <span className="eg-card-lbl">{tr('Gender', 'Sexe')}</span>
               <span style={{
                 display:'inline-block',padding:'3px 10px',borderRadius:20,fontSize:'0.75rem',fontWeight:600,
                 background:e.sexe==='Masculin'?'#dcfce7':'#fff7ed',
                 color:e.sexe==='Masculin'?'#15803d':'#c2410c'
-              }}>{e.sexe}</span>
+              }}>{displaySexe(e.sexe)}</span>
             </div>
             <div className="eg-card-row">
-              <span className="eg-card-lbl">Date naiss.</span>
+              <span className="eg-card-lbl">{tr('Birth date', 'Date naiss.')}</span>
               <span className="eg-card-val">{e.dateNaissance}</span>
             </div>
             <div className="eg-card-row" style={{justifyContent:'flex-end',borderBottom:'none',paddingTop:8}}>
               <button onClick={()=>setConfirmSuppr(e.id)}
                 style={{display:'flex',alignItems:'center',gap:6,background:'#fff1f2',border:'1px solid #fecaca',borderRadius:8,padding:'6px 14px',cursor:'pointer',fontFamily:'Poppins,sans-serif',fontSize:'0.8rem',fontWeight:600,color:'#ef4444'}}>
-                <Trash2 size={14}/> Supprimer
+                <Trash2 size={14}/> {tr('Delete', 'Supprimer')}
               </button>
             </div>
           </div>
@@ -329,12 +331,12 @@ export default function ElevesGestion() {
         {!loading && elvesFiltres.length > 0 && (
           <div className="eg-pagination eg-pagination-mobile">
             <span style={{fontSize:'0.75rem',color:'#6b7280',textAlign:'center'}}>
-              {Math.min((page-1)*PER_PAGE+1, elvesFiltres.length)}–{Math.min(page*PER_PAGE, elvesFiltres.length)} / {elvesFiltres.length} élèves
+              {Math.min((page-1)*PER_PAGE+1, elvesFiltres.length)}–{Math.min(page*PER_PAGE, elvesFiltres.length)} / {elvesFiltres.length} {tr('students', 'élèves')}
             </span>
             <div style={{display:'flex',alignItems:'center',gap:6}}>
               <button onClick={()=>setPage(p=>Math.max(1,p-1))} disabled={page===1}
                 style={{background:'transparent',border:'none',cursor:page===1?'not-allowed':'pointer',fontFamily:'Poppins,sans-serif',fontSize:'0.8rem',fontWeight:600,padding:'4px 8px',color:page===1?'#c0c0c0':'#1a1a2e'}}>
-                ← Préc.
+                {tr('← Prev.', '← Préc.')}
               </button>
               {Array.from({length:totalPages},(_,i)=>i+1).map(n=>(
                 <button key={n} onClick={()=>setPage(n)}
@@ -344,7 +346,7 @@ export default function ElevesGestion() {
               ))}
               <button onClick={()=>setPage(p=>Math.min(totalPages,p+1))} disabled={page===totalPages}
                 style={{background:'transparent',border:'none',cursor:page===totalPages?'not-allowed':'pointer',fontFamily:'Poppins,sans-serif',fontSize:'0.8rem',fontWeight:600,padding:'4px 8px',color:page===totalPages?'#c0c0c0':'#1a1a2e'}}>
-                Suiv. →
+                {tr('Next →', 'Suiv. →')}
               </button>
             </div>
           </div>

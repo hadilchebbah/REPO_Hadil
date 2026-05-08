@@ -1,13 +1,9 @@
 import React, { useState, useRef } from "react";
 import "./impoeter_data_set.css";
 import { importerDataset } from "../services/etablissement.service";
+import { useLanguage } from '../i18n/LanguageContext'
 
-const instructions = [
-  "Nom élève",
-  "Moyenne trimestre 1",
-  "Moyenne trimestre 2",
-  "Moyenne trimestre 3",
-];
+// instructions will be derived from the selected language inside the component
 
 export default function ImporterDataSet({ onGenerate }) {
   const [file, setFile] = useState(null);
@@ -16,6 +12,11 @@ export default function ImporterDataSet({ onGenerate }) {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const fileInputRef = useRef(null);
+  const { language } = useLanguage()
+
+  const instructions = language === 'en'
+    ? ["Student name", "Term average 1", "Term average 2", "Term average 3"]
+    : ["Nom élève", "Moyenne trimestre 1", "Moyenne trimestre 2", "Moyenne trimestre 3"]
 
   const handleFileChange = (e) => {
     const selected = e.target.files[0];
@@ -46,7 +47,7 @@ export default function ImporterDataSet({ onGenerate }) {
 
   const handleGenerate = async () => {
     if (!file) {
-      setError("Veuillez choisir un fichier CSV ou Excel.");
+      setError(language === 'en' ? 'Please choose a CSV or Excel file.' : 'Veuillez choisir un fichier CSV ou Excel.');
       return;
     }
 
@@ -60,17 +61,21 @@ export default function ImporterDataSet({ onGenerate }) {
       const generatedCount = result.predictions_reussies ?? 0;
 
       if (generatedCount === 0) {
-        setError("Aucune prédiction générée. Vérifiez les données du fichier et le serveur IA.");
+        setError(language === 'en'
+          ? 'No predictions generated. Check the file data and the AI server.'
+          : 'Aucune prédiction générée. Vérifiez les données du fichier et le serveur IA.');
         return;
       }
 
-      setSuccess(`Import terminé: ${generatedCount} prédictions générées.`);
+      setSuccess(language === 'en'
+        ? `Import completed: ${generatedCount} predictions generated.`
+        : `Import terminé: ${generatedCount} prédictions générées.`);
 
       if (onGenerate) {
         onGenerate(result);
       }
     } catch (err) {
-      setError(err.message || "Échec de l'import du fichier.");
+      setError(err.message || (language === 'en' ? "Failed to import file." : "Échec de l'import du fichier."));
     } finally {
       setIsSubmitting(false);
     }
@@ -80,10 +85,11 @@ export default function ImporterDataSet({ onGenerate }) {
     <main className="import-page">
       <header className="import-page__header">
         <div>
-          <h1>Générer prédictions</h1>
+          <h1>{language === 'en' ? 'Generate Predictions' : 'Générer prédictions'}</h1>
           <p>
-            Importer un fichier CSV ou Excel contenant les données des élevés
-            pour générer des prédictions
+            {language === 'en'
+              ? 'Upload a CSV or Excel file containing student data to generate predictions'
+              : 'Importer un fichier CSV ou Excel contenant les données des élevés pour générer des prédictions'}
           </p>
         </div>
       </header>
@@ -109,7 +115,7 @@ export default function ImporterDataSet({ onGenerate }) {
           {file ? (
             <p className="upload-filename">📄 {file.name}</p>
           ) : (
-            <p className="upload-text">Déposez votre fichier ici ou</p>
+            <p className="upload-text">{language === 'en' ? 'Drop your file here or' : 'Déposez votre fichier ici ou'}</p>
           )}
 
           <button
@@ -124,7 +130,7 @@ export default function ImporterDataSet({ onGenerate }) {
               <path d="M12 12v9" />
               <path d="m16 16-4-4-4 4" />
             </svg>
-            {file ? "Changer le fichier" : "Choisir un fichier"}
+            {file ? (language === 'en' ? 'Change file' : 'Changer le fichier') : (language === 'en' ? 'Choose a file' : 'Choisir un fichier')}
           </button>
 
           <input
@@ -135,13 +141,13 @@ export default function ImporterDataSet({ onGenerate }) {
             onChange={handleFileChange}
           />
 
-          <p className="upload-hint">Format accepté : CSV (.csv) ou Excel (.xlsx)</p>
+          <p className="upload-hint">{language === 'en' ? 'Accepted format: CSV (.csv) or Excel (.xlsx)' : 'Format accepté : CSV (.csv) ou Excel (.xlsx)'}</p>
         </div>
 
         {/* Instructions card */}
         <aside className="instructions-card">
-          <h2>Instructions et format du fichier</h2>
-          <p>Le fichier doit contenir :</p>
+          <h2>{language === 'en' ? 'Instructions and file format' : 'Instructions et format du fichier'}</h2>
+          <p>{language === 'en' ? 'The file must contain:' : 'Le fichier doit contenir :'}</p>
           <ul>
             {instructions.map((inst) => (
               <li key={inst}>{inst}</li>
@@ -155,7 +161,7 @@ export default function ImporterDataSet({ onGenerate }) {
               <polyline points="8 11 12 15 16 11" />
               <path d="M20 21H4" />
             </svg>
-            Télécharger modèle CSV/Excel
+            {language === 'en' ? 'Download CSV/Excel template' : 'Télécharger modèle CSV/Excel'}
           </button>
         </aside>
       </section>
@@ -173,7 +179,7 @@ export default function ImporterDataSet({ onGenerate }) {
             }}
             disabled={isSubmitting}
           >
-            Annuler
+            {language === 'en' ? 'Cancel' : 'Annuler'}
           </button>
           <button
             type="button"
@@ -186,7 +192,7 @@ export default function ImporterDataSet({ onGenerate }) {
               strokeLinecap="round" strokeLinejoin="round">
               <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
             </svg>
-            {isSubmitting ? "Génération..." : "Générer prédictions"}
+            {isSubmitting ? (language === 'en' ? 'Generating...' : 'Génération...') : (language === 'en' ? 'Generate predictions' : 'Générer prédictions')}
           </button>
         </div>
       </section>

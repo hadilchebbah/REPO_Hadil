@@ -7,6 +7,7 @@ const PER_PAGE = 6
 
 export default function EtabGestion() {
   const { language } = useLanguage()
+  const tr = (en, fr) => (language === 'en' ? en : fr)
   // ─── État données ──────────────────────────────────────────────────────────
   const [etabs, setEtabs]     = useState([])
   const [loading, setLoading] = useState(true)
@@ -31,7 +32,7 @@ export default function EtabGestion() {
       const data = await getEtablissements()
       setEtabs(data || [])
     } catch (err) {
-      setError(err.message || 'Erreur lors du chargement des établissements.')
+      setError(err.message || tr('Error loading institutions.', 'Erreur lors du chargement des établissements.'))
     } finally {
       setLoading(false)
     }
@@ -66,7 +67,7 @@ export default function EtabGestion() {
       setEtabs(prev => prev.filter(e => e.utilisateur_id !== utilisateur_id))
       setConfirmSuppr(null)
     } catch (err) {
-      alert(err.message || 'Erreur lors de la suppression.')
+      alert(err.message || tr('Error deleting the institution.', 'Erreur lors de la suppression.'))
     } finally {
       setSuppLoading(false)
     }
@@ -115,22 +116,22 @@ export default function EtabGestion() {
             <div style={{ width: 52, height: 52, borderRadius: 12, background: '#fef2f2', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
               <Trash2 size={22} color="#ef4444" />
             </div>
-            <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#1a1a2e', marginBottom: 8 }}>Supprimer cet établissement ?</h3>
-            <p style={{ fontSize: '0.83rem', color: '#6b7280', marginBottom: 24 }}>Cette action est irréversible.</p>
+            <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#1a1a2e', marginBottom: 8 }}>{tr('Delete this institution?', 'Supprimer cet établissement ?')}</h3>
+            <p style={{ fontSize: '0.83rem', color: '#6b7280', marginBottom: 24 }}>{tr("This action is irreversible.", "Cette action est irréversible.")}</p>
             <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
               <button
                 onClick={() => setConfirmSuppr(null)}
                 disabled={suppLoading}
                 style={{ padding: '10px 24px', borderRadius: 8, border: '1.5px solid #e5e9f5', background: '#fff', cursor: 'pointer', fontFamily: 'Poppins,sans-serif', fontSize: '0.85rem', fontWeight: 600, color: '#1a1a2e' }}
               >
-                Annuler
+                {tr('Cancel','Annuler')}
               </button>
               <button
                 onClick={() => supprimer(confirmSuppr)}
                 disabled={suppLoading}
                 style={{ padding: '10px 24px', borderRadius: 8, border: 'none', background: '#ef4444', color: '#fff', cursor: suppLoading ? 'not-allowed' : 'pointer', fontFamily: 'Poppins,sans-serif', fontSize: '0.85rem', fontWeight: 600, opacity: suppLoading ? 0.7 : 1 }}
               >
-                {suppLoading ? 'Suppression...' : 'Supprimer'}
+                {suppLoading ? tr('Deleting...', 'Suppression...') : tr('Delete','Supprimer')}
               </button>
             </div>
           </div>
@@ -139,24 +140,24 @@ export default function EtabGestion() {
 
       {/* ── Titre ─────────────────────────────────────────────────────────── */}
       <div style={{ marginBottom: 24 }}>
-        <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: '#1a1a2e', marginBottom: 4 }}>Gestion des établissements</h1>
-        <p style={{ fontSize: '0.88rem', color: '#6b7280' }}>Recherchez et gérez les établissements enregistrés</p>
+        <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: '#1a1a2e', marginBottom: 4 }}>{tr('Manage institutions','Gestion des établissements')}</h1>
+        <p style={{ fontSize: '0.88rem', color: '#6b7280' }}>{tr('Search and manage registered institutions','Recherchez et gérez les établissements enregistrés')}</p>
       </div>
 
       {/* ── FILTRES ───────────────────────────────────────────────────────── */}
       <div style={{ background: '#fff', borderRadius: 14, border: '1px solid #e5e9f5', padding: '18px 24px', marginBottom: 20, boxShadow: '0 1px 6px rgba(27,42,107,0.05)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: showFiltres ? 18 : 0 }}>
           <div>
-            <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#1a1a2e' }}>Filtres de recherche</div>
-            <div style={{ fontSize: '0.73rem', color: '#6b7280', marginTop: 2 }}>Affinez votre recherche</div>
+            <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#1a1a2e' }}>{tr('Search filters','Filtres de recherche')}</div>
+            <div style={{ fontSize: '0.73rem', color: '#6b7280', marginTop: 2 }}>{tr('Refine your search','Affinez votre recherche')}</div>
           </div>
           <div style={{ display: 'flex', gap: 10 }}>
             <button onClick={reset} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 14px', border: '1.5px solid #e5e9f5', borderRadius: 8, background: '#fff', cursor: 'pointer', fontFamily: 'Poppins,sans-serif', fontSize: '0.8rem', fontWeight: 600, color: '#1E40AF' }}>
-              <RotateCcw size={13} /> Réinitialiser
+              <RotateCcw size={13} /> {tr('Reset','Réinitialiser')}
             </button>
             <button onClick={() => setShowFiltres(!showFiltres)} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 14px', border: '1.5px solid #e5e9f5', borderRadius: 8, background: '#fff', cursor: 'pointer', fontFamily: 'Poppins,sans-serif', fontSize: '0.8rem', fontWeight: 600, color: '#6b7280' }}>
               {showFiltres ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
-              {showFiltres ? 'Masquer' : 'Afficher'}
+              {showFiltres ? tr('Hide','Masquer') : tr('Show','Afficher')}
             </button>
           </div>
         </div>
@@ -164,27 +165,27 @@ export default function EtabGestion() {
         {showFiltres && (
           <div className="etab-filters-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr auto', gap: 14, alignItems: 'end' }}>
             <div>
-              <label style={labelStyle}><Building2 size={12} color="#6b7280" /> Nom de l'établissement</label>
-              <input type="text" placeholder="Rechercher par nom..." value={filtreNom}
+              <label style={labelStyle}><Building2 size={12} color="#6b7280" /> {tr('Institution name','Nom de l\'établissement')}</label>
+              <input type="text" placeholder={tr('Search by name...','Rechercher par nom...')} value={filtreNom}
                 onChange={e => { setFiltreNom(e.target.value); setPage(1) }} style={inputStyle} />
             </div>
             <div>
-              <label style={labelStyle}><MapPin size={12} color="#6b7280" /> Adresse</label>
-              <input type="text" placeholder="Rechercher par adresse..." value={filtreAdr}
+              <label style={labelStyle}><MapPin size={12} color="#6b7280" /> {tr('Address','Adresse')}</label>
+              <input type="text" placeholder={tr('Search by address...','Rechercher par adresse...')} value={filtreAdr}
                 onChange={e => { setFiltreAdr(e.target.value); setPage(1) }} style={inputStyle} />
             </div>
             <div>
-              <label style={labelStyle}><MapPin size={12} color="#6b7280" /> Wilaya</label>
-              <input type="text" placeholder="Ex: Alger" value={filtreWil}
+              <label style={labelStyle}><MapPin size={12} color="#6b7280" /> {tr('Wilaya','Wilaya')}</label>
+              <input type="text" placeholder={tr('Ex: Algiers','Ex: Alger')} value={filtreWil}
                 onChange={e => { setFiltreWil(e.target.value); setPage(1) }} style={inputStyle} />
             </div>
             <div>
-              <label style={labelStyle}><Phone size={12} color="#6b7280" /> Téléphone</label>
-              <input type="text" placeholder="Rechercher par téléphone..." value={filtreTel}
+              <label style={labelStyle}><Phone size={12} color="#6b7280" /> {tr('Phone','Téléphone')}</label>
+              <input type="text" placeholder={tr('Search by phone...','Rechercher par téléphone...')} value={filtreTel}
                 onChange={e => { setFiltreTel(e.target.value); setPage(1) }} style={inputStyle} />
             </div>
             <div>
-              <label style={{ ...labelStyle, marginBottom: 6 }}>Type</label>
+              <label style={{ ...labelStyle, marginBottom: 6 }}>{tr('Type','Type')}</label>
               <div style={{ display: 'flex', gap: 6 }}>
                 {['Tous', 'Lycée', 'CEM'].map(t => (
                   <button key={t} onClick={() => { setFiltreType(t); setPage(1) }}
@@ -196,7 +197,7 @@ export default function EtabGestion() {
                       color: filtreType === t ? '#fff' : '#6b7280',
                       transition: 'all 0.15s',
                     }}>
-                    {t}
+                    {t === 'Tous' ? tr('All','Tous') : t === 'Lycée' ? tr('High School','Lycée') : t}
                   </button>
                 ))}
               </div>
@@ -210,27 +211,27 @@ export default function EtabGestion() {
 
         {/* Header */}
         <div className="etab-table-head" style={{ display: 'grid', gridTemplateColumns: '1.8fr 1.8fr 1fr 1.2fr 0.8fr 0.4fr', padding: '12px 20px', gap: 10, borderBottom: '1px solid #e5e9f5', background: '#f8faff' }}>
-          {['NOM', 'ADRESSE', 'WILAYA', 'TÉLÉPHONE', 'TYPE', ''].map(h => (
-            <span key={h} style={{ fontSize: '0.71rem', fontWeight: 700, color: '#9ca3af', letterSpacing: '0.07em' }}>{h}</span>
+          {[tr('NAME','NOM'), tr('ADDRESS','ADRESSE'), tr('WILAYA','WILAYA'), tr('PHONE','TÉLÉPHONE'), tr('TYPE','TYPE'), ''].map((h, idx) => (
+            <span key={idx} style={{ fontSize: '0.71rem', fontWeight: 700, color: '#9ca3af', letterSpacing: '0.07em' }}>{h}</span>
           ))}
         </div>
 
         {/* États : chargement / erreur / vide / données */}
         {loading ? (
           <div style={{ padding: 40, textAlign: 'center', color: '#6b7280', fontSize: '0.85rem' }}>
-            Chargement des établissements...
+            {tr('Loading institutions...','Chargement des établissements...')}
           </div>
         ) : error ? (
           <div style={{ padding: 40, textAlign: 'center' }}>
             <p style={{ color: '#ef4444', fontSize: '0.85rem', marginBottom: 12 }}>{error}</p>
             <button onClick={chargerEtablissements}
               style={{ padding: '8px 20px', borderRadius: 8, border: 'none', background: '#1E40AF', color: '#fff', cursor: 'pointer', fontFamily: 'Poppins,sans-serif', fontSize: '0.82rem', fontWeight: 600 }}>
-              Réessayer
+              {tr('Retry','Réessayer')}
             </button>
           </div>
         ) : affichees.length === 0 ? (
           <div style={{ padding: 40, textAlign: 'center', color: '#6b7280', fontSize: '0.85rem' }}>
-            Aucun établissement trouvé.
+            {tr('No institutions found.','Aucun établissement trouvé.')}
           </div>
         ) : affichees.map(e => {
           const type = getType(e)
@@ -294,7 +295,7 @@ export default function EtabGestion() {
             </span>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
-                style={{ background: 'transparent', border: 'none', cursor: page === 1 ? 'not-allowed' : 'pointer', fontFamily: 'Poppins,sans-serif', fontSize: '0.8rem', fontWeight: 600, padding: '4px 8px', color: page === 1 ? '#d1d5db' : '#1a1a2e' }}>← Précédent</button>
+                style={{ background: 'transparent', border: 'none', cursor: page === 1 ? 'not-allowed' : 'pointer', fontFamily: 'Poppins,sans-serif', fontSize: '0.8rem', fontWeight: 600, padding: '4px 8px', color: page === 1 ? '#d1d5db' : '#1a1a2e' }}>{tr('← Previous','← Précédent')}</button>
               {Array.from({ length: totalPages }, (_, i) => i + 1).map(n => (
                 <button key={n} onClick={() => setPage(n)}
                   style={{ background: page === n ? '#1E40AF' : 'transparent', color: page === n ? '#fff' : '#1a1a2e', border: 'none', cursor: 'pointer', fontFamily: 'Poppins,sans-serif', fontSize: '0.8rem', fontWeight: 600, borderRadius: 8, width: 32, height: 32, padding: 0 }}>
@@ -302,7 +303,7 @@ export default function EtabGestion() {
                 </button>
               ))}
               <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}
-                style={{ background: 'transparent', border: 'none', cursor: page === totalPages ? 'not-allowed' : 'pointer', fontFamily: 'Poppins,sans-serif', fontSize: '0.8rem', fontWeight: 600, padding: '4px 8px', color: page === totalPages ? '#d1d5db' : '#1a1a2e' }}>Suivant →</button>
+                style={{ background: 'transparent', border: 'none', cursor: page === totalPages ? 'not-allowed' : 'pointer', fontFamily: 'Poppins,sans-serif', fontSize: '0.8rem', fontWeight: 600, padding: '4px 8px', color: page === totalPages ? '#d1d5db' : '#1a1a2e' }}>{tr('Next →','Suivant →')}</button>
             </div>
           </div>
         )}
@@ -311,11 +312,11 @@ export default function EtabGestion() {
       {/* ── VUE MOBILE : Cartes (cachées sur desktop) ─────────────────────────── */}
       <div className="etab-cards">
         {loading ? (
-          <div style={{ padding: '24px 0', textAlign: 'center', color: '#6b7280', fontSize: '0.85rem' }}>Chargement...</div>
+          <div style={{ padding: '24px 0', textAlign: 'center', color: '#6b7280', fontSize: '0.85rem' }}>{tr('Loading...','Chargement...')}</div>
         ) : error ? (
           <div style={{ padding: '24px 0', textAlign: 'center', color: '#ef4444', fontSize: '0.85rem' }}>{error}</div>
         ) : affichees.length === 0 ? (
-          <div style={{ padding: '24px 0', textAlign: 'center', color: '#6b7280', fontSize: '0.85rem' }}>Aucun établissement trouvé.</div>
+          <div style={{ padding: '24px 0', textAlign: 'center', color: '#6b7280', fontSize: '0.85rem' }}>{tr('No institutions found.', 'Aucun établissement trouvé.')}</div>
         ) : (
           <>
             {affichees.map(e => {
@@ -331,20 +332,20 @@ export default function EtabGestion() {
                       <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 6, fontSize: '0.72rem', fontWeight: 600, background: type === 'Lycée' ? '#eff6ff' : '#f0fdf9', color: type === 'Lycée' ? '#1E40AF' : '#0f766e', marginTop: 3 }}>{type}</span>
                     </div>
                     <button onClick={() => setConfirmSuppr(e.utilisateur_id)}
-                      style={{ background: '#fff1f2', border: '1px solid #fecaca', borderRadius: 8, padding: '6px 10px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.78rem', fontWeight: 600, color: '#ef4444', fontFamily: 'Poppins,sans-serif' }}>
-                      <Trash2 size={13} /> Suppr.
-                    </button>
+                        style={{ background: '#fff1f2', border: '1px solid #fecaca', borderRadius: 8, padding: '6px 10px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.78rem', fontWeight: 600, color: '#ef4444', fontFamily: 'Poppins,sans-serif' }}>
+                        <Trash2 size={13} /> {tr('Del.','Suppr.')}
+                      </button>
                   </div>
                   <div className="etab-card-row">
-                    <span className="etab-card-lbl"><MapPin size={11} style={{ marginRight: 3 }} />Adresse</span>
+                    <span className="etab-card-lbl"><MapPin size={11} style={{ marginRight: 3 }} />{tr('Address','Adresse')}</span>
                     <span className="etab-card-val">{getAdresse(e)}</span>
                   </div>
                   <div className="etab-card-row">
-                    <span className="etab-card-lbl"><MapPin size={11} style={{ marginRight: 3 }} />Wilaya</span>
+                    <span className="etab-card-lbl"><MapPin size={11} style={{ marginRight: 3 }} />{tr('Wilaya','Wilaya')}</span>
                     <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 6, background: '#f0f4ff', color: '#1E40AF', fontSize: '0.75rem', fontWeight: 600 }}>{getWilaya(e)}</span>
                   </div>
                   <div className="etab-card-row" style={{ borderBottom: 'none' }}>
-                    <span className="etab-card-lbl"><Phone size={11} style={{ marginRight: 3 }} />Téléphone</span>
+                    <span className="etab-card-lbl"><Phone size={11} style={{ marginRight: 3 }} />{tr('Phone','Téléphone')}</span>
                     <span className="etab-card-val">{getTel(e)}</span>
                   </div>
                 </div>
@@ -353,7 +354,7 @@ export default function EtabGestion() {
             {filtres.length > 0 && (
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '8px 0 4px', flexWrap: 'wrap' }}>
                 <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
-                  style={{ background: 'transparent', border: 'none', cursor: page === 1 ? 'not-allowed' : 'pointer', fontFamily: 'Poppins,sans-serif', fontSize: '0.8rem', fontWeight: 600, padding: '4px 8px', color: page === 1 ? '#c0c0c0' : '#1a1a2e' }}>← Préc.</button>
+                  style={{ background: 'transparent', border: 'none', cursor: page === 1 ? 'not-allowed' : 'pointer', fontFamily: 'Poppins,sans-serif', fontSize: '0.8rem', fontWeight: 600, padding: '4px 8px', color: page === 1 ? '#c0c0c0' : '#1a1a2e' }}>{tr('← Prev.','← Préc.')}</button>
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map(n => (
                   <button key={n} onClick={() => setPage(n)}
                     style={{ background: page === n ? '#1E40AF' : 'transparent', color: page === n ? '#fff' : '#1a1a2e', border: 'none', cursor: 'pointer', fontFamily: 'Poppins,sans-serif', fontSize: '0.8rem', fontWeight: 600, borderRadius: 8, width: 32, height: 32, padding: 0 }}>
@@ -361,7 +362,7 @@ export default function EtabGestion() {
                   </button>
                 ))}
                 <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}
-                  style={{ background: 'transparent', border: 'none', cursor: page === totalPages ? 'not-allowed' : 'pointer', fontFamily: 'Poppins,sans-serif', fontSize: '0.8rem', fontWeight: 600, padding: '4px 8px', color: page === totalPages ? '#c0c0c0' : '#1a1a2e' }}>Suiv. →</button>
+                  style={{ background: 'transparent', border: 'none', cursor: page === totalPages ? 'not-allowed' : 'pointer', fontFamily: 'Poppins,sans-serif', fontSize: '0.8rem', fontWeight: 600, padding: '4px 8px', color: page === totalPages ? '#c0c0c0' : '#1a1a2e' }}>{tr('Next','Suiv. →')}</button>
               </div>
             )}
           </>

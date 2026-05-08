@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useLanguage } from "../i18n/LanguageContext";
+import LanguageSwitcher from '../components/LanguageSwitcher';
 import "./Etab_navbar.css";
 import logo from "../assets/Logo.png";
 import { getMonEtablissement, getProfilUtilisateur } from "../services/etablissement.service";
@@ -61,12 +62,15 @@ export default function EtabNavbar({ sidebarOpen = false, onToggleSidebar }) {
         </div>
       </div>
 
-      <button className="etab-account" type="button">
-        <span className="etab-avatar">{avatar}</span>
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <LanguageSwitcher />
+        <button className="etab-account" type="button">
+          <span className="etab-avatar">{avatar}</span>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      </div>
     </header>
   );
 }

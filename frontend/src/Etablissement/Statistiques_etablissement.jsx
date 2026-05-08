@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import './statistiques_etablissement.css';
+import { useLanguage } from '../i18n/LanguageContext';
 import {
   exporterRapportExcel,
   getHistoriqueDatasets,
@@ -37,14 +38,19 @@ const DEFAULT_SCHOOL_DATA = {
   ],
 };
 
-const buildAnalysis = ({ tauxReussite, admis, ajournes, total }) => {
-  const tendance = tauxReussite >= 60 ? 'positive' : (tauxReussite >= 40 ? 'stable' : 'à améliorer');
+const buildAnalysis = ({ tauxReussite, admis, ajournes, total }, lang = 'fr') => {
+  const isEn = lang === 'en';
+  const tendance = tauxReussite >= 60 ? (isEn ? 'positive' : 'positive') : (tauxReussite >= 40 ? (isEn ? 'stable' : 'stable') : (isEn ? 'to improve' : 'à améliorer'));
   return [
     admis >= ajournes
-      ? 'La majorité des élèves analysés sont admis'
-      : 'Une part importante des élèves est ajournée',
-    `Taux de réussite ${tauxReussite >= 60 ? 'élevé' : tauxReussite >= 40 ? 'moyen' : 'faible'}`,
-    `Tendance globale : ${tendance} (${total} élèves analysés)`,
+      ? (isEn ? 'The majority of analysed students are admitted' : 'La majorité des élèves analysés sont admis')
+      : (isEn ? 'A significant share of students are postponed' : 'Une part importante des élèves est ajournée'),
+    isEn
+      ? `Success rate ${tauxReussite >= 60 ? 'high' : tauxReussite >= 40 ? 'medium' : 'low'}`
+      : `Taux de réussite ${tauxReussite >= 60 ? 'élevé' : tauxReussite >= 40 ? 'moyen' : 'faible'}`,
+    isEn
+      ? `Overall trend: ${tendance} (${total} students analysed)`
+      : `Tendance globale : ${tendance} (${total} élèves analysés)`,
   ];
 };
 
@@ -129,6 +135,8 @@ const fetchFallbackStatsFromDataset = async () => {
 const StatistiquesEtablissement = () => {
   const [schoolData, setSchoolData] = useState(DEFAULT_SCHOOL_DATA);
   const [notice, setNotice] = useState('');
+  const { language } = useLanguage();
+  const tr = (en, fr) => (language === 'en' ? en : fr);
 
   const maxChartValue = useMemo(() => {
     const max = Math.max(...schoolData.chartData.map((d) => d.students), 0);
@@ -169,7 +177,7 @@ const StatistiquesEtablissement = () => {
 
         const schoolName = etab?.nom || profile?.full_name || DEFAULT_SCHOOL_DATA.schoolName;
 
-        if (statsRes.status === 'fulfilled') {
+          if (statsRes.status === 'fulfilled') {
           const tauxReussite = Number(statsData.taux_reussite || 0);
           const tauxEchec = Number(statsData.taux_echec || 0);
           const admis = Number(statsData.admis || 0);
@@ -198,7 +206,7 @@ const StatistiquesEtablissement = () => {
               admitted: admis,
               postponed: ajournes,
             },
-            analysis: buildAnalysis({ tauxReussite, admis, ajournes, total }),
+            analysis: buildAnalysis({ tauxReussite, admis, ajournes, total }, language),
             chartData: chartFromPredictions || (chartFromVisual.length > 0 ? chartFromVisual : DEFAULT_SCHOOL_DATA.chartData),
           });
           setNotice('');
@@ -222,10 +230,10 @@ const StatistiquesEtablissement = () => {
               admis: fallbackStats.admitted,
               ajournes: fallbackStats.postponed,
               total: fallbackStats.total
-            }),
+            }, language),
             chartData: fallbackStats.chartData,
           });
-          setNotice('Statistiques calculées depuis le dernier dataset disponible.');
+          setNotice(tr('Statistics calculated from the latest available dataset.', 'Statistiques calculées depuis le dernier dataset disponible.'));
           return;
         }
 
@@ -233,10 +241,10 @@ const StatistiquesEtablissement = () => {
           ...DEFAULT_SCHOOL_DATA,
           schoolName,
         });
-        setNotice("API statistiques indisponible pour le moment. Valeurs par défaut affichées.");
+        setNotice(tr('Statistics API unavailable for now. Showing default values.','API statistiques indisponible pour le moment. Valeurs par défaut affichées.'));
       } catch {
         setSchoolData(DEFAULT_SCHOOL_DATA);
-        setNotice("Impossible de charger les statistiques pour le moment.");
+        setNotice(tr('Unable to load statistics at the moment.','Impossible de charger les statistiques pour le moment.'));
       }
     };
 
@@ -247,23 +255,23 @@ const StatistiquesEtablissement = () => {
     try {
       const doc = new jsPDF({ unit: 'pt', format: 'a4' });
       const pageWidth = doc.internal.pageSize.getWidth();
-      const generatedAt = new Date().toLocaleString('fr-FR');
+      const generatedAt = new Date().toLocaleString(language === 'en' ? 'en-US' : 'fr-FR');
 
       doc.setDrawColor(220, 220, 220);
       doc.line(38, 78, pageWidth - 38, 78);
       doc.setTextColor(20, 20, 20);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(22);
-      doc.text('PrediNajah - Rapport Statistiques', 38, 48);
+      doc.text(tr('PrediNajah - Statistics Report', 'PrediNajah - Rapport Statistiques'), 38, 48);
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(11);
-      doc.text(`Etablissement: ${schoolData.schoolName}`, 38, 66);
-      doc.text(`Genere le: ${generatedAt}`, pageWidth - 210, 66);
+      doc.text(`${tr('Institution','Etablissement')}: ${schoolData.schoolName}`, 38, 66);
+      doc.text(`${tr('Generated on','Genere le')}: ${generatedAt}`, pageWidth - 210, 66);
 
       doc.setTextColor(17, 24, 39);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(14);
-      doc.text('Indicateurs cles', 38, 104);
+      doc.text(tr('Key indicators','Indicateurs cles'), 38, 104);
 
       const drawKpi = (x, y, title, value) => {
         doc.setDrawColor(210, 210, 210);
@@ -279,15 +287,15 @@ const StatistiquesEtablissement = () => {
         doc.text(String(value), x + 12, y + 43);
       };
 
-      drawKpi(38, 116, 'Taux de reussite', `${schoolData.performanceRate}%`);
-      drawKpi(306, 116, 'Taux d echec', `${schoolData.failureRate}%`);
-      drawKpi(38, 182, 'Eleves analyses', schoolData.students.analysed);
-      drawKpi(306, 182, 'Admis / Ajournes', `${schoolData.students.admitted} / ${schoolData.students.postponed}`);
+      drawKpi(38, 116, tr('Success rate','Taux de reussite'), `${schoolData.performanceRate}%`);
+      drawKpi(306, 116, tr('Failure rate','Taux d echec'), `${schoolData.failureRate}%`);
+      drawKpi(38, 182, tr('Students analysed','Eleves analyses'), schoolData.students.analysed);
+      drawKpi(306, 182, tr('Admitted / Postponed','Admis / Ajournes'), `${schoolData.students.admitted} / ${schoolData.students.postponed}`);
 
       doc.setTextColor(17, 24, 39);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(14);
-      doc.text('Analyse', 38, 267);
+      doc.text(tr('Analysis','Analyse'), 38, 267);
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(11);
       schoolData.analysis.forEach((line, index) => {
@@ -296,7 +304,7 @@ const StatistiquesEtablissement = () => {
 
       autoTable(doc, {
         startY: 352,
-        head: [['Tranche', 'Nombre d eleves']],
+        head: [[tr('Range','Tranche'), tr('Number of students','Nombre d eleves')]],
         body: schoolData.chartData.map((item) => [String(item.grade), String(item.students)]),
         theme: 'grid',
         styles: {
@@ -319,12 +327,12 @@ const StatistiquesEtablissement = () => {
       doc.setFont('helvetica', 'italic');
       doc.setFontSize(9);
       doc.setTextColor(100, 116, 139);
-      doc.text('Source: PrediNajah | Rapport genere depuis l interface etablissement.', 38, Math.min(finalY, 800));
+      doc.text(tr('Source: PrediNajah | Report generated from the institution interface.', 'Source: PrediNajah | Rapport genere depuis l interface etablissement.'), 38, Math.min(finalY, 800));
 
       const fileName = `rapport_statistiques_${Date.now()}.pdf`;
       doc.save(fileName);
     } catch {
-      alert('Export PDF indisponible pour le moment');
+      alert(tr('PDF export unavailable right now','Export PDF indisponible pour le moment'));
     }
   };
 
@@ -332,7 +340,7 @@ const StatistiquesEtablissement = () => {
     try {
       await exporterRapportExcel();
     } catch {
-      alert('Export Excel indisponible pour le moment');
+      alert(tr('Excel export unavailable right now','Export Excel indisponible pour le moment'));
     }
   };
 
@@ -342,7 +350,7 @@ const StatistiquesEtablissement = () => {
 
         {/* ── Header ── */}
         <header className="statistiques-header">
-          <h1>Statistiques d'établissement</h1>
+          <h1>{tr("Institution statistics", "Statistiques d'établissement")}</h1>
         </header>
 
         <div className="statistiques-content">
@@ -360,7 +368,7 @@ const StatistiquesEtablissement = () => {
 
             {/* Centred badge — sits above the divider line */}
             <div className="performance-badge">
-              Performance globale très bonne
+              {tr('Overall performance very good', 'Performance globale très bonne')}
               <svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="2.5">
                 <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
                 <polyline points="16 7 22 7 22 13" />
@@ -401,7 +409,7 @@ const StatistiquesEtablissement = () => {
                   {schoolData.performanceRate}%
                 </text>
               </svg>
-              <p className="circle-label success-label">Taux de réussite estimé</p>
+              <p className="circle-label success-label">{tr('Estimated success rate','Taux de réussite estimé')}</p>
             </div>
 
             {/* Divider */}
@@ -431,7 +439,7 @@ const StatistiquesEtablissement = () => {
                   {schoolData.failureRate}%
                 </text>
               </svg>
-              <p className="circle-label failure-label">Taux d'échec estimé</p>
+              <p className="circle-label failure-label">{tr('Estimated failure rate', "Taux d'échec estimé")}</p>
             </div>
 
           </div>
@@ -453,9 +461,9 @@ const StatistiquesEtablissement = () => {
               <div className="stat-content">
                 <p className="stat-number">
                   {schoolData.students.analysed}
-                  <span className="stat-unit"> élèves</span>
+                  <span className="stat-unit">{tr(' students',' élèves')}</span>
                 </p>
-                <p className="stat-label">Analysés</p>
+                <p className="stat-label">{tr('Analysed','Analysés')}</p>
               </div>
             </div>
 
@@ -471,9 +479,9 @@ const StatistiquesEtablissement = () => {
               <div className="stat-content">
                 <p className="stat-number">
                   {schoolData.students.admitted}
-                  <span className="stat-unit"> élèves</span>
+                  <span className="stat-unit">{tr(' students',' élèves')}</span>
                 </p>
-                <p className="stat-label">Admis</p>
+                <p className="stat-label">{tr('Admitted','Admis')}</p>
               </div>
             </div>
 
@@ -489,9 +497,9 @@ const StatistiquesEtablissement = () => {
               <div className="stat-content">
                 <p className="stat-number">
                   {schoolData.students.postponed}
-                  <span className="stat-unit"> élèves</span>
+                  <span className="stat-unit">{tr(' students',' élèves')}</span>
                 </p>
-                <p className="stat-label">Ajournés</p>
+                <p className="stat-label">{tr('Postponed','Ajournés')}</p>
               </div>
             </div>
 
@@ -512,7 +520,7 @@ const StatistiquesEtablissement = () => {
                     <circle cx="11" cy="11" r="8" />
                     <line x1="21" y1="21" x2="16.65" y2="16.65" />
                   </svg>
-                  <h3>Analyse</h3>
+                  <h3>{tr('Analysis','Analyse')}</h3>
                 </div>
                 <div className="analysis-list">
                   {schoolData.analysis.map((item, i) => (
@@ -587,7 +595,7 @@ const StatistiquesEtablissement = () => {
                 <line x1="16" y1="17" x2="8" y2="17" />
                 <polyline points="10 9 9 9 8 9" />
               </svg>
-              Exporter PDF
+              {tr('Export PDF','Exporter PDF')}
             </button>
             <button className="btn-excel" onClick={handleExportExcel}>
               <svg className="btn-icon" viewBox="0 0 24 24" fill="none"
@@ -598,7 +606,7 @@ const StatistiquesEtablissement = () => {
                 <line x1="3" y1="15" x2="21" y2="15" />
                 <line x1="9" y1="3" x2="9" y2="21" />
               </svg>
-              Exporter Excel
+              {tr('Export Excel','Exporter Excel')}
             </button>
           </div>
 

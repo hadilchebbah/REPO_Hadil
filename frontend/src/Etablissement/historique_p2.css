@@ -218,7 +218,8 @@
 
 .dataset-filters-grid {
 	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
+	/* Show three filters per row on wide screens */
+	grid-template-columns: repeat(3, minmax(0, 1fr));
 	gap: 18px;
 	padding: 10px 24px 14px;
 }
@@ -483,8 +484,9 @@
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 
+	/* On medium screens, use two columns for filters */
 	.dataset-filters-grid {
-		grid-template-columns: 1fr;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 
 	.dataset-table-head,

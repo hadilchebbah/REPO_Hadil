@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import "./Resulatat_predit.css";
 import { getPredictionsDataset } from "../services/etablissement.service";
+import { useLanguage } from '../i18n/LanguageContext'
 
 const PAGE_SIZE = 10;
 
@@ -22,6 +23,8 @@ export default function ResultatPredit({ selectedDataset, onViewStudentDetails }
   const [isMobileView, setIsMobileView] = useState(() =>
     typeof window !== "undefined" ? window.innerWidth <= 900 : false
   );
+
+  const { language } = useLanguage()
 
   const datasetId = useMemo(
     () => selectedDataset?.dataset_id || selectedDataset?.id_dataset || selectedDataset?.id,
@@ -47,7 +50,7 @@ export default function ResultatPredit({ selectedDataset, onViewStudentDetails }
         setRows([]);
         setTotalRows(0);
         setTotalPages(1);
-        setError(err.message || "Impossible de charger les résultats.");
+        setError(err.message || (language === 'en' ? 'Unable to load results.' : 'Impossible de charger les résultats.'));
       } finally {
         setLoading(false);
       }
@@ -72,7 +75,7 @@ export default function ResultatPredit({ selectedDataset, onViewStudentDetails }
   return (
     <main className="resultat-page">
       <header className="resultat-page__header">
-        <h1>Générer prédictions</h1>
+        <h1>{language === 'en' ? 'Generate Predictions' : 'Générer prédictions'}</h1>
       </header>
 
       <section className="resultat-card">
@@ -83,25 +86,25 @@ export default function ResultatPredit({ selectedDataset, onViewStudentDetails }
             <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
             <polyline points="16 7 22 7 22 13" />
           </svg>
-          Résultat prédit
+          {language === 'en' ? 'Predicted result' : 'Résultat prédit'}
         </h2>
 
         <div className="resultat-table">
           {/* Header */}
           {!isMobileView && (
             <div className="resultat-row resultat-row--head">
-              <span>Nom élève</span>
-              <span>Moyenne trimestre 1</span>
-              <span>Moyenne trimestre 2</span>
-              <span>Moyenne trimestre 3</span>
-              <span>Résultat prévu</span>
-              <span>Statut</span>
+              <span>{language === 'en' ? 'Student name' : 'Nom élève'}</span>
+              <span>{language === 'en' ? 'Term average 1' : 'Moyenne trimestre 1'}</span>
+              <span>{language === 'en' ? 'Term average 2' : 'Moyenne trimestre 2'}</span>
+              <span>{language === 'en' ? 'Term average 3' : 'Moyenne trimestre 3'}</span>
+              <span>{language === 'en' ? 'Predicted result' : 'Résultat prévu'}</span>
+              <span>{language === 'en' ? 'Status' : 'Statut'}</span>
             </div>
           )}
 
           {loading && (
             <div className="resultat-row">
-              <span>Chargement...</span>
+              <span>{language === 'en' ? 'Loading...' : 'Chargement...'}</span>
             </div>
           )}
 
@@ -113,7 +116,7 @@ export default function ResultatPredit({ selectedDataset, onViewStudentDetails }
 
           {!loading && !error && rows.length === 0 && (
             <div className="resultat-row">
-              <span>Aucun résultat trouvé</span>
+              <span>{language === 'en' ? 'No results found' : 'Aucun résultat trouvé'}</span>
             </div>
           )}
 
@@ -148,19 +151,19 @@ export default function ResultatPredit({ selectedDataset, onViewStudentDetails }
 
               <div className="resultat-mobile-metrics">
                 <div className="resultat-mobile-metric">
-                  <span>Moy. T1</span>
+                  <span>{language === 'en' ? 'Avg. T1' : 'Moy. T1'}</span>
                   <strong>{row.moyenne_t1}</strong>
                 </div>
                 <div className="resultat-mobile-metric">
-                  <span>Moy. T2</span>
+                  <span>{language === 'en' ? 'Avg. T2' : 'Moy. T2'}</span>
                   <strong>{row.moyenne_t2}</strong>
                 </div>
                 <div className="resultat-mobile-metric">
-                  <span>Moy. T3</span>
+                  <span>{language === 'en' ? 'Avg. T3' : 'Moy. T3'}</span>
                   <strong>{row.moyenne_t3}</strong>
                 </div>
                 <div className="resultat-mobile-metric resultat-mobile-metric--pred">
-                  <span>Résultat prévu</span>
+                  <span>{language === 'en' ? 'Predicted result' : 'Résultat prévu'}</span>
                   <strong>{row.moyenne_finale_predite}</strong>
                 </div>
               </div>
@@ -183,10 +186,12 @@ export default function ResultatPredit({ selectedDataset, onViewStudentDetails }
         {/* Pagination */}
         <div className="resultat-pagination">
           <span className="pagination-info">
-            Affichage de {totalRows === 0 ? 0 : ((page - 1) * PAGE_SIZE) + 1} à {Math.min(page * PAGE_SIZE, totalRows)} sur {totalRows} élèves
+            {language === 'en'
+              ? `Showing ${totalRows === 0 ? 0 : ((page - 1) * PAGE_SIZE) + 1} to ${Math.min(page * PAGE_SIZE, totalRows)} of ${totalRows} students`
+              : `Affichage de ${totalRows === 0 ? 0 : ((page - 1) * PAGE_SIZE) + 1} à ${Math.min(page * PAGE_SIZE, totalRows)} sur ${totalRows} élèves`}
           </span>
           <span className="pagination-info pagination-info--mobile">
-            Affichage de {shownCount} sur {totalRows} élèves
+            {language === 'en' ? `Showing ${shownCount} of ${totalRows} students` : `Affichage de ${shownCount} sur ${totalRows} élèves`}
           </span>
           <div className="pagination-controls">
             <button
@@ -194,7 +199,7 @@ export default function ResultatPredit({ selectedDataset, onViewStudentDetails }
               disabled={page === 1}
               onClick={() => setPage(p => p - 1)}
             >
-              ← Précédent
+              {language === 'en' ? '← Previous' : '← Précédent'}
             </button>
 
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
@@ -212,7 +217,7 @@ export default function ResultatPredit({ selectedDataset, onViewStudentDetails }
               disabled={page === totalPages}
               onClick={() => setPage(p => p + 1)}
             >
-              Suivant →
+              {language === 'en' ? 'Next →' : 'Suivant →'}
             </button>
           </div>
         </div>

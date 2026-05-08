@@ -1,12 +1,16 @@
 import { useLanguage } from '../i18n/LanguageContext'
+import './LanguageSwitcher.css'
 
 function LanguageSwitcher({ className = '', style, ...rest }) {
   const { language, setLanguage } = useLanguage()
 
+  const hasCustomClass = String(className).trim().length > 0
+  const combinedClass = hasCustomClass ? className : 'language-switcher'
+
   return (
     <button
       type="button"
-      className={className}
+      className={combinedClass}
       style={style}
       onClick={() => setLanguage(language === 'fr' ? 'en' : 'fr')}
       aria-label={language === 'fr' ? 'Switch to English' : 'Passer en français'}

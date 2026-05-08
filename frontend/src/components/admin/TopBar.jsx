@@ -1,4 +1,5 @@
 import { ChevronDown } from "lucide-react";
+import LanguageSwitcher from '../../components/LanguageSwitcher';
 
 export default function TopBar({ adminName = "Admin", adminEmail = "Administrateur@gmail.com" }) {
   return (
@@ -18,21 +19,27 @@ export default function TopBar({ adminName = "Admin", adminEmail = "Administrate
         style={{ height: 40, objectFit: "contain" }}
       />
 
-      {/* Admin info */}
-      <div style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}>
-        <div style={{
-          width: 38, height: 38,
-          background: "#1E40AF",
-          borderRadius: "50%",
-          display: "flex", alignItems: "center", justifyContent: "center",
-        }}>
-          <span style={{ color: "#fff", fontWeight: 700, fontSize: 15 }}>A</span>
+      {/* Right side: admin info + language switcher */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
+          <div style={{
+            width: 38, height: 38,
+            background: "#1E40AF",
+            borderRadius: "50%",
+            display: "flex", alignItems: "center", justifyContent: "center",
+          }}>
+            <span style={{ color: "#fff", fontWeight: 700, fontSize: 15 }}>A</span>
+          </div>
+          <div className="topbar-admin-info">
+            <div style={{ fontSize: 14, fontWeight: 700, color: "#111827" }}>{adminName}</div>
+            <div style={{ fontSize: 12, color: "#6b7280" }}>{adminEmail}</div>
+          </div>
+          <ChevronDown size={14} color="#6b7280" />
         </div>
-        <div className="topbar-admin-info">
-          <div style={{ fontSize: 14, fontWeight: 700, color: "#111827" }}>{adminName}</div>
-          <div style={{ fontSize: 12, color: "#6b7280" }}>{adminEmail}</div>
+
+        <div style={{ marginLeft: 4 }}>
+          <LanguageSwitcher />
         </div>
-        <ChevronDown size={14} color="#6b7280" />
       </div>
 
       <style>{`

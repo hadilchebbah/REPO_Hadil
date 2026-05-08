@@ -162,6 +162,7 @@ function IconSVG({ name, color = "#fff", size = 20 }) {
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function StatistiquesGlobales() {
   const { language } = useLanguage()
+  const tr = (en, fr) => (language === 'en' ? en : fr)
   const [headerVisible, setHeaderVisible] = useState(false);
 
   // ── State données API
@@ -190,7 +191,7 @@ export default function StatistiquesGlobales() {
         const data = await getStatsGlobales();
         setStats(data);
       } catch (err) {
-        setError(err.message || "Erreur lors du chargement des statistiques.");
+        setError(err.message || tr('Error loading statistics.', "Erreur lors du chargement des statistiques."));
       } finally {
         setLoading(false);
       }
@@ -208,16 +209,16 @@ export default function StatistiquesGlobales() {
   const tauxEchec    = totalEleves > 0 ? Math.round((ajournes / totalEleves) * 100) : 0;
 
   const performanceLabel =
-    tauxReussite >= 75 ? "Performance globale très bonne" :
-    tauxReussite >= 50 ? "Performance globale correcte"   :
-                         "Performance globale à améliorer";
+    tauxReussite >= 75 ? tr('Excellent overall performance', 'Performance globale très bonne') :
+    tauxReussite >= 50 ? tr('Good overall performance', 'Performance globale correcte')   :
+               tr('Overall performance needs improvement', 'Performance globale à améliorer');
 
   const analyseItems = [
     admis > ajournes
-      ? "La majorité des élèves analysés sont admis"
-      : "Plus d'élèves ajournés qu'admis — attention requise",
-    tauxReussite >= 75 ? "Taux de réussite élevé" : "Taux de réussite à améliorer",
-    tauxReussite >= 50 ? "Tendance globale : positive" : "Tendance globale : à surveiller",
+      ? tr('Most analyzed students are admitted', 'La majorité des élèves analysés sont admis')
+      : tr('More students failed than passed — attention required', "Plus d'élèves ajournés qu'admis — attention requise"),
+    tauxReussite >= 75 ? tr('High success rate', 'Taux de réussite élevé') : tr('Success rate needs improvement', 'Taux de réussite à améliorer'),
+    tauxReussite >= 50 ? tr('Overall trend: positive', 'Tendance globale : positive') : tr('Overall trend: needs monitoring', 'Tendance globale : à surveiller'),
   ];
 
   // ── Handlers export
@@ -227,7 +228,7 @@ export default function StatistiquesGlobales() {
       setExportError(null);
       await exporterRapportPdf();
     } catch (err) {
-      setExportError(err.message || "Erreur export PDF");
+      setExportError(err.message || tr('PDF export error', 'Erreur export PDF'));
     } finally {
       setExportingPdf(false);
     }
@@ -239,7 +240,7 @@ export default function StatistiquesGlobales() {
       setExportError(null);
       await exporterRapportExcel();
     } catch (err) {
-      setExportError(err.message || "Erreur export Excel");
+      setExportError(err.message || tr('Excel export error', 'Erreur export Excel'));
     } finally {
       setExportingExcel(false);
     }
@@ -249,8 +250,8 @@ export default function StatistiquesGlobales() {
   if (loading) return (
     <div style={{ ...styles.page, display: "flex", alignItems: "center", justifyContent: "center" }}>
       <div style={{ textAlign: "center", color: "#1563E0" }}>
-        <div style={{ fontSize: 18, fontWeight: 600, marginBottom: 8 }}>Chargement des statistiques…</div>
-        <div style={{ fontSize: 13, color: "#94A3B8" }}>Connexion au serveur en cours</div>
+        <div style={{ fontSize: 18, fontWeight: 600, marginBottom: 8 }}>{tr('Loading statistics…', 'Chargement des statistiques…')}</div>
+        <div style={{ fontSize: 13, color: "#94A3B8" }}>{tr('Connecting to server', 'Connexion au serveur en cours')}</div>
       </div>
     </div>
   );
@@ -258,7 +259,7 @@ export default function StatistiquesGlobales() {
   if (error) return (
     <div style={{ ...styles.page, display: "flex", alignItems: "center", justifyContent: "center" }}>
       <div style={{ textAlign: "center", color: "#EF4444", background: "#FEF2F2", padding: "24px 32px", borderRadius: 14, border: "1px solid #FECACA" }}>
-        <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 6 }}>❌ Erreur</div>
+        <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 6 }}>{tr('❌ Error', '❌ Erreur')}</div>
         <div style={{ fontSize: 13 }}>{error}</div>
       </div>
     </div>
@@ -273,13 +274,13 @@ export default function StatistiquesGlobales() {
         transform: headerVisible ? "translateY(0)" : "translateY(-12px)",
         transition: "opacity 0.5s ease, transform 0.5s ease",
       }}>
-        Statistiques globales
+        {tr('Global statistics', 'Statistiques globales')}
       </h1>
 
       {/* ── Top donut card ───────────────────────────────────────────── */}
       <div className="stats-donut-card" style={styles.donutCard}>
         <div style={styles.performanceLabel}>
-          <span>{performanceLabel}</span>
+            <span>{performanceLabel}</span>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style={{ marginLeft: 6 }}>
             <polyline points="3,17 9,11 13,15 21,7" stroke="#22C55E" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
             <polyline points="15,7 21,7 21,13" stroke="#22C55E" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -295,7 +296,7 @@ export default function StatistiquesGlobales() {
                 <span style={{ ...styles.donutPct, color: "#22C55E" }}>{tauxReussite}%</span>
               </div>
             </div>
-            <span style={{ ...styles.donutLabel, color: "#1563E0" }}>Taux de réussite estimé</span>
+            <span style={{ ...styles.donutLabel, color: "#1563E0" }}>{tr('Estimated success rate', 'Taux de réussite estimé')}</span>
           </div>
 
           <div className="stats-donut-divider" style={styles.donutDivider} />
@@ -308,17 +309,17 @@ export default function StatistiquesGlobales() {
                 <span style={{ ...styles.donutPct, color: "#FB923C" }}>{tauxEchec}%</span>
               </div>
             </div>
-            <span style={{ ...styles.donutLabel, color: "#1563E0" }}>Taux d'échec estimé</span>
+            <span style={{ ...styles.donutLabel, color: "#1563E0" }}>{tr('Estimated failure rate', "Taux d'échec estimé")}</span>
           </div>
         </div>
       </div>
 
       {/* ── Stats grid 2x2 ───────────────────────────────────────────── */}
       <div className="stats-grid" style={styles.statsGrid}>
-        <StatCard icon="building"      value={`${totalEtablissements} établissement${totalEtablissements > 1 ? "s" : ""}`} label="Enregistrés" iconBg="#6366F120" iconColor="#6366F1" delay={100}/>
-        <StatCard icon="graduate"      value={`${totalEleves} élève${totalEleves > 1 ? "s" : ""}`}                         label="Analysés"    iconBg="#D97706"     iconColor="#fff"    delay={200}/>
-        <StatCard icon="trending-up"   value={`${admis} élève${admis > 1 ? "s" : ""}`}                                     label="Admis"       iconBg="#22C55E"     iconColor="#fff"    delay={300}/>
-        <StatCard icon="trending-down" value={`${ajournes} élève${ajournes > 1 ? "s" : ""}`}                               label="Ajournés"    iconBg="#EF4444"     iconColor="#fff"    delay={400}/>
+        <StatCard icon="building"      value={`${totalEtablissements} ${tr('institution', 'établissement')}${totalEtablissements > 1 ? tr('s', 's') : ""}`} label={tr('Registered', 'Enregistrés')} iconBg="#6366F120" iconColor="#6366F1" delay={100}/>
+        <StatCard icon="graduate"      value={`${totalEleves} ${tr('student', 'élève')}${totalEleves > 1 ? tr('s', 's') : ""}`}                         label={tr('Analyzed', 'Analysés')}    iconBg="#D97706"     iconColor="#fff"    delay={200}/>
+        <StatCard icon="trending-up"   value={`${admis} ${tr('student', 'élève')}${admis > 1 ? tr('s', 's') : ""}`}                                     label={tr('Admitted', 'Admis')}       iconBg="#22C55E"     iconColor="#fff"    delay={300}/>
+        <StatCard icon="trending-down" value={`${ajournes} ${tr('student', 'élève')}${ajournes > 1 ? tr('s', 's') : ""}`}                               label={tr('Failed', 'Ajournés')}    iconBg="#EF4444"     iconColor="#fff"    delay={400}/>
       </div>
 
       {/* ── Analysis + Chart ─────────────────────────────────────────── */}
@@ -326,7 +327,7 @@ export default function StatistiquesGlobales() {
         <div style={styles.analysisLeft}>
           <div style={styles.analysisTitle}>
             <IconSVG name="search" color="#1563E0" size={18} />
-            <span style={{ color: "#1563E0", fontWeight: 700, fontSize: 16, marginLeft: 8 }}>Analyse</span>
+            <span style={{ color: "#1563E0", fontWeight: 700, fontSize: 16, marginLeft: 8 }}>{tr('Analysis', 'Analyse')}</span>
           </div>
           <ul style={styles.analysisList}>
             {analyseItems.map((item, i) => (
@@ -353,11 +354,11 @@ export default function StatistiquesGlobales() {
       <div className="stats-export-row" style={styles.exportRow}>
         <button style={{ ...styles.btnPdf, opacity: exportingPdf ? 0.6 : 1 }} onClick={handleExportPdf} disabled={exportingPdf}>
           <IconSVG name="pdf" color="#EF4444" size={22} />
-          <span>{exportingPdf ? "Export en cours…" : "Exporter PDF"}</span>
+          <span>{exportingPdf ? tr('Exporting…', 'Export en cours…') : tr('Export PDF', 'Exporter PDF')}</span>
         </button>
         <button style={{ ...styles.btnExcel, opacity: exportingExcel ? 0.6 : 1 }} onClick={handleExportExcel} disabled={exportingExcel}>
           <IconSVG name="excel" color="#16A34A" size={22} />
-          <span>{exportingExcel ? "Export en cours…" : "Exporter Excel"}</span>
+          <span>{exportingExcel ? tr('Exporting…', 'Export en cours…') : tr('Export Excel', 'Exporter Excel')}</span>
         </button>
       </div>
 

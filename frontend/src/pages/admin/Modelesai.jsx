@@ -48,49 +48,49 @@ const IconCatBoost = ({ color = "#EC4899", size = 22 }) => (
 );
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Données statiques UI (précision, complexité etc. non fournies par le backend)
-const MODELS_META = {
-  linear_regression: {
-    name: "Linear Regression", IconComponent: IconLinearRegression, iconColor: "#4F8EF7",
-    description: "Modèle linéaire simple et interprétable",
-    precision: "92.1%", complexity: "Faible", vitesse: "Très rapide", inference: "0.12s", distImage: distLinear,
-  },
-  random_forest: {
-    name: "Random Forest", IconComponent: IconRandomForest, iconColor: "#22C55E",
-    description: "Ensemble d'arbres pour prédictions robustes",
-    precision: "89.34%", complexity: "Moyenne", vitesse: "Rapide", inference: "0.28s", distImage: distRandom,
-  },
-  xgboost: {
-    name: "XGBoost", IconComponent: IconXGBoost, iconColor: "#A855F7",
-    description: "Gradient Boosting haute performance",
-    precision: "91.07%", complexity: "Élevée", vitesse: "Rapide", inference: "0.35s", distImage: distXgboost,
-  },
-  lightgbm: {
-    name: "LightBGM", IconComponent: IconLightGBM, iconColor: "#F59E0B",
-    description: "Rapide et efficace pour les grandes données",
-    precision: "90.18%", complexity: "Moyenne", vitesse: "Très rapide", inference: "0.09s", distImage: distLightbgm,
-  },
-  catboost: {
-    name: "CatBoost", IconComponent: IconCatBoost, iconColor: "#EC4899",
-    description: "Excellent pour données catégorielles",
-    precision: "96.7%", complexity: "Moyenne", vitesse: "Rapide", inference: "0.31s", distImage: distCatboost,
-  },
-};
-
-const COMPARISON_TABS = [
-  { id: "rmse", label: "RMSE (Erreur Quadratique Moyenne)", image: compareRmse, title: "RMSE (Erreur Quadratique Moyenne Racine) :", description: "Mesure l'ampleur moyenne des erreurs de prédiction en donnant plus d'importance aux grandes erreurs", badge: "plus elle est faible, mieux c'est.", badgeColor: "#22C55E", chartLeft: true },
-  { id: "r2",   label: "R² (coefficient de détermination)", image: compareR2,   title: "R² (coefficient de détermination) :", description: "Indique dans quelle mesure le modèle explique les données observées. Plus sa valeur est proche de 1, meilleures sont les prédictions.", badge: "plus elle est proche de 1, mieux c'est.", badgeColor: "#22C55E", chartLeft: false },
-  { id: "mae",  label: "MAE (Erreur Absolue Moyenne)",      image: compareMae,  title: "MAE (Erreur Absolue Moyenne) :", description: "Mesure la différence moyenne entre les valeurs prédites et les valeurs réelles de manière simple et facile à comprendre", badge: "plus elle est faible, mieux c'est.", badgeColor: "#22C55E", chartLeft: true },
-];
-
 export default function ModelesAI() {
   const { language } = useLanguage()
+  const tr = (en, fr) => (language === 'en' ? en : fr)
   const [activeModelId, setActiveModelId]   = useState(null);   // version_id du modèle actif
   const [modeles, setModeles]               = useState([]);      // liste depuis l'API
   const [loading, setLoading]               = useState(true);
   const [error, setError]                   = useState(null);
   const [activating, setActivating]         = useState(null);    // version_id en cours d'activation
   const [activeComparison, setActiveComparison] = useState("rmse");
+
+  const modelsMeta = {
+    linear_regression: {
+      name: "Linear Regression", IconComponent: IconLinearRegression, iconColor: "#4F8EF7",
+      description: tr("Simple, interpretable linear model", "Modèle linéaire simple et interprétable"),
+      precision: "92.1%", complexity: tr("Low", "Faible"), vitesse: tr("Very fast", "Très rapide"), inference: "0.12s", distImage: distLinear,
+    },
+    random_forest: {
+      name: "Random Forest", IconComponent: IconRandomForest, iconColor: "#22C55E",
+      description: tr("Ensemble of trees for robust predictions", "Ensemble d'arbres pour prédictions robustes"),
+      precision: "89.34%", complexity: tr("Medium", "Moyenne"), vitesse: tr("Fast", "Rapide"), inference: "0.28s", distImage: distRandom,
+    },
+    xgboost: {
+      name: "XGBoost", IconComponent: IconXGBoost, iconColor: "#A855F7",
+      description: tr("High-performance gradient boosting", "Gradient Boosting haute performance"),
+      precision: "91.07%", complexity: tr("High", "Élevée"), vitesse: tr("Fast", "Rapide"), inference: "0.35s", distImage: distXgboost,
+    },
+    lightgbm: {
+      name: "LightBGM", IconComponent: IconLightGBM, iconColor: "#F59E0B",
+      description: tr("Fast and efficient on large datasets", "Rapide et efficace pour les grandes données"),
+      precision: "90.18%", complexity: tr("Medium", "Moyenne"), vitesse: tr("Very fast", "Très rapide"), inference: "0.09s", distImage: distLightbgm,
+    },
+    catboost: {
+      name: "CatBoost", IconComponent: IconCatBoost, iconColor: "#EC4899",
+      description: tr("Excellent for categorical data", "Excellent pour données catégorielles"),
+      precision: "96.7%", complexity: tr("Medium", "Moyenne"), vitesse: tr("Fast", "Rapide"), inference: "0.31s", distImage: distCatboost,
+    },
+  };
+
+  const comparisonTabs = [
+    { id: "rmse", label: tr("RMSE (Root Mean Squared Error)", "RMSE (Erreur Quadratique Moyenne)"), image: compareRmse, title: tr("RMSE (Root Mean Squared Error):", "RMSE (Erreur Quadratique Moyenne Racine) :"), description: tr("Measures the average size of prediction errors, giving more weight to large errors", "Mesure l'ampleur moyenne des erreurs de prédiction en donnant plus d'importance aux grandes erreurs"), badge: tr("the lower it is, the better", "plus elle est faible, mieux c'est."), badgeColor: "#22C55E", chartLeft: true },
+    { id: "r2",   label: tr("R² (coefficient of determination)", "R² (coefficient de détermination)"), image: compareR2,   title: tr("R² (coefficient of determination):", "R² (coefficient de détermination) :"), description: tr("Shows how well the model explains the observed data. The closer it is to 1, the better the predictions.", "Indique dans quelle mesure le modèle explique les données observées. Plus sa valeur est proche de 1, meilleures sont les prédictions."), badge: tr("the closer it is to 1, the better", "plus elle est proche de 1, mieux c'est."), badgeColor: "#22C55E", chartLeft: false },
+    { id: "mae",  label: tr("MAE (Mean Absolute Error)", "MAE (Erreur Absolue Moyenne)"),      image: compareMae,  title: tr("MAE (Mean Absolute Error):", "MAE (Erreur Absolue Moyenne) :"), description: tr("Measures the average difference between predicted and actual values in a simple, easy-to-understand way", "Mesure la différence moyenne entre les valeurs prédites et les valeurs réelles de manière simple et facile à comprendre"), badge: tr("the lower it is, the better", "plus elle est faible, mieux c'est."), badgeColor: "#22C55E", chartLeft: true },
+  ];
 
   // ─── Chargement initial ──────────────────────────────────────────────────
   useEffect(() => {
@@ -104,7 +104,7 @@ export default function ModelesAI() {
         if (actif) setActiveModelId(actif.version_id);
         else if (data?.length) setActiveModelId(data[0].version_id);
       } catch (err) {
-        setError(err.message || 'Erreur chargement modèles');
+        setError(err.message || tr('Error loading models', 'Erreur chargement modèles'));
       } finally {
         setLoading(false);
       }
@@ -123,7 +123,7 @@ export default function ModelesAI() {
       // Mettre à jour statut localement
       setModeles(prev => prev.map(m => ({ ...m, statut: m.version_id === version_id ? 'actif' : 'archivé' })));
     } catch (err) {
-      alert(err.message || 'Erreur lors de l\'activation');
+      alert(err.message || tr('Error while activating', 'Erreur lors de l\'activation'));
     } finally {
       setActivating(null);
     }
@@ -132,19 +132,19 @@ export default function ModelesAI() {
   // ─── Fusion API + meta UI ────────────────────────────────────────────────
   // On garde l'ordre défini dans MODELS_META, on n'affiche que les modèles
   // retournés par l'API (avec fallback sur tous si API vide)
-  const modelsToShow = Object.keys(MODELS_META)
+  const modelsToShow = Object.keys(modelsMeta)
     .filter(vid => modeles.length === 0 || modeles.some(m => m.version_id === vid))
-    .map(vid => ({ id: vid, ...MODELS_META[vid] }));
+    .map(vid => ({ id: vid, ...modelsMeta[vid] }));
 
-  const currentMeta  = MODELS_META[activeModelId] || Object.values(MODELS_META)[0];
-  const currentComparison = COMPARISON_TABS.find(t => t.id === activeComparison);
+  const currentMeta  = modelsMeta[activeModelId] || Object.values(modelsMeta)[0];
+  const currentComparison = comparisonTabs.find(t => t.id === activeComparison);
   const topRow    = modelsToShow.slice(0, 3);
   const bottomRow = modelsToShow.slice(3);
 
   // ─── Rendu ───────────────────────────────────────────────────────────────
   if (loading) return (
     <div style={{ padding: 60, textAlign: 'center', fontFamily: "'Segoe UI', sans-serif", color: '#64748B' }}>
-      Chargement des modèles...
+      {tr('Loading models...', 'Chargement des modèles...')}
     </div>
   );
 
@@ -153,7 +153,7 @@ export default function ModelesAI() {
       <p style={{ color: '#ef4444', marginBottom: 16 }}>{error}</p>
       <button onClick={() => window.location.reload()}
         style={{ padding: '8px 20px', borderRadius: 8, border: 'none', background: '#1563E0', color: '#fff', cursor: 'pointer', fontWeight: 600 }}>
-        Réessayer
+        {tr('Retry', 'Réessayer')}
       </button>
     </div>
   );
@@ -162,15 +162,15 @@ export default function ModelesAI() {
     <div className="ai-page" style={styles.page}>
       {/* ── Header ──────────────────────────────────────────────────────── */}
       <div style={styles.header}>
-        <h1 style={styles.pageTitle}>Gestion des Modèles AI</h1>
-        <p style={styles.pageSubtitle}>Suivre et gérer les modèles de prédiction utilisés par l'équipe</p>
+        <h1 style={styles.pageTitle}>{tr('AI Model Management', 'Gestion des Modèles AI')}</h1>
+        <p style={styles.pageSubtitle}>{tr("Track and manage the prediction models used by the team", "Suivre et gérer les modèles de prédiction utilisés par l'équipe")}</p>
       </div>
 
       {/* ── Modèle Actuel ───────────────────────────────────────────────── */}
       {currentMeta && (
         <div className="ai-current-card" style={styles.currentModelCard}>
           <div style={styles.currentModelLeft}>
-            <span style={styles.currentModelLabel}>Modèle actuel</span>
+            <span style={styles.currentModelLabel}>{tr('Current model', 'Modèle actuel')}</span>
             <div style={styles.currentModelNameRow}>
               <h2 style={styles.currentModelName}>{currentMeta.name}</h2>
               <span style={styles.activeBadge}>✔ Actif</span>
@@ -179,17 +179,17 @@ export default function ModelesAI() {
           </div>
           <div style={styles.currentModelCenter}>
             <div style={styles.statBox}>
-              <span style={styles.statLabel}>Accuracy</span>
+              <span style={styles.statLabel}>{tr('Accuracy', 'Accuracy')}</span>
               <span style={styles.statValue}>{currentMeta.precision}</span>
             </div>
             <div style={styles.statDivider} />
             <div style={styles.statBox}>
-              <span style={styles.statLabel}>Temps d'inférence</span>
+              <span style={styles.statLabel}>{tr('Inference time', "Temps d'inférence")}</span>
               <span style={styles.statValue}><span style={styles.statArrow}>↑</span> {currentMeta.inference}</span>
             </div>
           </div>
           <div style={styles.currentModelRight}>
-            <span style={styles.chartLabel}>Distribution des Résidus</span>
+            <span style={styles.chartLabel}>{tr('Residual distribution', 'Distribution des Résidus')}</span>
             <img src={currentMeta.distImage} alt={`Distribution - ${currentMeta.name}`} style={styles.distChart}/>
           </div>
         </div>
@@ -197,35 +197,35 @@ export default function ModelesAI() {
 
       {/* ── Liste des modèles ────────────────────────────────────────────── */}
       <div style={styles.section}>
-        <h2 style={styles.sectionTitle}>Liste des modèles disponibles</h2>
-        <p style={styles.sectionSubtitle}>Comparer les performances entre différents modèles pour sélectionner le meilleur choix.</p>
+        <h2 style={styles.sectionTitle}>{tr('Available models', 'Liste des modèles disponibles')}</h2>
+        <p style={styles.sectionSubtitle}>{tr('Compare performance across models to choose the best one.', 'Comparer les performances entre différents modèles pour sélectionner le meilleur choix.')}</p>
 
         <div className="ai-models-grid-top" style={styles.modelsGridTop}>
           {topRow.map(model => (
             <ModelCard key={model.id} model={model} isActive={model.id === activeModelId}
-              onActivate={handleActivate} activating={activating === model.id}/>
+              onActivate={handleActivate} activating={activating === model.id} tr={tr}/>
           ))}
         </div>
         <div className="ai-models-grid-bottom" style={styles.modelsGridBottom}>
           {bottomRow.map(model => (
             <div key={model.id} style={styles.modelsGridBottomItem}>
               <ModelCard model={model} isActive={model.id === activeModelId}
-                onActivate={handleActivate} activating={activating === model.id}/>
+                onActivate={handleActivate} activating={activating === model.id} tr={tr}/>
             </div>
           ))}
         </div>
 
         <div style={styles.hint}>
           <span style={styles.hintIcon}>ℹ</span>
-          <span style={styles.hintText}>Sélectionnez un modèle et cliquez sur activer pour le mettre en production</span>
+          <span style={styles.hintText}>{tr('Select a model and click activate to put it into production', 'Sélectionnez un modèle et cliquez sur activer pour le mettre en production')}</span>
         </div>
       </div>
 
       {/* ── Comparaison ─────────────────────────────────────────────────── */}
       <div style={styles.section}>
-        <h2 style={styles.sectionTitle}>Comparaison entre les modèles disponibles</h2>
+        <h2 style={styles.sectionTitle}>{tr('Comparison between available models', 'Comparaison entre les modèles disponibles')}</h2>
         <div style={styles.tabsRow}>
-          {COMPARISON_TABS.map(tab => (
+          {comparisonTabs.map(tab => (
             <button key={tab.id} onClick={() => setActiveComparison(tab.id)}
               style={{ ...styles.tabBtn, ...(activeComparison === tab.id ? styles.tabBtnActive : {}) }}>
               {tab.label}
@@ -252,7 +252,7 @@ export default function ModelesAI() {
       <div style={styles.conseil}>
         <span style={styles.hintIcon}>ℹ</span>
         <span style={styles.hintText}>
-          <strong>Conseil !</strong> Le modèle CatBoost donne souvent les meilleurs résultats sur les données éducatives qui contiennent beaucoup de catégories
+          <strong>{tr('Tip!', 'Conseil !')}</strong> {tr('CatBoost often gives the best results on educational data with many categories', 'Le modèle CatBoost donne souvent les meilleurs résultats sur les données éducatives qui contiennent beaucoup de catégories')}
         </span>
       </div>
 
@@ -296,7 +296,7 @@ export default function ModelesAI() {
 }
 
 // ─── ModelCard ────────────────────────────────────────────────────────────────
-function ModelCard({ model, isActive, onActivate, activating }) {
+function ModelCard({ model, isActive, onActivate, activating, tr }) {
   const { IconComponent, iconColor } = model;
   return (
     <div style={{ ...styles.modelCard, ...(isActive ? styles.modelCardActive : {}) }}>
@@ -307,31 +307,31 @@ function ModelCard({ model, isActive, onActivate, activating }) {
         <div style={styles.modelCardHeaderText}>
           <div style={styles.modelCardNameRow}>
             <span style={styles.modelCardName}>{model.name}</span>
-            {isActive && <span style={styles.modelCardBadge}>ACTIF</span>}
+            {isActive && <span style={styles.modelCardBadge}>{tr('ACTIVE', 'ACTIF')}</span>}
           </div>
           <p style={styles.modelCardDesc}>{model.description}</p>
         </div>
       </div>
       <div style={styles.modelMetrics}>
         <div style={styles.metricItem}>
-          <span style={styles.metricLabel}>Précision</span>
+          <span style={styles.metricLabel}>{tr('Precision', 'Précision')}</span>
           <span style={styles.metricValue}>{model.precision}</span>
         </div>
         <div style={styles.metricItem}>
-          <span style={styles.metricLabel}>Complexité</span>
+          <span style={styles.metricLabel}>{tr('Complexity', 'Complexité')}</span>
           <span style={styles.metricValue}>{model.complexity}</span>
         </div>
         <div style={styles.metricItem}>
-          <span style={styles.metricLabel}>Vitesse</span>
+          <span style={styles.metricLabel}>{tr('Speed', 'Vitesse')}</span>
           <span style={styles.metricValue}>{model.vitesse}</span>
         </div>
       </div>
       {isActive ? (
-        <button style={styles.btnActive} disabled>✓ Modèle actif</button>
+        <button style={styles.btnActive} disabled>{tr('✓ Active model', '✓ Modèle actif')}</button>
       ) : (
         <button style={{ ...styles.btnActivate, opacity: activating ? 0.7 : 1, cursor: activating ? 'not-allowed' : 'pointer' }}
           onClick={() => onActivate(model.id)} disabled={!!activating}>
-          {activating ? 'Activation...' : 'Activer ce modèle'}
+          {activating ? tr('Activating...', 'Activation...') : tr('Activate this model', 'Activer ce modèle')}
         </button>
       )}
     </div>

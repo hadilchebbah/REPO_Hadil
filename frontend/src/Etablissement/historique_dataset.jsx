@@ -1,10 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import "./historique_p2.css";
+import { useLanguage } from "../i18n/LanguageContext";
 import { getPredictionsDataset } from "../services/etablissement.service";
 
 const ROWS_PER_PAGE = 10;
 
 export default function HistoriqueDataset({ onBack, onViewStudentDetails, selectedDataset }) {
+	const { language } = useLanguage();
+	const tr = (en, fr) => (language === 'en' ? en : fr)
 	const [filters, setFilters] = useState({
 		name: "",
 		prediction: "",
@@ -26,23 +29,23 @@ export default function HistoriqueDataset({ onBack, onViewStudentDetails, select
 
 	const formatStatus = (value) => {
 		const status = String(value || "").trim();
-		if (!status) return "En cours";
+		if (!status) return tr("In progress", "En cours");
 		const lower = status.toLowerCase();
-		if (lower.includes("admis") || lower.includes("admi")) return "Admis";
-		if (lower.includes("ajourn") || lower.includes("echec") || lower.includes("échou")) return "Ajourné";
-		if (lower.includes("cours") || lower.includes("attente")) return "En cours";
-		if (lower.includes("erreur")) return "Erreur";
+		if (lower.includes("admis") || lower.includes("admi")) return tr("Admitted", "Admis");
+		if (lower.includes("ajourn") || lower.includes("echec") || lower.includes("échou")) return tr("Failed", "Ajourné");
+		if (lower.includes("cours") || lower.includes("attente")) return tr("In progress", "En cours");
+		if (lower.includes("erreur")) return tr("Error", "Erreur");
 		return status;
 	};
 
 	const statusClass = (status) => {
-		if (status === "Admis") return "status--success";
-		if (status === "Ajourné" || status === "Erreur") return "status--error";
+		if (status === tr("Admitted", "Admis")) return "status--success";
+		if (status === tr("Failed", "Ajourné") || status === tr("Error", "Erreur")) return "status--error";
 		return "status--pending";
 	};
 
 	const renderStatusIcon = (status) => {
-		if (status === "Admis") {
+		if (status === tr("Admitted", "Admis")) {
 			return (
 				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
 					<path d="M20 6L9 17l-5-5" />
@@ -50,7 +53,7 @@ export default function HistoriqueDataset({ onBack, onViewStudentDetails, select
 			);
 		}
 
-		if (status === "Ajourné" || status === "Erreur") {
+		if (status === tr("Failed", "Ajourné") || status === tr("Error", "Erreur")) {
 			return (
 				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
 					<circle cx="12" cy="12" r="10" />
@@ -147,14 +150,14 @@ export default function HistoriqueDataset({ onBack, onViewStudentDetails, select
 		const fileName = summaryDataset?.nom_fichier || selectedDataset?.fileName || "—";
 		const format = summaryDataset?.format_fichier || selectedDataset?.format || "—";
 		const importedAt = summaryDataset?.date_importation
-			? new Date(summaryDataset.date_importation).toLocaleDateString('fr-FR')
+			? new Date(summaryDataset.date_importation).toLocaleDateString(language === 'en' ? 'en-GB' : 'fr-FR')
 			: (selectedDataset?.importedAt || "—");
 		const studentCount = summaryDataset?.nombre_eleves ?? selectedDataset?.students ?? totalRows;
 
 		return [
 			{
 				id: 1,
-				label: "Nom de fichier",
+				label: tr("File name", "Nom de fichier"),
 				value: fileName,
 				tone: "blue",
 				icon: (
@@ -178,7 +181,7 @@ export default function HistoriqueDataset({ onBack, onViewStudentDetails, select
 			},
 			{
 				id: 3,
-				label: "Date d'importation",
+				label: tr("Import date", "Date d'importation"),
 				value: importedAt,
 				tone: "green",
 				icon: (
@@ -192,7 +195,7 @@ export default function HistoriqueDataset({ onBack, onViewStudentDetails, select
 			},
 			{
 				id: 4,
-				label: "Nombre d'élèves",
+				label: tr("Number of students", "Nombre d'élèves"),
 				value: String(studentCount),
 				tone: "indigo",
 				icon: (
@@ -217,8 +220,8 @@ export default function HistoriqueDataset({ onBack, onViewStudentDetails, select
 						</svg>
 					</button>
 					<div>
-						<h1>Information du dataset</h1>
-						<p>Analyse complète des prédictions</p>
+							<h1>{tr('Dataset information', 'Information du dataset')}</h1>
+							<p>{tr('Complete prediction analysis', 'Analyse complète des prédictions')}</p>
 					</div>
 				</div>
 
@@ -237,71 +240,71 @@ export default function HistoriqueDataset({ onBack, onViewStudentDetails, select
 				<section className="dataset-filters-card">
 					<div className="dataset-filters-card__header">
 						<div>
-							<h2>Filtres de recherche</h2>
-							<span>Affinez votre recherche</span>
+							<h2>{tr('Search filters', 'Filtres de recherche')}</h2>
+							<span>{tr('Refine your search', 'Affinez votre recherche')}</span>
 						</div>
 						<button className="reset-button" type="button" onClick={handleResetFilters}>
 							<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
 								<polyline points="23 4 23 10 17 10" />
 								<path d="M20.49 15A9 9 0 1 1 23 10" />
 							</svg>
-							Réinitialiser
+							{tr('Reset', 'Réinitialiser')}
 						</button>
 					</div>
 
 					<div className="dataset-filters-grid">
 						<label className="dataset-filter-field">
-							<span className="dataset-filter-field__label">Nom complet</span>
+							<span className="dataset-filter-field__label">{tr('Full name', 'Nom complet')}</span>
 							<div className="dataset-filter-field__input-wrap">
 								<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
 									<circle cx="11" cy="11" r="8" />
 									<path d="m21 21-4.35-4.35" />
 								</svg>
-								<input type="text" name="name" value={filters.name} onChange={handleFilterChange} placeholder="Rechercher un élève..." />
+								<input type="text" name="name" value={filters.name} onChange={handleFilterChange} placeholder={tr('Search for a student...', 'Rechercher un élève...')} />
 							</div>
 						</label>
 
 						<label className="dataset-filter-field">
-							<span className="dataset-filter-field__label">Moyenne prédite</span>
-							<input type="text" name="prediction" value={filters.prediction} onChange={handleFilterChange} placeholder="Ex: 12.0" />
+							<span className="dataset-filter-field__label">{tr('Predicted average', 'Moyenne prédite')}</span>
+							<input type="text" name="prediction" value={filters.prediction} onChange={handleFilterChange} placeholder={tr('Ex: 12.0', 'Ex: 12.0')} />
 						</label>
 
 						<label className="dataset-filter-field">
-							<span className="dataset-filter-field__label">Status</span>
+							<span className="dataset-filter-field__label">{tr('Status', 'Status')}</span>
 							<select name="status" value={filters.status} onChange={handleFilterChange}>
-								<option value="">Tous</option>
-								<option value="Admis">Admis</option>
-								<option value="Ajourné">Ajourné</option>
-								<option value="En cours">En cours</option>
+								<option value="">{tr('All', 'Tous')}</option>
+								<option value={tr('Admitted', 'Admis')}>{tr('Admitted', 'Admis')}</option>
+								<option value={tr('Failed', 'Ajourné')}>{tr('Failed', 'Ajourné')}</option>
+								<option value={tr('In progress', 'En cours')}>{tr('In progress', 'En cours')}</option>
 							</select>
 						</label>
 					</div>
 				</section>
 
 				<section className="dataset-table-card" ref={tableRef}>
-					{loading && <p style={{ padding: '14px 12px' }}>Chargement des résultats...</p>}
+					{loading && <p style={{ padding: '14px 12px' }}>{tr('Loading results...', 'Chargement des résultats...')}</p>}
 					{error && <p style={{ color: '#dc2626', padding: '14px 12px' }}>{error}</p>}
 
 					{/* ── TABLE HEADER ── */}
 					<div className="dataset-table-head">
 						{isMobileView ? (
 							<>
-								<span>Nom complet</span>
+								<span>{tr('Full name', 'Nom complet')}</span>
 								<span>T1</span>
 								<span>T2</span>
 								<span>T3</span>
-								<span>Préd.</span>
-								<span>Status</span>
-								<span>Action</span>
+								<span>{tr('Pred.', 'Préd.')}</span>
+								<span>{tr('Status', 'Status')}</span>
+								<span>{tr('Action', 'Action')}</span>
 							</>
 						) : (
 							<>
-								<span>Nom complet</span>
-								<span>Moyenne T1</span>
-								<span>Moyenne T2</span>
-								<span>Moyenne T3</span>
-								<span>résultat de prédiction</span>
-								<span>Action</span>
+								<span>{tr('Full name', 'Nom complet')}</span>
+								<span>{tr('Average T1', 'Moyenne T1')}</span>
+								<span>{tr('Average T2', 'Moyenne T2')}</span>
+								<span>{tr('Average T3', 'Moyenne T3')}</span>
+								<span>{tr('Prediction result', 'résultat de prédiction')}</span>
+								<span>{tr('Action', 'Action')}</span>
 							</>
 						)}
 					</div>
@@ -309,7 +312,7 @@ export default function HistoriqueDataset({ onBack, onViewStudentDetails, select
 					<div className="dataset-table-body">
 						{!loading && visibleRows.length === 0 && (
 							<div className="dataset-table-row">
-								<span className="dataset-name">Aucun résultat trouvé</span>
+								<span className="dataset-name">{tr('No results found', 'Aucun résultat trouvé')}</span>
 							</div>
 						)}
 						{visibleRows.map((row, index) => (
@@ -369,7 +372,7 @@ export default function HistoriqueDataset({ onBack, onViewStudentDetails, select
 													<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" />
 													<circle cx="12" cy="12" r="3" />
 												</svg>
-												Voir détails
+												{tr('View details','Voir détails')}
 											</button>
 										</div>
 									</>
