@@ -142,7 +142,7 @@ const supprimerPrediction = async ({ utilisateur_id, prediction_id }) => {
 
   await deletePrediction(prediction_id)
 }
-const exporterHistoriquePredictionsPDF = async ({ utilisateur_id }) => {
+const exporterHistoriquePredictionsPDF = async ({ utilisateur_id, language = 'fr' }) => {
   const eleve = await findEleveByUtilisateurId(utilisateur_id)
   if (!eleve) throw { status: 404, message: '❌ Élève introuvable.' }
 
@@ -162,7 +162,7 @@ const exporterHistoriquePredictionsPDF = async ({ utilisateur_id }) => {
   }))
 
   const nomFichier = `historique_predictions_eleve_${eleve.id_eleve}_${Date.now()}`
-  const cheminFichier = await exporterPDFFromHtml(donneesRapport, nomFichier)
+  const cheminFichier = await exporterPDFFromHtml(donneesRapport, nomFichier, { language })
 
   return cheminFichier
 }

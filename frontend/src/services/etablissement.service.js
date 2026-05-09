@@ -1,5 +1,7 @@
 const BASE_URL = 'http://localhost:3000/api'
 
+const getSelectedLanguage = () => localStorage.getItem('predinajah_language') || 'fr'
+
 const parseResponsePayload = async (res) => {
   const raw = await res.text()
   if (!raw) return null
@@ -169,7 +171,9 @@ export const getVisualisationsEtablissement = async () => {
 }
 
 const downloadRapport = async (endpoint, fallbackName) => {
-  const res = await fetch(`${BASE_URL}${endpoint}`, {
+  const separator = endpoint.includes('?') ? '&' : '?'
+  const requestUrl = `${BASE_URL}${endpoint}${separator}language=${encodeURIComponent(getSelectedLanguage())}`
+  const res = await fetch(requestUrl, {
     headers: { 'Authorization': `Bearer ${getToken()}` }
   })
   if (!res.ok) {

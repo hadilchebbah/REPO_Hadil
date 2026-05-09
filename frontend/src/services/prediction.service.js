@@ -91,7 +91,7 @@ export const predirePublic = async ({ type_examen, moyenne_t1, moyenne_t2, moyen
   return data
 }
 export const exporterHistoriquePDF = async () => {
-  const response = await fetch(`${API_URL}/prediction/exporter-historique-pdf`, {
+  const response = await fetch(`${API_URL}/prediction/exporter-historique-pdf?language=${encodeURIComponent(getSelectedLanguage())}`, {
     method: 'GET',
     headers: authHeaders()
   })

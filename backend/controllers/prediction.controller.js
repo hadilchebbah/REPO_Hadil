@@ -115,9 +115,10 @@ const predirePublicHandler = async (req, res) => {
 }
 const exporterHistoriquePredictionsPDFHandler = async (req, res) => {
   const utilisateur_id = req.user.utilisateur_id
+  const { language } = req.query
 
   try {
-    const cheminFichier = await exporterHistoriquePredictionsPDF({ utilisateur_id })
+    const cheminFichier = await exporterHistoriquePredictionsPDF({ utilisateur_id, language })
 
     return res.download(cheminFichier, (err) => {
       if (err) {

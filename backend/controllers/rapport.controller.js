@@ -52,9 +52,10 @@ const genererVisualisationsHandler = async (req, res) => {
 
 const exporterRapportPDFHandler = async (req, res) => {
   const { utilisateur_id } = req.user
+  const { language } = req.query
 
   try {
-    const cheminFichier = await exporterRapportPDFService(utilisateur_id)
+    const cheminFichier = await exporterRapportPDFService(utilisateur_id, language)
 
     return res.download(cheminFichier, (err) => {
       if (err) {
@@ -76,9 +77,10 @@ const exporterRapportPDFHandler = async (req, res) => {
 
 const exporterRapportExcelHandler = async (req, res) => {
   const { utilisateur_id } = req.user
+  const { language } = req.query
 
   try {
-    const cheminFichier = await exporterRapportExcelService(utilisateur_id)
+    const cheminFichier = await exporterRapportExcelService(utilisateur_id, language)
 
     return res.download(cheminFichier, (err) => {
       if (err) {

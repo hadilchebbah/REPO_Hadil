@@ -60,7 +60,7 @@ const genererVisualisationsService = async (utilisateur_id) => {
   return await genererVisualisationsEtablissement(etab.id_etab)
 }
 
-const exporterRapportPDFService = async (utilisateur_id) => {
+const exporterRapportPDFService = async (utilisateur_id, language = 'fr') => {
   const admin = await findAdminByUtilisateurId(utilisateur_id)
   let stats
   let id_etab = null
@@ -80,13 +80,13 @@ const exporterRapportPDFService = async (utilisateur_id) => {
   }
 
   const nomFichier = 'rapport_' + Date.now()
-  const cheminFichier = await exporterPDFFromHtmlStats([stats], nomFichier)
+  const cheminFichier = await exporterPDFFromHtmlStats([stats], nomFichier, { language })
   const stats_id = await sauvegarderStatistique(id_etab, stats.taux_reussite, stats.taux_echec, stats.nombre_total_eleves, 0)
   await sauvegarderRapport(id_etab, stats_id, 'PDF', 'rapport_general')
   return cheminFichier
 }
 
-const exporterRapportExcelService = async (utilisateur_id) => {
+const exporterRapportExcelService = async (utilisateur_id, language = 'fr') => {
   const admin = await findAdminByUtilisateurId(utilisateur_id)
   let stats
   let id_etab = null
@@ -106,7 +106,7 @@ const exporterRapportExcelService = async (utilisateur_id) => {
   }
 
   const nomFichier = 'rapport_' + Date.now()
-  const cheminFichier = exporterExcel([stats], nomFichier)
+  const cheminFichier = exporterExcel([stats], nomFichier, { language })
   const stats_id = await sauvegarderStatistique(id_etab, stats.taux_reussite, stats.taux_echec, stats.nombre_total_eleves, 0)
   await sauvegarderRapport(id_etab, stats_id, 'Excel', 'rapport_general')
   return cheminFichier
