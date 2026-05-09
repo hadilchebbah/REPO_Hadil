@@ -55,9 +55,32 @@ function getConfiance(note) {
   return 25
 }
 
+function isAdmisStatus(value) {
+  const status = String(value || '').trim().toLowerCase()
+  return ['admis', 'admis(e)', 'admitted', 'passed', 'pass'].includes(status)
+}
+
+function localizeMention(value, language) {
+  const raw = String(value || '').trim()
+  if (!raw) return ''
+
+  if (language !== 'en') return raw
+
+  const map = {
+    'Excellent': 'Excellent',
+    'Très Bien': 'Very Good',
+    'Tres Bien': 'Very Good',
+    'Bien': 'Good',
+    'Assez Bien': 'Fairly Good',
+    'Passable': 'Passable',
+    'Insuffisant': 'Insufficient',
+  }
+  return map[raw] || raw
+}
+
 // ===== COMPOSANT =====
 function EleveNouvellePrediction() {
-  const { language } = useLanguage()
+  const { language, t } = useLanguage()
   const [typeExamen, setTypeExamen] = useState('BAC')
   const [t1,        setT1]         = useState('')
   const [t2,        setT2]         = useState('')
@@ -124,13 +147,14 @@ const handleSubmit = async () => {
   }
 }
 
-  const admis     = statut === 'Admis'
+  const admis     = isAdmisStatus(statut)
   const confiance = resultat !== null ? getConfiance(resultat) : null
+  const mentionAffichee = localizeMention(mention, language)
 
   const mentionColor = () => {
-    if (!mention) return '#1a1a2e'
-    if (mention === 'Excellent' || mention === 'Très Bien' || mention === 'Bien') return '#16a34a'
-    if (mention === 'Assez Bien' || mention === 'Passable') return '#f97316'
+    if (!mentionAffichee) return '#1a1a2e'
+    if (['Excellent', 'Très Bien', 'Tres Bien', 'Very Good', 'Bien', 'Good'].includes(mentionAffichee)) return '#16a34a'
+    if (['Assez Bien', 'Fairly Good', 'Passable'].includes(mentionAffichee)) return '#f97316'
     return '#ef4444'
   }
 
@@ -194,7 +218,7 @@ const handleSubmit = async () => {
 
             <div className="eleve-pred-notes-grid" style={{ marginBottom: 14 }}>
               <div>
-                <label style={{ fontSize: '0.82rem', color: '#6b7280', marginBottom: 6, display: 'block' }}>{language === 'en' ? 'Term 1' : 'Trimestre 1'}</label>
+                <label style={{ fontSize: '0.82rem', color: '#6b7280', marginBottom: 6, display: 'block' }}>{t('eleve.term1')}</label>
                 <input
                   type="number" min="0" max="20" step="0.01"
                   placeholder="14.00 / 20"
@@ -208,7 +232,7 @@ const handleSubmit = async () => {
                 />
               </div>
               <div>
-                <label style={{ fontSize: '0.82rem', color: '#6b7280', marginBottom: 6, display: 'block' }}>{language === 'en' ? 'Term 2' : 'Trimestre 2'}</label>
+                <label style={{ fontSize: '0.82rem', color: '#6b7280', marginBottom: 6, display: 'block' }}>{t('eleve.term2')}</label>
                 <input
                   type="number" min="0" max="20" step="0.01"
                   placeholder="13.60 / 20"
@@ -225,7 +249,7 @@ const handleSubmit = async () => {
 
             <div className="eleve-pred-third-wrap">
               <div className="eleve-pred-third-col">
-                <label style={{ fontSize: '0.82rem', color: '#6b7280', marginBottom: 6, display: 'block' }}>Trimestre 3</label>
+                <label style={{ fontSize: '0.82rem', color: '#6b7280', marginBottom: 6, display: 'block' }}>{t('eleve.term3')}</label>
                 <input
                   type="number" min="0" max="20" step="0.01"
                   placeholder="15.00 / 20"
@@ -249,7 +273,7 @@ const handleSubmit = async () => {
           }}>
             <IconInfo />
             <span className="eleve-pred-info-text" style={{ fontSize: '0.8rem', color: '#2347c5' }}>
-              Ces moyennes seront utilisées par notre modèle d'IA pour prédire votre résultat final
+              {t('eleve.infoText')}
             </span>
           </div>
 
@@ -274,7 +298,7 @@ const handleSubmit = async () => {
               fontFamily: 'Poppins, sans-serif', transition: 'background 0.2s',
             }}
           >
-            {loading ? 'Calcul en cours...' : <><IconFlash /> Lancer la prédiction <IconFlash /></>}
+            {loading ? t('eleve.calculating') : <><IconFlash /> {t('eleve.launchPrediction')} <IconFlash /></>}
           </button>
 
         </div>
@@ -285,7 +309,7 @@ const handleSubmit = async () => {
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 24 }}>
               <IconTrend />
-              <span style={{ fontSize: '0.97rem', fontWeight: 700, color: '#1a1a2e' }}>Résultat prédit</span>
+              <span style={{ fontSize: '0.97rem', fontWeight: 700, color: '#1a1a2e' }}>{t('eleve.predictedResult')}</span>
             </div>
 
             <div className="eleve-pred-result-top" style={{ marginBottom: 24 }}>
@@ -318,21 +342,21 @@ const handleSubmit = async () => {
                   whiteSpace: 'nowrap',
                   display: 'flex', alignItems: 'center', gap: 4,
                 }}>
-                  {admis ? '✓ Réussite probable' : '✕ Risque probable'}
+                  {admis ? `✓ ${t('eleve.successLikely')}` : `✕ ${t('eleve.failureLikely')}`}
                 </div>
               </div>
 
               <div className="eleve-pred-result-meta">
                 <div style={{ marginBottom: 12 }}>
-                  <div style={{ fontSize: '0.82rem', color: '#6b7280', marginBottom: 2 }}>Mention:</div>
+                  <div style={{ fontSize: '0.82rem', color: '#6b7280', marginBottom: 2 }}>{t('eleve.mention')}</div>
                   <div style={{ fontSize: '1.4rem', fontWeight: 800, color: mentionColor() }}>
-                    {mention}
+                    {mentionAffichee}
                   </div>
                 </div>
                 <div>
-                  <span style={{ fontSize: '0.85rem', color: '#1a1a2e', fontWeight: 600 }}>Statut: </span>
+                  <span style={{ fontSize: '0.85rem', color: '#1a1a2e', fontWeight: 600 }}>{t('eleve.status')} </span>
                   <span style={{ fontSize: '0.95rem', fontWeight: 800, color: '#1a1a2e' }}>
-                    {admis ? 'admis(e)' : 'ajourné(e)'}
+                    {admis ? t('eleve.passed') : t('eleve.failed')}
                   </span>
                 </div>
               </div>
@@ -341,7 +365,7 @@ const handleSubmit = async () => {
             {/* Niveau de confiance */}
             <div style={{ marginBottom: 20 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                <span style={{ fontSize: '0.82rem', color: '#1a1a2e', fontWeight: 500 }}>Niveau de confiance</span>
+                <span style={{ fontSize: '0.82rem', color: '#1a1a2e', fontWeight: 500 }}>{t('eleve.confidenceLevel')}</span>
                 <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1a1a2e' }}>{confiance}%</span>
               </div>
               <div style={{ background: '#e5e9f5', borderRadius: 10, height: 8, overflow: 'hidden' }}>
@@ -352,8 +376,8 @@ const handleSubmit = async () => {
                 }}/>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
-                <span style={{ fontSize: '0.68rem', color: '#6b7280' }}>Faible</span>
-                <span style={{ fontSize: '0.68rem', color: '#6b7280' }}>Élevé</span>
+                <span style={{ fontSize: '0.68rem', color: '#6b7280' }}>{t('eleve.low')}</span>
+                <span style={{ fontSize: '0.68rem', color: '#6b7280' }}>{t('eleve.high')}</span>
               </div>
             </div>
 
@@ -368,8 +392,8 @@ const handleSubmit = async () => {
               <div>
                 <div style={{ fontSize: '0.82rem', fontWeight: 700, color: admis ? '#15803d' : '#c2410c', marginBottom: 3 }}>
                   {admis 
-                    ? (language === 'en' ? 'Excellent chances of success!' : 'Excellentes chances de réussite !')
-                    : (language === 'en' ? 'Additional effort is needed!' : 'Des efforts supplémentaires sont nécessaires !')}
+                    ? t('eleve.excellentChances')
+                    : t('eleve.needEffort')}
                 </div>
                 <div style={{ fontSize: '0.76rem', color: admis ? '#16a34a' : '#ea580c' }}>
                   {message}

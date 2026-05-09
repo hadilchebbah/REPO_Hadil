@@ -1,7 +1,7 @@
 import { useLanguage } from '../i18n/LanguageContext'
 import './LanguageSwitcher.css'
 
-function LanguageSwitcher({ className = '', style, ...rest }) {
+function LanguageSwitcher({ className = '', style, fullText = false, ...rest }) {
   const { language, setLanguage } = useLanguage()
 
   const hasCustomClass = String(className).trim().length > 0
@@ -17,7 +17,7 @@ function LanguageSwitcher({ className = '', style, ...rest }) {
       title={language === 'fr' ? 'English' : 'Français'}
       {...rest}
     >
-      {language === 'fr' ? 'EN' : 'FR'}
+      {fullText ? (language === 'fr' ? 'English' : 'Français') : (language === 'fr' ? 'EN' : 'FR')}
     </button>
   )
 }

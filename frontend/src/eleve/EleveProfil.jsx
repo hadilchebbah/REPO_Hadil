@@ -87,9 +87,14 @@ function Resultat({ note }) {
   return <span className={cls}>{note} <span style={{fontWeight:400,fontSize:'0.76rem'}}>/20</span></span>
 }
 
-function StatutBadge({ statut }) {
-  if (statut === 'Admis') return <span className="statut-reussite">✓ Admis</span>
-  return <span className="statut-risque">✕ Ajourné</span>
+function StatutBadge({ statut, language }) {
+  const value = String(statut || '').trim().toLowerCase()
+  const admis = ['admis', 'admis(e)', 'admitted', 'passed', 'pass'].includes(value)
+
+  if (admis) {
+    return <span className="statut-reussite">✓ {language === 'en' ? 'Passed' : 'Admis'}</span>
+  }
+  return <span className="statut-risque">✕ {language === 'en' ? 'Failed' : 'Ajourné'}</span>
 }
 
 function EleveProfil({ setActivePage }) {
@@ -409,7 +414,7 @@ function EleveProfil({ setActivePage }) {
                   {/* Résultat */}
                   <Resultat note={a.moyenne_finale_predite} />
                   {/* Statut */}
-                  <StatutBadge statut={a.statut} />
+                  <StatutBadge statut={a.statut} language={language} />
                 </div>
               ))}
             </div>
@@ -430,7 +435,7 @@ function EleveProfil({ setActivePage }) {
                     <td>{formatDate(a.date_prediction)}</td>
                     <td>{a.type_examen}</td>
                     <td><Resultat note={a.moyenne_finale_predite} /></td>
-                    <td><StatutBadge statut={a.statut} /></td>
+                    <td><StatutBadge statut={a.statut} language={language} /></td>
                   </tr>
                 ))}
               </tbody>

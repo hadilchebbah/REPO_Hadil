@@ -19,8 +19,12 @@ export default function TopBar({ adminName = "Admin", adminEmail = "Administrate
         style={{ height: 40, objectFit: "contain" }}
       />
 
-      {/* Right side: admin info + language switcher */}
+      {/* Right side: language switcher + admin info */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div>
+          <LanguageSwitcher />
+        </div>
+
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
           <div style={{
             width: 38, height: 38,
@@ -35,10 +39,6 @@ export default function TopBar({ adminName = "Admin", adminEmail = "Administrate
             <div style={{ fontSize: 12, color: "#6b7280" }}>{adminEmail}</div>
           </div>
           <ChevronDown size={14} color="#6b7280" />
-        </div>
-
-        <div style={{ marginLeft: 4 }}>
-          <LanguageSwitcher />
         </div>
       </div>
 

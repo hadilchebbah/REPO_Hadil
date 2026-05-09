@@ -47,6 +47,27 @@ function getMention(note) {
   return           { label:'/',                  color:'#ef4444' }
 }
 
+function isAdmisStatus(value) {
+  const status = String(value || '').trim().toLowerCase()
+  return ['admis', 'admis(e)', 'admitted', 'passed', 'pass'].includes(status)
+}
+
+function localizeMention(value, language) {
+  const raw = String(value || '').trim()
+  if (!raw || language !== 'en') return raw
+
+  const map = {
+    'Excellent': 'Excellent',
+    'Très Bien': 'Very Good',
+    'Tres Bien': 'Very Good',
+    'Bien': 'Good',
+    'Assez Bien': 'Fairly Good',
+    'Passable': 'Passable',
+    '/': '/',
+  }
+  return map[raw] || raw
+}
+
 // ===== HOOK: detect mobile =====
 function useIsMobile() {
   const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 768)
@@ -63,8 +84,12 @@ function DetailPrediction({ pred, onBack }) {
   const isMobile  = useIsMobile()
   const { language } = useLanguage()
   const mention   = getMention(pred.moyenne_finale_predite)
-  const admis     = pred.statut === 'Admis'
+  const admis     = isAdmisStatus(pred.statut)
   const confiance = admis ? 82 : 35
+  const mentionAffichee = localizeMention(mention.label, language)
+  const statutAffiche = admis
+    ? (language === 'en' ? 'Passed' : 'Admis')
+    : (language === 'en' ? 'Failed' : 'Ajourné')
 
   const formatDate = (dateStr) => {
     if (!dateStr) return '—'
@@ -107,11 +132,11 @@ function DetailPrediction({ pred, onBack }) {
             <div style={{minWidth:0}}>
               <div style={{marginBottom:10}}>
                 <div style={{fontSize:'0.78rem',color:'#6b7280',marginBottom:1}}>{language === 'en' ? 'Mention:' : 'Mention:'}</div>
-                <div style={{fontSize:'1.2rem',fontWeight:800,color:mention.color}}>{mention.label}</div>
+                <div style={{fontSize:'1.2rem',fontWeight:800,color:mention.color}}>{mentionAffichee}</div>
               </div>
               <div>
                 <span style={{fontSize:'0.82rem',color:'#1a1a2e',fontWeight:600}}>{language === 'en' ? 'Status: ' : 'Statut: '}</span>
-                <span style={{fontSize:'0.88rem',fontWeight:800,color:'#1a1a2e'}}>{pred.statut}</span>
+                <span style={{fontSize:'0.88rem',fontWeight:800,color:'#1a1a2e'}}>{statutAffiche}</span>
               </div>
             </div>
           </div>
@@ -343,7 +368,7 @@ function EleveHistorique() {
         ) : predictions.length === 0 ? (
           <div style={{padding:'40px',textAlign:'center',color:'#6b7280',fontSize:'0.85rem'}}>{language === 'en' ? 'No predictions found.' : 'Aucune prédiction trouvée.'}</div>
         ) : predictions.map(p => {
-          const admis = p.statut === 'Admis'
+          const admis = isAdmisStatus(p.statut)
 
           /* ---- MOBILE ROW: compact table row like reference image ---- */
           if (isMobile) {

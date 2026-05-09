@@ -1,9 +1,13 @@
+import { useLanguage } from '../i18n/LanguageContext';
+import LanguageSwitcher from '../components/LanguageSwitcher';
+
 const eleveConnecte = {
   prenom: 'Imene',
   email:  'imene@example.com',
 }
 
 function EleveNavbar({ sidebarOpen = false, onToggleSidebar }) {
+  const { language } = useLanguage();
   const user   = JSON.parse(localStorage.getItem('user') || '{}')
   const name   = user.full_name || eleveConnecte.prenom
   const email  = user.email    || eleveConnecte.email
@@ -28,13 +32,19 @@ function EleveNavbar({ sidebarOpen = false, onToggleSidebar }) {
         <img src="/logo.png" alt="PrediNajah" />
       </a>
 
-      <div className="enavbar-profile">
-        <div className="eprofile-avatar">{avatar}</div>
-        <div className="eprofile-info">
-          <div className="eprofile-name">{name}</div>
-          <div className="eprofile-email">{email}</div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginLeft: 'auto' }}>
+        <div>
+          <LanguageSwitcher />
         </div>
-        <span className="eprofile-chev">▼</span>
+
+        <div className="enavbar-profile">
+          <div className="eprofile-avatar">{avatar}</div>
+          <div className="eprofile-info">
+            <div className="eprofile-name">{name}</div>
+            <div className="eprofile-email">{email}</div>
+          </div>
+          <span className="eprofile-chev">▼</span>
+        </div>
       </div>
     </header>
   )

@@ -52,6 +52,32 @@
   min-width: 0;
 }
 
+.etab-account-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.etab-account-info div:first-child {
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 160px;
+}
+
+.etab-account-info div:last-child {
+  font-size: 12px;
+  color: #6b7280;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 160px;
+}
+
 .etab-avatar {
   width: 30px;
   height: 30px;
@@ -65,27 +91,23 @@
   flex-shrink: 0;
 }
 
-.etab-account-meta {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.etab-account-meta strong {
-  font-size: 14px;
-  line-height: 1.15;
-  font-weight: 600;
-  max-width: 160px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .etab-account svg {
   width: 16px;
   height: 16px;
   color: #9ca3af;
   flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .etab-account-info div:last-child {
+    display: none;
+  }
+}
+
+@media (max-width: 500px) {
+  .etab-account-info {
+    display: none;
+  }
 }
 
 @media (max-width: 920px) {
