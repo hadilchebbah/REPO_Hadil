@@ -1,15 +1,15 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useLanguage } from '../i18n/LanguageContext'
+import { useTheme } from '../i18n/ThemeContext'
 import LanguageSwitcher from './LanguageSwitcher'
 
 function Navbar() {
   const [activeLink, setActiveLink] = useState('accueil')
   const [mobileOpen, setMobileOpen] = useState(false)
   const { t } = useLanguage()
+  const { dark, toggleTheme } = useTheme()
   const navigate = useNavigate()
-
-  
 
   // Détecte la section visible pendant le scroll
   useEffect(() => {
@@ -31,10 +31,7 @@ function Navbar() {
           }
         })
       },
-      {
-        rootMargin: '-40% 0px -40% 0px', // déclenche quand la section est dans les 20% centraux
-        threshold: 0,
-      }
+      { rootMargin: '-40% 0px -40% 0px', threshold: 0 }
     )
 
     sections.forEach(s => {
@@ -92,10 +89,7 @@ function Navbar() {
           >{t('nav.contact')}</a>
         </li>
         <li className="mobile-login-item">
-          <a
-            href="/login"
-            onClick={() => setMobileOpen(false)}
-          >{t('nav.login')}</a>
+          <a href="/login" onClick={() => setMobileOpen(false)}>{t('nav.login')}</a>
         </li>
       </ul>
 
@@ -104,6 +98,12 @@ function Navbar() {
           className="btn-login"
           style={{ minWidth: 54, textAlign: 'center' }}
         />
+
+        {/* ── Bouton Dark / Light Mode ── */}
+        <button onClick={toggleTheme} className="navbar-theme-btn" aria-label="Changer le thème">
+          {dark ? '☀️' : '🌙'}
+        </button>
+
         <a href="/login" className="btn-login">{t('nav.login')}</a>
       </div>
 

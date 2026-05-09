@@ -8,6 +8,7 @@ import EtabGestion    from './EtabGestion'
 import EtabCreation   from './EtabCreation'
 import ModelesAI from './Modelesai'
 import StatistiquesGlobales from './StatistiquesGlobales'
+import '../../styles/admin-dark.css'
 
 export default function AdminLayout() {
   const { language } = useLanguage();

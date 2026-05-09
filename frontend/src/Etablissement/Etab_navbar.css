@@ -183,3 +183,17 @@
     height: 14px;
   }
 }
+
+/* ── Dark Mode ── */
+[data-theme="dark"] .etab-navbar {
+  background: #1e293b;
+  border-color: #334155;
+}
+[data-theme="dark"] .etab-account-info div:first-child { color: #f1f5f9; }
+[data-theme="dark"] .etab-account-info div:last-child { color: #94a3b8; }
+[data-theme="dark"] .etab-account svg { color: #64748b; }
+[data-theme="dark"] .etab-menu-btn {
+  background: #263348;
+  border-color: #334155;
+}
+[data-theme="dark"] .etab-menu-btn span { background: #7aadff; }

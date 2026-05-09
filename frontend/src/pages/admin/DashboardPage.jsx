@@ -164,7 +164,7 @@ export default function DashboardPage() {
         .dashboard-title {
           font-size: 26px;
           font-weight: 800;
-          color: #111827;
+          color: #111827 !important;
           margin: 0 0 4px;
         }
         .dashboard-subtitle {

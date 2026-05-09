@@ -28,13 +28,11 @@ body,
   flex-direction: column;
   align-items: center;
   justify-content: center;
-
   position: relative;
   z-index: 1;
   width: min(90vw, 550px);
   height: min(90vw, 380px);
   padding: 18px 40px 30px;
-
   border-radius: 20px;
   background: rgba(238, 244, 252, 0.56);
   border: 1px solid rgba(255, 255, 255, 0.5);
@@ -68,7 +66,7 @@ body,
 .brand {
   display: flex;
   align-items: baseline;
-  gap: 0; 
+  gap: 0;
   margin-bottom: 1.8rem;
   line-height: 1.1;
 }
@@ -77,14 +75,14 @@ body,
   font-size: 2.6rem;
   color: #47C5C8;
   font-weight: 600;
-  letter-spacing: 0.12em; /*  replaces "17%" */
+  letter-spacing: 0.12em;
 }
 
 .najah {
   font-size: 2.6rem;
   color: #1E48AF;
   font-weight: 600;
-  letter-spacing: 0.12em; /* valid CSS — replaces "17%" */
+  letter-spacing: 0.12em;
 }
 
 .cont_btn {
@@ -100,6 +98,26 @@ body,
   cursor: pointer;
   transition: opacity 0.3s ease;
 }
+
 .cont_btn:hover {
   opacity: 0.88;
+}
+
+/* ── Dark mode ── */
+[data-theme="dark"] .card {
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="dark"] .card h1 {
+  color: #a5c0ff;
+}
+
+[data-theme="dark"] .beinvenue {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .najah {
+  color: #93b4ff;
 }

@@ -24,6 +24,9 @@ export const getStatsGlobales = async () => {
     total_etablissements: dataOverview.data?.total_etablissements ?? 0,
     admis:                dataTaux.data?.admis                   ?? 0,
     ajournes:             dataTaux.data?.ajournes                ?? 0,
+    taux_reussite:        dataTaux.data?.taux_reussite           ?? 0,
+    taux_echec:           dataTaux.data?.taux_echec              ?? 0,
+    nombre_total_eleves:  dataTaux.data?.nombre_total_eleves     ?? 0,
   }
 }
 

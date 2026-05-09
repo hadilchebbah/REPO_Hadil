@@ -198,3 +198,28 @@ body {
     font-size: 1rem;
   }
 }
+/* ── Dark Mode ── */
+[data-theme="dark"] .inside_page {
+  background: rgba(15,23,42,0.75);
+  box-shadow: 0 14px 40px rgba(0,0,0,0.4);
+}
+[data-theme="dark"] .inside_page h1 { color: #93c5fd; }
+[data-theme="dark"] .field label { color: #93c5fd; }
+[data-theme="dark"] .input_wrapper {
+  background: #1e293b;
+  border-color: #334155;
+}
+[data-theme="dark"] .input_wrapper:focus-within {
+  border-color: #6b8cff;
+  box-shadow: 0 0 0 3px rgba(107,140,255,0.15);
+}
+[data-theme="dark"] .input_wrapper input { color: #e2e8f0; }
+[data-theme="dark"] .input_wrapper input::placeholder { color: #475569; }
+[data-theme="dark"] .lock_icon { color: #64748b; }
+[data-theme="dark"] .right_icon {
+  color: #64748b;
+  border-left-color: #334155;
+}
+[data-theme="dark"] .right_icon:hover { color: #93c5fd; }
+[data-theme="dark"] .form_feedback.success { color: #4ade80; }
+[data-theme="dark"] .form_feedback.error { color: #f87171; }

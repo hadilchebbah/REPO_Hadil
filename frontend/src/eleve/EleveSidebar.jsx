@@ -21,21 +21,17 @@ function EleveSidebar({ activePage, setActivePage, sidebarOpen = false, onCloseS
     }, 10)
   }
 
-  // ── Au montage : appel API profil pour obtenir la vraie classe (BEM ou BAC)
-  // Même logique que EleveProfil.jsx → résultat garanti correct
   useEffect(() => {
     const chargerNiveau = async () => {
       try {
         const result = await getProfil()
         const classe = result?.data?.classe || result?.data?.niveau || 'BAC'
         setCurrentNiveau(classe)
-        // Sync localStorage pour cohérence
         const u = JSON.parse(localStorage.getItem('user') || '{}')
         if (u.classe !== classe) {
           localStorage.setItem('user', JSON.stringify({ ...u, classe }))
         }
       } catch {
-        // Fallback localStorage si l'API échoue
         const u = JSON.parse(localStorage.getItem('user') || '{}')
         setCurrentNiveau(u.classe || u.niveau || 'BAC')
       }
@@ -43,7 +39,6 @@ function EleveSidebar({ activePage, setActivePage, sidebarOpen = false, onCloseS
 
     chargerNiveau()
 
-    // Réagir aux mises à jour de profil dans le même onglet
     const onStorage = () => {
       const u = JSON.parse(localStorage.getItem('user') || '{}')
       if (u.classe) setCurrentNiveau(u.classe)
@@ -52,7 +47,7 @@ function EleveSidebar({ activePage, setActivePage, sidebarOpen = false, onCloseS
     return () => window.removeEventListener('storage', onStorage)
   }, [])
 
-  const orientationPage  = currentNiveau === 'BEM' ? 'orientation-bem' : 'orientation-bac'
+  const orientationPage = currentNiveau === 'BEM' ? 'orientation-bem' : 'orientation-bac'
 
   return (
     <>
@@ -65,10 +60,13 @@ function EleveSidebar({ activePage, setActivePage, sidebarOpen = false, onCloseS
           zIndex: 999
         }}>
           <div style={{
-            background: '#fff', borderRadius: 16,
-            padding: '36px 40px', maxWidth: 400, width: '90%',
+            background: 'var(--bg-card)',
+            borderRadius: 16,
+            padding: '36px 40px',
+            maxWidth: 400, width: '90%',
             textAlign: 'center',
-            boxShadow: '0 8px 32px rgba(0,0,0,0.15)'
+            boxShadow: '0 8px 32px rgba(0,0,0,0.25)',
+            border: '1px solid var(--border)',
           }}>
             <div style={{ marginBottom: 14 }}>
               <svg width="52" height="52" viewBox="0 0 24 24" fill="none">
@@ -80,10 +78,10 @@ function EleveSidebar({ activePage, setActivePage, sidebarOpen = false, onCloseS
                   stroke="#f97316" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>
             </div>
-            <h3 style={{ fontSize:'1.05rem', fontWeight:700, color:'#1a1a2e', marginBottom:8 }}>
+            <h3 style={{ fontSize:'1.05rem', fontWeight:700, color:'var(--text)', marginBottom:8 }}>
               {t('eleve.logout')}
             </h3>
-            <p style={{ fontSize:'0.85rem', color:'#6b7280', marginBottom:26 }}>
+            <p style={{ fontSize:'0.85rem', color:'var(--muted)', marginBottom:26 }}>
               {language === 'en' ? 'Are you sure you want to log out?' : 'Êtes-vous sûr(e) de vouloir vous déconnecter ?'}
             </p>
             <div style={{ display:'flex', gap:12, justifyContent:'center' }}>
@@ -92,9 +90,10 @@ function EleveSidebar({ activePage, setActivePage, sidebarOpen = false, onCloseS
                 onClick={() => setShowLogout(false)}
                 style={{
                   padding:'10px 26px', borderRadius:8,
-                  border:'1.5px solid #e5e9f5', background:'#fff',
+                  border:'1.5px solid var(--border)',
+                  background:'var(--bg-card)',
                   cursor:'pointer', fontFamily:'Poppins, sans-serif',
-                  fontSize:'0.85rem', fontWeight:600, color:'#1a1a2e',
+                  fontSize:'0.85rem', fontWeight:600, color:'var(--text)',
                 }}
               >
                 {t('eleve.cancel')}
@@ -151,7 +150,6 @@ function EleveSidebar({ activePage, setActivePage, sidebarOpen = false, onCloseS
             {t('eleve.newPrediction')}
           </button>
 
-          {/* ===== S'orienter — label dynamique BEM / BAC ===== */}
           <button
             type="button"
             className={`esidebar-item ${activePage === orientationPage ? 'active' : ''}`}

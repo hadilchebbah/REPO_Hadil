@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useLanguage } from "../i18n/LanguageContext";
+import { useTheme } from "../i18n/ThemeContext";
 import LanguageSwitcher from '../components/LanguageSwitcher';
 import "./Etab_navbar.css";
 import logo from "../assets/Logo.png";
@@ -7,6 +8,7 @@ import { getMonEtablissement, getProfilUtilisateur } from "../services/etablisse
 
 export default function EtabNavbar({ sidebarOpen = false, onToggleSidebar }) {
   const { language } = useLanguage();
+  const { dark, toggleTheme } = useTheme();
   const user = JSON.parse(localStorage.getItem('user') || '{}');
   const [schoolName, setSchoolName] = useState(user.full_name || 'Etablissement');
   const [schoolEmail, setSchoolEmail] = useState(user.email || '');
@@ -67,9 +69,12 @@ export default function EtabNavbar({ sidebarOpen = false, onToggleSidebar }) {
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginLeft: 'auto' }}>
-        <div>
-          <LanguageSwitcher />
-        </div>
+        <LanguageSwitcher />
+
+        {/* ── Bouton Dark / Light Mode ── */}
+        <button onClick={toggleTheme} className="navbar-theme-btn" aria-label="Changer le thème">
+          {dark ? '☀️' : '🌙'}
+        </button>
 
         <button className="etab-account" type="button">
           <span className="etab-avatar">{avatar}</span>

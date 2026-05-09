@@ -23,24 +23,24 @@ const IconBem = () => (
   </div>
 )
 
-// ─── Adapter la réponse backend → format UI ───────────────────────────────────
-function adapterEleve(e) {
-  const rawDate = e.date_naissance || e.dateNaissance
-  return {
-    id:            e.id_eleve ?? e.id,
-    nom:           e.full_name      || e.nom || '—',
-    examen:        e.classe         || e.examen || '—',
-    sexe:          e.sexe === 'M' ? 'Masculin'
-                 : e.sexe === 'F' ? 'Feminin'
-                 : e.sexe || '—',
-    dateNaissance: rawDate
-      ? new Date(rawDate).toLocaleDateString(language === 'en' ? 'en-GB' : 'fr-FR')
-      : '—',
-  }
-}
-
 export default function ElevesGestion() {
   const { language } = useLanguage()
+
+  // ─── Adapter la réponse backend → format UI ─────────────────────────────────
+  function adapterEleve(e) {
+    const rawDate = e.date_naissance || e.dateNaissance
+    return {
+      id:            e.id_eleve ?? e.id,
+      nom:           e.full_name      || e.nom || '—',
+      examen:        e.classe         || e.examen || '—',
+      sexe:          e.sexe === 'M' ? 'Masculin'
+                   : e.sexe === 'F' ? 'Feminin'
+                   : e.sexe || '—',
+      dateNaissance: rawDate
+        ? new Date(rawDate).toLocaleDateString(language === 'en' ? 'en-GB' : 'fr-FR')
+        : '—',
+    }
+  }
   const tr = (en, fr) => (language === 'en' ? en : fr)
   const [eleves,       setEleves]       = useState([])
   const [loading,      setLoading]      = useState(true)
@@ -358,7 +358,7 @@ export default function ElevesGestion() {
           padding: 32px 36px;
           font-family: Poppins, sans-serif;
         }
-        .eg-title    { font-size: 1.6rem; font-weight: 700; color: #1a1a2e; margin-bottom: 4px; }
+        .eg-title    { font-size: 1.6rem; font-weight: 700; color: #111827 !important; margin-bottom: 4px; }
         .eg-subtitle { font-size: 0.9rem; color: #6b7280; margin-bottom: 24px; }
 
         /* ── Filtres ── */

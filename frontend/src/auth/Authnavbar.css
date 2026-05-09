@@ -85,6 +85,32 @@
   border-radius: 999px;
 }
 
+/* ── Dark mode ── */
+[data-theme="dark"] .auth-nav {
+  background: rgba(10, 15, 30, 0.85);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+[data-theme="dark"] .auth-nav-btn {
+  color: #93b4ff;
+}
+
+[data-theme="dark"] .auth-nav-btn-ghost {
+  background: none;
+  border: none;
+}
+
+[data-theme="dark"] .auth-nav-btn-outline {
+  border: 1.5px solid #334155;
+  background: rgba(255, 255, 255, 0.06);
+  color: #93b4ff;
+}
+
+[data-theme="dark"] .auth-nav-menu-btn .bar {
+  background: #93b4ff;
+}
+
+/* ── Responsive ── */
 @media (max-width: 980px) {
   .auth-nav {
     padding: 0 14px;
@@ -141,5 +167,16 @@
   .auth-nav-btn-ghost {
     background: #eef4ff;
     border: 1px solid #d2ddf1;
+  }
+
+  [data-theme="dark"] .auth-nav-actions {
+    background: rgba(15, 23, 42, 0.97);
+    border: 1px solid #1e293b;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  }
+
+  [data-theme="dark"] .auth-nav-btn-ghost {
+    background: #1e293b;
+    border: 1px solid #334155;
   }
 }

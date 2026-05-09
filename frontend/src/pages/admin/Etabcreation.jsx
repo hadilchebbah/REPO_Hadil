@@ -126,7 +126,7 @@ export default function Etabcreation() {
   ) : null;
 
   return (
-    <div style={{ padding: "32px 36px", fontFamily: "Poppins, sans-serif" }}>
+    <div className="etabcreation-page" style={{ padding: "32px 36px", fontFamily: "Poppins, sans-serif" }}>
       {/* Titre */}
       <div style={{ marginBottom: 28 }}>
         <h1 style={{ fontSize: 26, fontWeight: 800, color: "#111827", margin: 0 }}>

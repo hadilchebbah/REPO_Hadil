@@ -205,8 +205,8 @@ export default function StatistiquesGlobales() {
   const admis              = stats?.admis                ?? 0;
   const ajournes           = stats?.ajournes             ?? 0;
 
-  const tauxReussite = totalEleves > 0 ? Math.round((admis    / totalEleves) * 100) : 0;
-  const tauxEchec    = totalEleves > 0 ? Math.round((ajournes / totalEleves) * 100) : 0;
+  const tauxReussite = stats?.taux_reussite != null ? Math.round(stats.taux_reussite) : (totalEleves > 0 ? Math.round((admis / totalEleves) * 100) : 0);
+  const tauxEchec    = stats?.taux_echec    != null ? Math.round(stats.taux_echec)    : (totalEleves > 0 ? Math.round((ajournes / totalEleves) * 100) : 0);
 
   const performanceLabel =
     tauxReussite >= 75 ? tr('Excellent overall performance', 'Performance globale très bonne') :

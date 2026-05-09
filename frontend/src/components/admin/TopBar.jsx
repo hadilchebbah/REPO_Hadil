@@ -1,7 +1,10 @@
 import { ChevronDown } from "lucide-react";
+import { useTheme } from '../../i18n/ThemeContext';
 import LanguageSwitcher from '../../components/LanguageSwitcher';
 
 export default function TopBar({ adminName = "Admin", adminEmail = "Administrateur@gmail.com" }) {
+  const { dark, toggleTheme } = useTheme();
+
   return (
     <div style={{
       height: 64, background: "#ffffff",
@@ -19,11 +22,16 @@ export default function TopBar({ adminName = "Admin", adminEmail = "Administrate
         style={{ height: 40, objectFit: "contain" }}
       />
 
-      {/* Right side: language switcher + admin info */}
+      {/* Right side: language switcher + dark mode + admin info */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <div>
           <LanguageSwitcher />
         </div>
+
+        {/* ── Bouton Dark / Light Mode ── */}
+        <button onClick={toggleTheme} className="navbar-theme-btn" aria-label="Changer le thème">
+          {dark ? '☀️' : '🌙'}
+        </button>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
           <div style={{
@@ -44,11 +52,9 @@ export default function TopBar({ adminName = "Admin", adminEmail = "Administrate
 
       <style>{`
         @media (max-width: 768px) {
-          /* Logo shifts right to not overlap the hamburger button */
           .topbar-logo {
             margin-left: 48px;
           }
-          /* Hide email on small screens */
           .topbar-admin-info div:last-child {
             display: none;
           }

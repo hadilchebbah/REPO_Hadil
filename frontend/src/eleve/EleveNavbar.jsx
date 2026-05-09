@@ -1,5 +1,6 @@
 import { useLanguage } from '../i18n/LanguageContext';
 import LanguageSwitcher from '../components/LanguageSwitcher';
+import { useTheme } from '../i18n/ThemeContext';
 
 const eleveConnecte = {
   prenom: 'Imene',
@@ -8,6 +9,7 @@ const eleveConnecte = {
 
 function EleveNavbar({ sidebarOpen = false, onToggleSidebar }) {
   const { language } = useLanguage();
+  const { dark, toggleTheme } = useTheme();
   const user   = JSON.parse(localStorage.getItem('user') || '{}')
   const name   = user.full_name || eleveConnecte.prenom
   const email  = user.email    || eleveConnecte.email
@@ -36,6 +38,11 @@ function EleveNavbar({ sidebarOpen = false, onToggleSidebar }) {
         <div>
           <LanguageSwitcher />
         </div>
+
+        {/* ── Bouton Dark / Light Mode ── */}
+        <button onClick={toggleTheme} className="theme-toggle-btn" aria-label="Changer le thème">
+          {dark ? '☀️' : '🌙'}
+        </button>
 
         <div className="enavbar-profile">
           <div className="eprofile-avatar">{avatar}</div>

@@ -264,6 +264,83 @@ body,
   transform: translateY(1px) scale(0.996);
 }
 
+/* ── Footer link ── */
+.footer-text {
+  text-align: center;
+  font-size: 0.85rem;
+  color: #4b5563;
+  margin-top: 10px;
+}
+
+.footer-text a {
+  color: #2563eb;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+/* ── Dark mode ── */
+[data-theme="dark"] .inside_page {
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="dark"] .inside_page h1 {
+  color: #a5c0ff;
+}
+
+[data-theme="dark"] .field label {
+  color: #93b4ff;
+}
+
+[data-theme="dark"] .input_wrapper {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+[data-theme="dark"] .input_wrapper:focus-within {
+  border-color: #4f7fdb;
+  box-shadow: 0 0 0 3px rgba(79, 127, 219, 0.18);
+}
+
+[data-theme="dark"] .input_wrapper input {
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .input_wrapper input::placeholder {
+  color: #64748b;
+}
+
+[data-theme="dark"] .mail_icon,
+[data-theme="dark"] .lock_icon,
+[data-theme="dark"] .right_icon {
+  color: #64748b;
+}
+
+[data-theme="dark"] .right_icon {
+  border-left-color: #334155;
+}
+
+[data-theme="dark"] .right_icon:hover {
+  color: #93b4ff;
+}
+
+[data-theme="dark"] .Se_souvenir {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .retour_vers_cnx {
+  color: #93b4ff;
+}
+
+[data-theme="dark"] .footer-text {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .footer-text a {
+  color: #93b4ff;
+}
+
 @media (max-width: 640px) {
   .inside_page {
     width: min(92vw, 390px);
@@ -287,4 +364,3 @@ body,
     font-size: 1rem;
   }
 }
-

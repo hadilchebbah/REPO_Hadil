@@ -735,3 +735,61 @@
 		gap: 8px;
 	}
 }
+/* ── Dark Mode ── */
+[data-theme="dark"] .student-page {
+  background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+}
+[data-theme="dark"] .student-header__text h1 { color: #f1f5f9; }
+[data-theme="dark"] .student-header__text p { color: #94a3b8; }
+[data-theme="dark"] .student-header__text strong { color: #cbd5e1; }
+[data-theme="dark"] .student-back-button {
+  background: rgba(37,99,235,0.15);
+  color: #7aadff;
+}
+[data-theme="dark"] .student-card {
+  background: rgba(30,41,59,0.96);
+  border-color: #334155;
+  box-shadow: 0 8px 18px rgba(0,0,0,0.3);
+}
+[data-theme="dark"] .student-card-title-row h2 { color: #f1f5f9; }
+[data-theme="dark"] .student-card-title-row--dashed { border-color: #3b82f6; }
+[data-theme="dark"] .personal-details h3 { color: #f1f5f9; }
+[data-theme="dark"] .detail-line { color: #94a3b8; }
+[data-theme="dark"] .detail-line strong { color: #cbd5e1; }
+[data-theme="dark"] .exam-row {
+  border-color: rgba(100,116,139,0.2);
+  color: #94a3b8;
+}
+[data-theme="dark"] .exam-row strong { color: #e2e8f0; }
+[data-theme="dark"] .exam-row--section { color: #cbd5e1; }
+[data-theme="dark"] .result-date { color: #94a3b8; }
+[data-theme="dark"] .score-ring__inner {
+  background: #1a2e1a;
+  color: #f1f5f9;
+}
+[data-theme="dark"] .result-block { color: #94a3b8; }
+[data-theme="dark"] .result-block strong { color: #e2e8f0; }
+[data-theme="dark"] .confidence-card__head { color: #94a3b8; }
+[data-theme="dark"] .confidence-card__head strong { color: #e2e8f0; }
+[data-theme="dark"] .confidence-track { background: #334155; }
+[data-theme="dark"] .confidence-scale { color: #64748b; }
+[data-theme="dark"] .success-banner {
+  background: #0d2a1a;
+  border-color: rgba(46,181,100,0.2);
+  color: #4ade80;
+}
+[data-theme="dark"] .success-banner p { color: #86efac; }
+[data-theme="dark"] .success-banner__icon { background: #14532d; color: #4ade80; }
+[data-theme="dark"] .success-banner--alert {
+  background: #1c1400;
+  border-color: rgba(245,158,11,0.3);
+  color: #fbbf24;
+}
+[data-theme="dark"] .success-banner--alert .success-banner__icon { background: #451a03; color: #fbbf24; }
+[data-theme="dark"] .success-banner--alert p { color: #fcd34d; }
+[data-theme="dark"] .prediction-note {
+  background: #1e2a40;
+  border-color: rgba(57,113,239,0.2);
+  color: #93c5fd;
+}
+[data-theme="dark"] .prediction-note svg { color: #60a5fa; }
