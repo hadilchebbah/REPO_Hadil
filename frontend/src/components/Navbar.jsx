@@ -11,7 +11,6 @@ function Navbar() {
   const { dark, toggleTheme } = useTheme()
   const navigate = useNavigate()
 
-  // Détecte la section visible pendant le scroll
   useEffect(() => {
     const sections = [
       { id: 'accueil',          nav: 'accueil' },
@@ -61,54 +60,47 @@ function Navbar() {
 
       <ul className={"navbar-links" + (mobileOpen ? ' open' : '')}>
         <li>
-          <a
-            href="#accueil"
-            className={activeLink === 'accueil' ? 'active' : ''}
-            onClick={e => handleNavClick(e, 'accueil')}
-          >{t('nav.accueil')}</a>
+          <a href="#accueil" className={activeLink === 'accueil' ? 'active' : ''}
+            onClick={e => handleNavClick(e, 'accueil')}>{t('nav.accueil')}</a>
         </li>
         <li>
-          <a
-            href="#apropos"
-            className={activeLink === 'apropos' ? 'active' : ''}
-            onClick={e => handleNavClick(e, 'apropos')}
-          >{t('nav.apropos')}</a>
+          <a href="#apropos" className={activeLink === 'apropos' ? 'active' : ''}
+            onClick={e => handleNavClick(e, 'apropos')}>{t('nav.apropos')}</a>
         </li>
         <li>
-          <a
-            href="/predire"
-            className={activeLink === 'predire' ? 'active' : ''}
-            onClick={e => handleNavClick(e, 'predire')}
-          >{t('nav.predire')}</a>
+          <a href="/predire" className={activeLink === 'predire' ? 'active' : ''}
+            onClick={e => handleNavClick(e, 'predire')}>{t('nav.predire')}</a>
         </li>
         <li>
-          <a
-            href="#contact"
-            className={activeLink === 'contact' ? 'active' : ''}
-            onClick={e => handleNavClick(e, 'contact')}
-          >{t('nav.contact')}</a>
+          <a href="#contact" className={activeLink === 'contact' ? 'active' : ''}
+            onClick={e => handleNavClick(e, 'contact')}>{t('nav.contact')}</a>
         </li>
         <li className="mobile-login-item">
           <a href="/login" onClick={() => setMobileOpen(false)}>{t('nav.login')}</a>
         </li>
+
+        {/* ✅ Langue + Thème dans le menu mobile */}
+        <li className="mobile-lang-item">
+          <LanguageSwitcher fullText={true} />
+          <button onClick={toggleTheme} className="navbar-theme-btn" aria-label="Changer le thème">
+            {dark ? '☀️' : '🌙'}
+          </button>
+        </li>
       </ul>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+      <div className="navbar-desktop-btns" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <LanguageSwitcher
           className="btn-login"
           style={{ minWidth: 54, textAlign: 'center' }}
         />
-
-        {/* ── Bouton Dark / Light Mode ── */}
         <button onClick={toggleTheme} className="navbar-theme-btn" aria-label="Changer le thème">
           {dark ? '☀️' : '🌙'}
         </button>
-
         <a href="/login" className="btn-login">{t('nav.login')}</a>
       </div>
 
       <button
-        className="mobile-menu-btn"
+        className="mobile-menu-btn navbar-mobile-menu"
         aria-label="Menu"
         onClick={() => setMobileOpen(v => !v)}
       >

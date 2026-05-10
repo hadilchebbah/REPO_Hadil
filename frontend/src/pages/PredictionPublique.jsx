@@ -55,7 +55,64 @@ function getConfiance(note) {
   if (note >= 10) return 50
   return 25
 }
+function MobileMenu({ navigate, t }) {
+  const [open, setOpen] = useState(false)
 
+  return (
+    <div className="navbar-mobile-menu">
+      {/* Bouton hamburger */}
+      <button
+        onClick={() => setOpen(prev => !prev)}
+        style={{
+          background:'none', border:'none', cursor:'pointer',
+          padding:8, display:'flex', flexDirection:'column',
+          gap:5, alignItems:'center', justifyContent:'center'
+        }}
+      >
+        {open ? (
+          // ✕ Fermer
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1a1a2e" strokeWidth="2" strokeLinecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        ) : (
+          // ☰ Hamburger
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1a1a2e" strokeWidth="2" strokeLinecap="round">
+            <line x1="3" y1="6"  x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        )}
+      </button>
+
+      {/* Menu déroulant */}
+      {open && (
+        <div style={{
+          position:'fixed', top:70, right:0, left:0,
+          background:'#fff', borderBottom:'1px solid #e5e9f5',
+          boxShadow:'0 8px 24px rgba(0,0,0,0.1)',
+          zIndex:200, padding:'8px 0'
+        }}>
+          {[
+            { label: t('predictionPublic.back'),   action: () => { navigate('/');           setOpen(false) } },
+            { label: t('predictionPublic.login'),  action: () => { navigate('/login');      setOpen(false) } },
+            { label: t('predictionPublic.signup'), action: () => { navigate('/inscription');setOpen(false) } },
+          ].map((item, i) => (
+            <button key={i} onClick={item.action} style={{
+              display:'block', width:'100%', padding:'16px 28px',
+              background:'none', border:'none', textAlign:'left',
+              fontSize:'0.95rem', fontWeight:600, color:'#1a1a2e',
+              cursor:'pointer', fontFamily:'Poppins, sans-serif',
+              borderBottom: i < 2 ? '1px solid #f0f4ff' : 'none',
+            }}>
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
 function PredictionPublique() {
   const navigate  = useNavigate()
   const { t, language } = useLanguage()
@@ -134,58 +191,46 @@ function PredictionPublique() {
   return (
     <div style={{ minHeight:'100vh', background: bg, fontFamily:'Poppins, sans-serif', transition:'background 0.3s' }}>
 
-      {/* NAVBAR */}
-      <header style={{
-        height:70, background: navBg,
-        borderBottom:`1px solid ${navBorder}`,
-        display:'flex', alignItems:'center', justifyContent:'space-between',
-        padding:'0 48px', position:'sticky', top:0, zIndex:100,
-        boxShadow:'0 2px 12px rgba(27,42,107,0.07)',
-        transition:'background 0.3s, border-color 0.3s',
-      }}>
-        <a href="/" style={{ display:'flex', alignItems:'center', gap:10, textDecoration:'none' }}>
-          <img src="/logo.png" alt="PrediNajah" style={{ height:38, objectFit:'contain' }} />
-        </a>
+     {/* NAVBAR */}
+<header style={{
+  height:70, background:'#ffffff',
+  borderBottom:'1px solid #e5e9f5',
+  display:'flex', alignItems:'center', justifyContent:'space-between',
+  padding:'0 48px', position:'sticky', top:0, zIndex:100,
+  boxShadow:'0 2px 12px rgba(27,42,107,0.07)',
+}}>
+  <a href="/" style={{ display:'flex', alignItems:'center', gap:10, textDecoration:'none' }}>
+    <img src="/logo.png" alt="PrediNajah" style={{ height:38, objectFit:'contain' }} />
+  </a>
 
-        <div style={{ display:'flex', alignItems:'center', gap:12 }}>
-          <button onClick={() => navigate('/')} style={{
-            padding:'9px 20px', borderRadius:8,
-            border:`1.5px solid ${navBorder}`, background: btnGhostBg,
-            cursor:'pointer', fontFamily:'Poppins, sans-serif',
-            fontSize:'0.85rem', fontWeight:600, color: textMain,
-            transition:'background 0.3s, color 0.3s',
-          }}>{t('predictionPublic.back')}</button>
+  {/* ── Desktop : boutons normaux ── */}
+  <div style={{ display:'flex', alignItems:'center', gap:12 }}
+    className="navbar-desktop-btns">
+    <button onClick={() => navigate('/')} style={{
+      padding:'9px 20px', borderRadius:8,
+      border:'1.5px solid #e5e9f5', background:'#fff',
+      cursor:'pointer', fontFamily:'Poppins, sans-serif',
+      fontSize:'0.85rem', fontWeight:600, color:'#1a1a2e',
+    }}>{t('predictionPublic.back')}</button>
+    <button onClick={() => navigate('/login')} style={{
+      padding:'9px 20px', borderRadius:8,
+      border:'1.5px solid #c5d4ef', background:'#fff',
+      color:'#2347c5', cursor:'pointer',
+      fontFamily:'Poppins, sans-serif',
+      fontSize:'0.85rem', fontWeight:600,
+    }}>{t('predictionPublic.login')}</button>
+    <button onClick={() => navigate('/inscription')} style={{
+      padding:'9px 20px', borderRadius:8,
+      border:'none', background:'linear-gradient(90deg, #1E48AF, #2356D4)',
+      color:'#fff', cursor:'pointer',
+      fontFamily:'Poppins, sans-serif',
+      fontSize:'0.85rem', fontWeight:600,
+    }}>{t('predictionPublic.signup')}</button>
+  </div>
 
-          {/* Dark / Light Mode */}
-          <button onClick={toggleTheme} style={{
-            padding:'9px 12px', borderRadius:8,
-            border:`1.5px solid ${navBorder}`, background: btnGhostBg,
-            cursor:'pointer', fontSize:'1rem', lineHeight:1,
-            transition:'background 0.3s',
-          }} aria-label="Changer le thème">
-            {dark ? '☀️' : '🌙'}
-          </button>
-
-          {/* Se connecter */}
-          <button onClick={() => navigate('/login')} style={{
-            padding:'9px 20px', borderRadius:8,
-            border:'1.5px solid #c5d4ef', background: btnGhostBg,
-            color:'#2347c5', cursor:'pointer',
-            fontFamily:'Poppins, sans-serif',
-            fontSize:'0.85rem', fontWeight:600,
-          }}>{t('predictionPublic.login')}</button>
-
-          {/* S'inscrire */}
-          <button onClick={() => navigate('/inscription')} style={{
-            padding:'9px 20px', borderRadius:8,
-            border:'none', background:'linear-gradient(90deg, #1E48AF, #2356D4)',
-            color:'#fff', cursor:'pointer',
-            fontFamily:'Poppins, sans-serif',
-            fontSize:'0.85rem', fontWeight:600,
-          }}>{t('predictionPublic.signup')}</button>
-        </div>
-      </header>
-
+  {/* ── Mobile : hamburger ── */}
+  <MobileMenu navigate={navigate} t={t} />
+</header>
       {/* CONTENU */}
       <div style={{ maxWidth:1000, margin:'0 auto', padding:'36px 24px' }}>
         <h1 style={{ fontSize:'2rem', fontWeight:800, color: textMain, marginBottom:6, transition:'color 0.3s' }}>

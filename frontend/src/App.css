@@ -353,3 +353,25 @@ body {
 [data-theme="dark"] .predpub-similar span {
   color: #93c5fd !important;
 }
+/* Desktop : montrer les boutons, cacher hamburger */
+.navbar-desktop-btns  { display: flex; }
+.navbar-mobile-menu   { display: none; }
+
+/* Mobile : cacher les boutons, montrer hamburger */
+@media (max-width: 640px) {
+  .navbar-desktop-btns { display: none !important; }
+  .navbar-mobile-menu  { display: block; }
+  .mobile-lang-item {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 8px 4px;
+    border-top: 1px solid var(--border);
+    margin-top: 4px;
+  }
+}
+
+.mobile-lang-item {
+  display: none;
+}
