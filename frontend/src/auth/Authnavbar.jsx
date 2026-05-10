@@ -1,12 +1,14 @@
 import { useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { useLanguage } from '../i18n/LanguageContext'
+import { useTheme } from '../i18n/ThemeContext'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import './Authnavbar.css'
 
 function AuthNavbar() {
   const [menuOpen, setMenuOpen] = useState(false)
   const { t } = useLanguage()
+  const { dark, toggleTheme } = useTheme()
   const navigate = useNavigate()
 
   const goTo = (path) => {
@@ -37,6 +39,17 @@ function AuthNavbar() {
           className="auth-nav-btn auth-nav-btn-ghost"
           style={{ minWidth: 54 }}
         />
+
+        {/* Dark / Light Mode */}
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className="auth-nav-btn auth-nav-btn-ghost"
+          aria-label="Changer le thème"
+          style={{ minWidth: 40, textAlign: 'center' }}
+        >
+          {dark ? '☀️' : '🌙'}
+        </button>
 
         {/* Se connecter */}
         <button

@@ -43,7 +43,9 @@ function Footer() {
           <h4>{t('footer.app')}</h4>
           <p>
             {t('footer.createdBy')} <a href="#">Assirem</a><br />
-            {t('footer.location')}
+            <a href="https://www.esi.dz/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--orange)', fontWeight: 600, textDecoration: 'none' }}>
+              {t('footer.location')}
+            </a>
           </p>
         </div>
 
