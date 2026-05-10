@@ -1,6 +1,7 @@
 import './App.css'
 import { BrowserRouter, Routes, Route } from "react-router-dom"
 import { LanguageProvider } from './i18n/LanguageContext'
+import { ThemeProvider } from './i18n/ThemeContext'
 
 // ─── Pages publiques ──────────────────────────────────────────────────────────
 import Navbar    from './components/Navbar'
@@ -49,6 +50,7 @@ function HomePage() {
 // ─── App ──────────────────────────────────────────────────────────────────────
 function App() {
   return (
+    <ThemeProvider>
     <LanguageProvider>
       <BrowserRouter>
         <Routes>
@@ -85,6 +87,7 @@ function App() {
         </Routes>
       </BrowserRouter>
     </LanguageProvider>
+    </ThemeProvider>
   )
 }
 

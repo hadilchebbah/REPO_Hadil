@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { predirePublic } from '../services/prediction.service'  // 👈 ajout en haut
+import { predirePublic } from '../services/prediction.service'
 import { useLanguage } from '../i18n/LanguageContext'
+import { useTheme } from '../i18n/ThemeContext'
 
 const IconExamen = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="#2347c5" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{width:20,height:20}}>
@@ -28,8 +29,8 @@ const IconFlash = () => (
     <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
   </svg>
 )
-const IconTrend = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="#1a1a2e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{width:17,height:17}}>
+const IconTrend = ({ color }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{width:17,height:17}}>
     <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
     <polyline points="16 7 22 7 22 13"/>
   </svg>
@@ -58,6 +59,7 @@ function getConfiance(note) {
 function PredictionPublique() {
   const navigate  = useNavigate()
   const { t, language } = useLanguage()
+  const { dark, toggleTheme } = useTheme()
   const [typeExamen, setTypeExamen] = useState('BAC')
   const [t1, setT1] = useState('')
   const [t2, setT2] = useState('')
@@ -69,65 +71,77 @@ function PredictionPublique() {
   const [loading, setLoading] = useState(false)
   const [erreur, setErreur] = useState('')
 
- 
+  // ── Palette dark/light ──────────────────────────────────────────
+  const bg          = dark ? '#0f172a'  : '#E0ECFD'
+  const navBg       = dark ? '#1a1a2e'  : '#ffffff'
+  const navBorder   = dark ? '#2d3748'  : '#e5e9f5'
+  const cardBg      = dark ? '#1e293b'  : '#ffffff'
+  const cardBorder  = dark ? '#2d3748'  : '#e5e9f5'
+  const inputBg     = dark ? '#0f172a'  : '#f8faff'
+  const inputBorder = dark ? '#334155'  : '#e5e9f5'
+  const textMain    = dark ? '#f1f5f9'  : '#1a1a2e'
+  const textMuted   = dark ? '#94a3b8'  : '#6b7280'
+  const btnGhostBg  = dark ? '#1e293b'  : '#fff'
+  const infoBg      = dark ? '#172554'  : '#eff6ff'
+  const infoBorder  = dark ? '#1e3a8a'  : '#bfdbfe'
+  const similarBg   = dark ? '#0f172a'  : '#f8faff'
+  const trackBg     = dark ? '#334155'  : '#e5e9f5'
+  // ────────────────────────────────────────────────────────────────
 
-// Remplacer handleSubmit
-const handleSubmit = async () => {
-  const n1 = parseFloat(t1), n2 = parseFloat(t2), n3 = parseFloat(t3)
-
-  if (isNaN(n1) || isNaN(n2) || isNaN(n3)) {
-    setErreur('Veuillez remplir les 3 trimestres avec des valeurs valides.')
-    return
+  const handleSubmit = async () => {
+    const n1 = parseFloat(t1), n2 = parseFloat(t2), n3 = parseFloat(t3)
+    if (isNaN(n1) || isNaN(n2) || isNaN(n3)) {
+      setErreur('Veuillez remplir les 3 trimestres avec des valeurs valides.')
+      return
+    }
+    if ([n1, n2, n3].some(n => n < 0 || n > 20)) {
+      setErreur('Les notes doivent être entre 0 et 20.')
+      return
+    }
+    setErreur('')
+    setLoading(true)
+    try {
+      const result = await predirePublic({
+        type_examen:  typeExamen,
+        moyenne_t1:   n1,
+        moyenne_t2:   n2,
+        moyenne_t3:   n3
+      })
+      setResultat(result.data.moyenne_finale_predite)
+      setMention(result.data.mention)
+      setStatut(result.data.statut)
+      setMessage(result.data.message_motivant)
+    } catch (err) {
+      setErreur(err.message || '❌ Erreur serveur. Vérifiez que le serveur ML est lancé.')
+    } finally {
+      setLoading(false)
+    }
   }
-  if ([n1, n2, n3].some(n => n < 0 || n > 20)) {
-    setErreur('Les notes doivent être entre 0 et 20.')
-    return
-  }
 
-  setErreur('')
-  setLoading(true)    // 👈 ajouter useState loading
-
-  try {
-    const result = await predirePublic({
-      type_examen:  typeExamen,
-      moyenne_t1:   n1,
-      moyenne_t2:   n2,
-      moyenne_t3:   n3
-    })
-    setResultat(result.data.moyenne_finale_predite)
-    setMention(result.data.mention)
-    setStatut(result.data.statut)
-    setMessage(result.data.message_motivant)
-  } catch (err) {
-    setErreur(err.message || '❌ Erreur serveur. Vérifiez que le serveur ML est lancé.')
-  } finally {
-    setLoading(false)
-  }
-}
-
-  const mentionData = resultat !== null ? getMention(resultat) : null
-  const confiance   = resultat !== null ? getConfiance(resultat) : null
-  const admis       = resultat !== null && resultat >= 10
-  const admittedLabel = language === 'fr' ? '✓ Réussite probable' : '✓ Likely success'
-  const riskLabel = language === 'fr' ? '✕ Risque probable' : '✕ Likely risk'
-  const confidenceLow = language === 'fr' ? 'Faible' : 'Low'
-  const confidenceHigh = language === 'fr' ? 'Élevé' : 'High'
-  const genericSuccess = language === 'fr' ? 'Excellentes chances de réussite !' : 'Excellent chance of success!'
-  const genericEffort = language === 'fr' ? 'Des efforts supplémentaires sont nécessaires !' : 'Additional effort is needed!'
+  const mentionData          = resultat !== null ? getMention(resultat) : null
+  const confiance            = resultat !== null ? getConfiance(resultat) : null
+  const admis                = resultat !== null && resultat >= 10
+  const admittedLabel        = language === 'fr' ? '✓ Réussite probable'  : '✓ Likely success'
+  const riskLabel            = language === 'fr' ? '✕ Risque probable'    : '✕ Likely risk'
+  const confidenceLow        = language === 'fr' ? 'Faible'               : 'Low'
+  const confidenceHigh       = language === 'fr' ? 'Élevé'                : 'High'
+  const genericSuccess       = language === 'fr' ? 'Excellentes chances de réussite !'             : 'Excellent chance of success!'
+  const genericEffort        = language === 'fr' ? 'Des efforts supplémentaires sont nécessaires !' : 'Additional effort is needed!'
   const genericAdviceSuccess = language === 'fr' ? 'Continuez sur cette voie pour atteindre votre objectif.' : 'Keep going on this path to reach your goal.'
-  const genericAdviceEffort = language === 'fr' ? 'Travaillez vos points faibles pour améliorer vos chances.' : 'Work on your weak points to improve your chances.'
-  const similarProfile = language === 'fr' ? 'Prédiction basée sur 12400+ élèves ayant eu un profil similaire' : 'Prediction based on 12,400+ students with a similar profile'
+  const genericAdviceEffort  = language === 'fr' ? 'Travaillez vos points faibles pour améliorer vos chances.' : 'Work on your weak points to improve your chances.'
+  const similarProfile       = language === 'fr' ? 'Prédiction basée sur 12400+ élèves ayant eu un profil similaire' : 'Prediction based on 12,400+ students with a similar profile'
 
   return (
-    <div style={{ minHeight:'100vh', background:'#E0ECFD', fontFamily:'Poppins, sans-serif' }}>
+    <div style={{ minHeight:'100vh', background: bg, fontFamily:'Poppins, sans-serif', transition:'background 0.3s' }}>
 
       {/* NAVBAR */}
       <header style={{
-        height:70, background:'#ffffff',
-        borderBottom:'1px solid #e5e9f5',
+        height:70, background: navBg,
+        borderBottom:`1px solid ${navBorder}`,
         display:'flex', alignItems:'center', justifyContent:'space-between',
         padding:'0 48px', position:'sticky', top:0, zIndex:100,
         boxShadow:'0 2px 12px rgba(27,42,107,0.07)',
+        transition:'background 0.3s, border-color 0.3s',
       }}>
         <a href="/" style={{ display:'flex', alignItems:'center', gap:10, textDecoration:'none' }}>
           <img src="/logo.png" alt="PrediNajah" style={{ height:38, objectFit:'contain' }} />
@@ -136,21 +150,32 @@ const handleSubmit = async () => {
         <div style={{ display:'flex', alignItems:'center', gap:12 }}>
           <button onClick={() => navigate('/')} style={{
             padding:'9px 20px', borderRadius:8,
-            border:'1.5px solid #e5e9f5', background:'#fff',
+            border:`1.5px solid ${navBorder}`, background: btnGhostBg,
             cursor:'pointer', fontFamily:'Poppins, sans-serif',
-            fontSize:'0.85rem', fontWeight:600, color:'#1a1a2e',
+            fontSize:'0.85rem', fontWeight:600, color: textMain,
+            transition:'background 0.3s, color 0.3s',
           }}>{t('predictionPublic.back')}</button>
 
-          {/* Se connecter — ACTIF */}
+          {/* Dark / Light Mode */}
+          <button onClick={toggleTheme} style={{
+            padding:'9px 12px', borderRadius:8,
+            border:`1.5px solid ${navBorder}`, background: btnGhostBg,
+            cursor:'pointer', fontSize:'1rem', lineHeight:1,
+            transition:'background 0.3s',
+          }} aria-label="Changer le thème">
+            {dark ? '☀️' : '🌙'}
+          </button>
+
+          {/* Se connecter */}
           <button onClick={() => navigate('/login')} style={{
             padding:'9px 20px', borderRadius:8,
-            border:'1.5px solid #c5d4ef', background:'#fff',
+            border:'1.5px solid #c5d4ef', background: btnGhostBg,
             color:'#2347c5', cursor:'pointer',
             fontFamily:'Poppins, sans-serif',
             fontSize:'0.85rem', fontWeight:600,
           }}>{t('predictionPublic.login')}</button>
 
-          {/* S'inscrire — ACTIF */}
+          {/* S'inscrire */}
           <button onClick={() => navigate('/inscription')} style={{
             padding:'9px 20px', borderRadius:8,
             border:'none', background:'linear-gradient(90deg, #1E48AF, #2356D4)',
@@ -163,10 +188,10 @@ const handleSubmit = async () => {
 
       {/* CONTENU */}
       <div style={{ maxWidth:1000, margin:'0 auto', padding:'36px 24px' }}>
-        <h1 style={{ fontSize:'2rem', fontWeight:800, color:'#1a1a2e', marginBottom:6 }}>
+        <h1 style={{ fontSize:'2rem', fontWeight:800, color: textMain, marginBottom:6, transition:'color 0.3s' }}>
           {t('predictionPublic.title')}
         </h1>
-        <p style={{ fontSize:'0.95rem', color:'#6b7280', marginBottom:28 }}>
+        <p style={{ fontSize:'0.95rem', color: textMuted, marginBottom:28, transition:'color 0.3s' }}>
           {t('predictionPublic.subtitle')}
         </p>
 
@@ -174,25 +199,27 @@ const handleSubmit = async () => {
 
           {/* FORMULAIRE */}
           <div style={{
-            background:'#fff', borderRadius:16, border:'1px solid #e5e9f5',
+            background: cardBg, borderRadius:16, border:`1px solid ${cardBorder}`,
             padding:'30px 34px', boxShadow:'0 2px 12px rgba(27,42,107,0.07)',
+            transition:'background 0.3s, border-color 0.3s',
           }}>
             {/* Type examen */}
             <div style={{ marginBottom:28 }}>
               <div style={{ display:'flex', alignItems:'center', gap:9, marginBottom:12 }}>
                 <IconExamen />
-                <span style={{ fontSize:'0.97rem', fontWeight:700, color:'#1a1a2e' }}>{t('predictionPublic.examType')}</span>
+                <span style={{ fontSize:'0.97rem', fontWeight:700, color: textMain }}>{t('predictionPublic.examType')}</span>
               </div>
               <div style={{ position:'relative' }}>
                 <select value={typeExamen} onChange={e => setTypeExamen(e.target.value)} style={{
-                  width:'100%', padding:'12px 18px', fontSize:'0.88rem', color:'#1a1a2e',
-                  background:'#f8faff', border:'1px solid #e5e9f5', borderRadius:10,
+                  width:'100%', padding:'12px 18px', fontSize:'0.88rem', color: textMain,
+                  background: inputBg, border:`1px solid ${inputBorder}`, borderRadius:10,
                   appearance:'none', cursor:'pointer', fontFamily:'Poppins, sans-serif', outline:'none',
+                  transition:'background 0.3s, color 0.3s',
                 }}>
                   <option value="BAC">BAC</option>
                   <option value="BEM">BEM</option>
                 </select>
-                <span style={{ position:'absolute', right:14, top:'50%', transform:'translateY(-50%)', color:'#6b7280', fontSize:'0.72rem', pointerEvents:'none' }}>▼</span>
+                <span style={{ position:'absolute', right:14, top:'50%', transform:'translateY(-50%)', color: textMuted, fontSize:'0.72rem', pointerEvents:'none' }}>▼</span>
               </div>
             </div>
 
@@ -200,29 +227,31 @@ const handleSubmit = async () => {
             <div style={{ marginBottom:24 }}>
               <div style={{ display:'flex', alignItems:'center', gap:9, marginBottom:18 }}>
                 <IconChart />
-                <span style={{ fontSize:'0.97rem', fontWeight:700, color:'#1a1a2e' }}>{t('predictionPublic.averages')}</span>
+                <span style={{ fontSize:'0.97rem', fontWeight:700, color: textMain }}>{t('predictionPublic.averages')}</span>
               </div>
               <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:14, marginBottom:14 }}>
                 {[[t('predictionPublic.trimester1'),'14.00 / 20',t1,setT1],[t('predictionPublic.trimester2'),'13.56 / 20',t2,setT2]].map(([label,ph,val,set]) => (
                   <div key={label}>
-                    <label style={{ fontSize:'0.82rem', color:'#6b7280', marginBottom:6, display:'block' }}>{label}</label>
+                    <label style={{ fontSize:'0.82rem', color: textMuted, marginBottom:6, display:'block' }}>{label}</label>
                     <input type="number" min="0" max="20" step="0.01" placeholder={`Ex: ${ph}`}
                       value={val} onChange={e => set(e.target.value)} style={{
-                        width:'100%', padding:'11px 14px', fontSize:'0.86rem', color:'#1a1a2e',
-                        background:'#f8faff', border:'1px solid #e5e9f5',
+                        width:'100%', padding:'11px 14px', fontSize:'0.86rem', color: textMain,
+                        background: inputBg, border:`1px solid ${inputBorder}`,
                         borderRadius:10, outline:'none', fontFamily:'Poppins, sans-serif',
+                        transition:'background 0.3s, color 0.3s',
                       }} />
                   </div>
                 ))}
               </div>
               <div style={{ display:'flex', justifyContent:'center' }}>
                 <div style={{ width:'48%' }}>
-                  <label style={{ fontSize:'0.82rem', color:'#6b7280', marginBottom:6, display:'block' }}>{t('predictionPublic.trimester3')}</label>
+                  <label style={{ fontSize:'0.82rem', color: textMuted, marginBottom:6, display:'block' }}>{t('predictionPublic.trimester3')}</label>
                   <input type="number" min="0" max="20" step="0.01" placeholder="Ex: 15.08 / 20"
                     value={t3} onChange={e => setT3(e.target.value)} style={{
-                      width:'100%', padding:'11px 14px', fontSize:'0.86rem', color:'#1a1a2e',
-                      background:'#f8faff', border:'1px solid #e5e9f5',
+                      width:'100%', padding:'11px 14px', fontSize:'0.86rem', color: textMain,
+                      background: inputBg, border:`1px solid ${inputBorder}`,
                       borderRadius:10, outline:'none', fontFamily:'Poppins, sans-serif',
+                      transition:'background 0.3s, color 0.3s',
                     }} />
                 </div>
               </div>
@@ -234,7 +263,7 @@ const handleSubmit = async () => {
               </div>
             )}
 
-            <div style={{ display:'flex', alignItems:'center', gap:8, background:'#eff6ff', border:'1px solid #bfdbfe', borderRadius:10, padding:'11px 14px', marginBottom:20 }}>
+            <div style={{ display:'flex', alignItems:'center', gap:8, background: infoBg, border:`1px solid ${infoBorder}`, borderRadius:10, padding:'11px 14px', marginBottom:20, transition:'background 0.3s' }}>
               <IconInfo />
               <span style={{ fontSize:'0.8rem', color:'#2347c5' }}>
                 {t('predictionPublic.info')}
@@ -253,8 +282,7 @@ const handleSubmit = async () => {
               {loading ? t('predictionPublic.loading') : <><IconFlash /> {t('predictionPublic.launch')} <IconFlash /></>}
             </button>
 
-            {/* S'inscrire — ACTIF */}
-            <div style={{ marginTop:18, textAlign:'center', fontSize:'0.8rem', color:'#6b7280' }}>
+            <div style={{ marginTop:18, textAlign:'center', fontSize:'0.8rem', color: textMuted }}>
               {t('predictionPublic.signupHint')}{' '}
               <span onClick={() => navigate('/inscription')}
                 style={{ color:'#2347c5', fontWeight:600, cursor:'pointer', textDecoration:'underline' }}>
@@ -265,23 +293,23 @@ const handleSubmit = async () => {
 
           {/* CARTE RESULTAT */}
           {resultat !== null && (
-            <div style={{ background:'#fff', borderRadius:16, border:'1px solid #e5e9f5', padding:'28px 30px', boxShadow:'0 2px 12px rgba(27,42,107,0.07)' }}>
+            <div style={{ background: cardBg, borderRadius:16, border:`1px solid ${cardBorder}`, padding:'28px 30px', boxShadow:'0 2px 12px rgba(27,42,107,0.07)', transition:'background 0.3s' }}>
               <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:22 }}>
-                <IconTrend />
-                <span style={{ fontSize:'0.97rem', fontWeight:700, color:'#1a1a2e' }}>{t('predictionPublic.resultTitle')}</span>
+                <IconTrend color={textMain} />
+                <span style={{ fontSize:'0.97rem', fontWeight:700, color: textMain }}>{t('predictionPublic.resultTitle')}</span>
               </div>
 
               <div style={{ display:'flex', alignItems:'center', gap:24, marginBottom:22 }}>
                 <div style={{ position:'relative', flexShrink:0 }}>
                   <svg width="110" height="110" viewBox="0 0 110 110">
-                    <circle cx="55" cy="55" r="46" fill="none" stroke="#e5e9f5" strokeWidth="8"/>
+                    <circle cx="55" cy="55" r="46" fill="none" stroke={trackBg} strokeWidth="8"/>
                     <circle cx="55" cy="55" r="46" fill="none"
                       stroke={admis ? '#22c55e' : '#ef4444'} strokeWidth="8"
                       strokeDasharray={`${(resultat/20)*289} 289`} strokeLinecap="round"
                       transform="rotate(-90 55 55)" opacity="0.5"/>
                     <text x="55" y="50" textAnchor="middle" fontSize="22" fontWeight="800"
                       fill={admis ? '#16a34a' : '#ef4444'} fontFamily="Poppins,sans-serif">{resultat}</text>
-                    <text x="55" y="66" textAnchor="middle" fontSize="11" fill="#6b7280" fontFamily="Poppins,sans-serif">/20</text>
+                    <text x="55" y="66" textAnchor="middle" fontSize="11" fill={textMuted} fontFamily="Poppins,sans-serif">/20</text>
                   </svg>
                   <div style={{
                     position:'absolute', bottom:-8, left:'50%', transform:'translateX(-50%)',
@@ -293,12 +321,12 @@ const handleSubmit = async () => {
                 </div>
                 <div>
                   <div style={{ marginBottom:10 }}>
-                    <div style={{ fontSize:'0.78rem', color:'#6b7280', marginBottom:2 }}>{t('predictionPublic.mention')}:</div>
-                    <div style={{ fontSize:'1.35rem', fontWeight:800, color: mentionData ? '#16a34a' : '#6b7280' }}>{mentionData ? mentionData.label : '-'}</div>
+                    <div style={{ fontSize:'0.78rem', color: textMuted, marginBottom:2 }}>{t('predictionPublic.mention')}:</div>
+                    <div style={{ fontSize:'1.35rem', fontWeight:800, color: mentionData ? '#16a34a' : textMuted }}>{mentionData ? mentionData.label : '-'}</div>
                   </div>
                   <div>
-                    <span style={{ fontSize:'0.84rem', fontWeight:600, color:'#1a1a2e' }}>{t('predictionPublic.status')}: </span>
-                    <span style={{ fontSize:'0.9rem', fontWeight:800, color:'#1a1a2e' }}>
+                    <span style={{ fontSize:'0.84rem', fontWeight:600, color: textMain }}>{t('predictionPublic.status')}: </span>
+                    <span style={{ fontSize:'0.9rem', fontWeight:800, color: textMain }}>
                       {statut || (admis ? t('predictionPublic.admission') : t('predictionPublic.failure'))}
                     </span>
                   </div>
@@ -307,15 +335,15 @@ const handleSubmit = async () => {
 
               <div style={{ marginBottom:18 }}>
                 <div style={{ display:'flex', justifyContent:'space-between', marginBottom:6 }}>
-                  <span style={{ fontSize:'0.81rem', color:'#1a1a2e', fontWeight:500 }}>{t('predictionPublic.confidence')}</span>
-                  <span style={{ fontSize:'0.81rem', fontWeight:700 }}>{confiance}%</span>
+                  <span style={{ fontSize:'0.81rem', color: textMain, fontWeight:500 }}>{t('predictionPublic.confidence')}</span>
+                  <span style={{ fontSize:'0.81rem', fontWeight:700, color: textMain }}>{confiance}%</span>
                 </div>
-                <div style={{ background:'#e5e9f5', borderRadius:10, height:8, overflow:'hidden' }}>
+                <div style={{ background: trackBg, borderRadius:10, height:8, overflow:'hidden' }}>
                   <div style={{ width:`${confiance}%`, height:'100%', background: admis ? '#22c55e' : '#ef4444', borderRadius:10, transition:'width 0.6s ease' }}/>
                 </div>
                 <div style={{ display:'flex', justifyContent:'space-between', marginTop:4 }}>
-                  <span style={{ fontSize:'0.67rem', color:'#6b7280' }}>{confidenceLow}</span>
-                  <span style={{ fontSize:'0.67rem', color:'#6b7280' }}>{confidenceHigh}</span>
+                  <span style={{ fontSize:'0.67rem', color: textMuted }}>{confidenceLow}</span>
+                  <span style={{ fontSize:'0.67rem', color: textMuted }}>{confidenceHigh}</span>
                 </div>
               </div>
 
@@ -336,14 +364,14 @@ const handleSubmit = async () => {
                 </div>
               </div>
 
-              <div style={{ background:'#f8faff', border:'1px solid #e5e9f5', borderRadius:10, padding:'10px 14px', marginBottom:18, display:'flex', alignItems:'center', gap:8 }}>
+              <div style={{ background: similarBg, border:`1px solid ${cardBorder}`, borderRadius:10, padding:'10px 14px', marginBottom:18, display:'flex', alignItems:'center', gap:8, transition:'background 0.3s' }}>
                 <IconInfo />
                 <span style={{ fontSize:'0.75rem', color:'#2347c5' }}>
                   {similarProfile}
                 </span>
               </div>
 
-              {/* CTA — ACTIF */}
+              {/* CTA */}
               <div style={{ background:'linear-gradient(135deg, #2347c5 0%, #1E40AF 100%)', borderRadius:12, padding:'18px 20px', textAlign:'center' }}>
                 <p style={{ fontSize:'0.82rem', color:'rgba(255,255,255,0.85)', marginBottom:10 }}>
                   {t('predictionPublic.signupHint')}

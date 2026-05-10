@@ -296,3 +296,60 @@ body {
   .footer-links ul li a, .footer-app p { font-size: 0.84rem; }
   .footer-bottom { font-size: 0.76rem; padding-top: 10px; }
 }
+/* ===== DARK MODE — PAGE PREDICTION PUBLIQUE ===== */
+[data-theme="dark"] .predpub-page {
+  background: #0f172a !important;
+}
+[data-theme="dark"] .predpub-navbar {
+  background: #1a1a2e !important;
+  border-bottom-color: #2d3748 !important;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.3) !important;
+}
+[data-theme="dark"] .predpub-navbar button {
+  background: #1e293b !important;
+  border-color: #2d3748 !important;
+  color: #f1f5f9 !important;
+}
+[data-theme="dark"] .predpub-card {
+  background: #1e293b !important;
+  border-color: #2d3748 !important;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.3) !important;
+}
+[data-theme="dark"] .predpub-card h2,
+[data-theme="dark"] .predpub-card h3,
+[data-theme="dark"] .predpub-card span,
+[data-theme="dark"] .predpub-card label,
+[data-theme="dark"] .predpub-card p {
+  color: #f1f5f9 !important;
+}
+[data-theme="dark"] .predpub-card input {
+  background: #0f172a !important;
+  border-color: #2d3748 !important;
+  color: #f1f5f9 !important;
+}
+[data-theme="dark"] .predpub-card input::placeholder {
+  color: #64748b !important;
+}
+[data-theme="dark"] .predpub-tab {
+  background: #1e293b !important;
+  border-color: #2d3748 !important;
+  color: #94a3b8 !important;
+}
+[data-theme="dark"] .predpub-tab.active {
+  background: #2347c5 !important;
+  color: #fff !important;
+}
+[data-theme="dark"] .predpub-info-box {
+  background: #172554 !important;
+  border-color: #1e3a8a !important;
+}
+[data-theme="dark"] .predpub-info-box span {
+  color: #93c5fd !important;
+}
+[data-theme="dark"] .predpub-similar {
+  background: #0f172a !important;
+  border-color: #2d3748 !important;
+}
+[data-theme="dark"] .predpub-similar span {
+  color: #93c5fd !important;
+}
