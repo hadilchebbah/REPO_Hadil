@@ -133,9 +133,17 @@ const fetchFallbackStatsFromDataset = async () => {
 };
 
 const StatistiquesEtablissement = () => {
-  const [schoolData, setSchoolData] = useState(DEFAULT_SCHOOL_DATA);
-  const [notice, setNotice] = useState('');
   const { language } = useLanguage();
+  const [schoolData, setSchoolData] = useState(() => ({
+    ...DEFAULT_SCHOOL_DATA,
+    analysis: buildAnalysis({
+      tauxReussite: DEFAULT_SCHOOL_DATA.performanceRate,
+      admis: DEFAULT_SCHOOL_DATA.students.admitted,
+      ajournes: DEFAULT_SCHOOL_DATA.students.postponed,
+      total: DEFAULT_SCHOOL_DATA.students.analysed,
+    }, language),
+  }));
+  const [notice, setNotice] = useState('');
   const tr = (en, fr) => (language === 'en' ? en : fr);
 
   const maxChartValue = useMemo(() => {
@@ -240,16 +248,30 @@ const StatistiquesEtablissement = () => {
         setSchoolData({
           ...DEFAULT_SCHOOL_DATA,
           schoolName,
+          analysis: buildAnalysis({
+            tauxReussite: DEFAULT_SCHOOL_DATA.performanceRate,
+            admis: DEFAULT_SCHOOL_DATA.students.admitted,
+            ajournes: DEFAULT_SCHOOL_DATA.students.postponed,
+            total: DEFAULT_SCHOOL_DATA.students.analysed,
+          }, language),
         });
         setNotice(tr('Statistics API unavailable for now. Showing default values.','API statistiques indisponible pour le moment. Valeurs par défaut affichées.'));
       } catch {
-        setSchoolData(DEFAULT_SCHOOL_DATA);
+        setSchoolData({
+          ...DEFAULT_SCHOOL_DATA,
+          analysis: buildAnalysis({
+            tauxReussite: DEFAULT_SCHOOL_DATA.performanceRate,
+            admis: DEFAULT_SCHOOL_DATA.students.admitted,
+            ajournes: DEFAULT_SCHOOL_DATA.students.postponed,
+            total: DEFAULT_SCHOOL_DATA.students.analysed,
+          }, language),
+        });
         setNotice(tr('Unable to load statistics at the moment.','Impossible de charger les statistiques pour le moment.'));
       }
     };
 
     loadStats();
-  }, []);
+  }, [language]);
 
   const handleExportPDF = async () => {
     try {

@@ -45,6 +45,22 @@ export default function ImporterDataSet({ onGenerate }) {
 
   const handleDragLeave = () => setDragOver(false);
 
+  const handleDownloadTemplate = () => {
+    const headers = language === 'en'
+      ? ['Student name', 'Term average 1', 'Term average 2', 'Term average 3']
+      : ['Nom élève', 'Moyenne trimestre 1', 'Moyenne trimestre 2', 'Moyenne trimestre 3'];
+    const csvContent = `${headers.join(',')}\n`;
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = language === 'en' ? 'predictions-template.csv' : 'modele-predictions.csv';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   const handleGenerate = async () => {
     if (!file) {
       setError(language === 'en' ? 'Please choose a CSV or Excel file.' : 'Veuillez choisir un fichier CSV ou Excel.');
@@ -153,7 +169,7 @@ export default function ImporterDataSet({ onGenerate }) {
               <li key={inst}>{inst}</li>
             ))}
           </ul>
-          <button className="template-link" type="button">
+          <button className="template-link" type="button" onClick={handleDownloadTemplate}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
               stroke="currentColor" strokeWidth="2"
               strokeLinecap="round" strokeLinejoin="round">

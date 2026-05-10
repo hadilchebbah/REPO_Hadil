@@ -43,7 +43,7 @@ const creerCompteEtablissement = async ({ full_name, email, mot_de_passe, nom, a
   try {
     await conn.beginTransaction()
 
-    // ✅ FIX : INSERT directement avec est_verifie = 1 via conn (même connexion/transaction)
+   
     const [result] = await conn.query(
       `INSERT INTO Utilisateur (full_name, email, mot_de_passe, est_verifie) VALUES (?, ?, ?, 1)`,
       [full_name, email, hashedPassword]
@@ -80,7 +80,8 @@ const supprimerCompteEleve = async ({ id_eleve, demandeur_id }) => {
   try {
     await conn.beginTransaction()
 
-    // ✅ Tout via conn dans la même transaction
+    
+    
     await conn.query(`DELETE FROM ReinitialisationMDP WHERE utilisateur_id = ?`, [utilisateur_id])
     await conn.query(`DELETE FROM Notes WHERE id_eleve = ?`, [id_eleve])
     await conn.query(`DELETE FROM Prediction WHERE id_eleve = ?`, [id_eleve])
